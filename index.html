@@ -312,12 +312,26 @@
     animation: msgToastIn 0.25s ease;
   }
   @keyframes msgToastIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  /* ===== КНОПКА ЗВУКА (Вкл/Выкл) ===== */
+  .sound-toggle {
+    position: fixed; top: 12px; right: 14px; z-index: 90;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 17px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    transition: 0.15s; padding: 0;
+  }
+  .sound-toggle:active { transform: scale(0.92); }
+  .sound-toggle.off { opacity: 0.55; }
 </style>
 </head>
 <body data-theme="dark">
 
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
+<button id="soundToggle" class="sound-toggle" onclick="toggleSound()" title="Звук Вкл/Выкл">🔊</button>
 <input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
 
 <div class="container">
@@ -815,9 +829,106 @@ function dbErr(e){
     dbWarned = true;
     toast('⚠️ Supabase: ' + (e.message || 'SUPABASE_URL и SUPABASE_KEY'));
   }
+  if (e) playSound('error');
   if (e) console.warn('[TikiDon DB]', e);
 }
 async function dbq(p){ const r = await p; if (r && r.error) dbErr(r.error); return r; }
+
+/* ================= ЗВУКОВОЙ ДВИГОК (Web Audio API, без файлов) ================= */
+let audioCtx = null;
+let audioUnlocked = false;
+let soundEnabled = true;
+try { soundEnabled = localStorage.getItem('tikidon_sound_enabled') !== 'false'; } catch(e){ soundEnabled = true; }
+
+function getAudioCtx(){
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch(e){ return null; }
+  }
+  return audioCtx;
+}
+/* Разблокировка аудио при первом касании/клике (требование iOS/Android Telegram WebApp) */
+function unlockAudio(){
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') { try { ctx.resume().catch(()=>{}); } catch(e){} }
+  audioUnlocked = true;
+}
+document.addEventListener('touchstart', unlockAudio, { passive: true });
+document.addEventListener('click', unlockAudio, { passive: true });
+
+/* Одна нота с плавной атакой и экспоненциальным затуханием (без щелчков) */
+function soundTone(freq, startOffset, dur, waveType, peak){
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime + (startOffset || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = waveType || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak || 0.12, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  } catch(e){}
+}
+function playSound(type){
+  if (!soundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') { try { ctx.resume().catch(()=>{}); } catch(e){} }
+  try {
+    switch (type) {
+      case 'click':
+        /* Лёгкий мягкий клик */
+        soundTone(660, 0, 0.07, 'triangle', 0.06);
+        break;
+      case 'message':
+        /* Приятный двойной колокольчик */
+        soundTone(880, 0, 0.28, 'sine', 0.10);
+        soundTone(1174.66, 0.12, 0.34, 'sine', 0.10);
+        break;
+      case 'success':
+        /* Позитивный восходящий аккорд C5-E5-G5 */
+        soundTone(523.25, 0, 0.30, 'sine', 0.10);
+        soundTone(659.25, 0.09, 0.30, 'sine', 0.10);
+        soundTone(783.99, 0.18, 0.38, 'sine', 0.12);
+        break;
+      case 'fire':
+        /* Победная мелодия из 3 нот */
+        soundTone(523.25, 0, 0.16, 'triangle', 0.11);
+        soundTone(659.25, 0.12, 0.16, 'triangle', 0.11);
+        soundTone(1046.50, 0.24, 0.42, 'triangle', 0.12);
+        break;
+      case 'error':
+        /* Мягкий низкий тон */
+        soundTone(220, 0, 0.35, 'sine', 0.09);
+        soundTone(185, 0.06, 0.40, 'sine', 0.08);
+        break;
+    }
+  } catch(e){}
+}
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  try { localStorage.setItem('tikidon_sound_enabled', soundEnabled ? 'true' : 'false'); } catch(e){}
+  const btn = document.getElementById('soundToggle');
+  if (btn) {
+    btn.textContent = soundEnabled ? '🔊' : '🔇';
+    btn.classList.toggle('off', !soundEnabled);
+  }
+  if (soundEnabled) { unlockAudio(); playSound('click'); }
+}
+function initSoundToggle(){
+  const btn = document.getElementById('soundToggle');
+  if (!btn) return;
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  btn.classList.toggle('off', !soundEnabled);
+}
 
 /* ================= TELEGRAM WEBAPP SDK ================= */
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1104,7 +1215,7 @@ async function restoreFire(){
   st.fire.lastCheckinDate=mskTodayKey();
   st.fire.deadAt=null;
   st.fire.restoredAt=mskNowMs();
-  save(); render(); toast(`Восстановлен! −${RESTORE_COST} б.`);
+  save(); render(); toast(`Восстановлен! −${RESTORE_COST} б.`); playSound('fire');
 }
 function pluralDays(n){
   const m10=n%10, m100=n%100;
@@ -1169,6 +1280,7 @@ function setTheme(t){
   save();
 }
 function go(id, btn){
+  playSound('click');
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
   const target=document.getElementById('s-'+id);
   if (target) target.classList.add('active');
@@ -1177,6 +1289,7 @@ function go(id, btn){
   render();
 }
 function openScreen(id){
+  playSound('click');
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
   const target=document.getElementById('s-'+id);
   if (target) target.classList.add('active');
@@ -1212,7 +1325,7 @@ async function claimWake(){
   if (st.wClaim) return;
   st.wClaim=true; fireRegisterAction(); save();
   await addPoints(10);
-  render(); toast('+10 баллов!');
+  render(); toast('+10 баллов!'); playSound('success');
 }
 
 /* ================= БАЛЛЫ (profiles + дуэль) ================= */
@@ -1302,7 +1415,7 @@ function pickDuration(days){
 }
 async function sendDuelInvite(){
   if (!duelPick.friend||!duelPick.days){toast('Выбери длительность');return;}
-  if (!sb){ toast('База не подключена'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
   const f=duelPick.friend, days=duelPick.days;
   const btn=document.getElementById('duelSendBtn'); if (btn) btn.disabled=true;
   const r=await dbq(sb.from('duels').insert({
@@ -1321,12 +1434,12 @@ async function acceptDuel(){
   const d=duelsCache.pending; if (!d) return;
   if (duelsCache.active){ toast('Уже есть дуэль'); return; }
   const r=await dbq(sb.from('duels').update({status:'active', ends_at:new Date(Date.now()+d.days*86400000).toISOString()}).eq('id',d.id));
-  if (!r.error){ toast('Вызов принят!'); await loadDuels(); render(); }
+  if (!r.error){ toast('Вызов принят!'); playSound('fire'); await loadDuels(); render(); }
 }
 async function declineDuel(){
   const d=duelsCache.pending; if (!d) return;
   await dbq(sb.from('duels').update({status:'declined'}).eq('id',d.id));
-  await loadDuels(); render(); toast('Отклонено');
+  await loadDuels(); render(); toast('Отклонено'); playSound('error');
 }
 function openSurrender(){ document.getElementById('surrenderModal').classList.add('open'); }
 function closeSurrender(){ document.getElementById('surrenderModal').classList.remove('open'); }
@@ -1434,7 +1547,19 @@ async function loadSubmissions(){
     commentsCache={};
     (c.data||[]).forEach(cm=>{ (commentsCache[cm.submission_id]=commentsCache[cm.submission_id]||[]).push(cm); });
   }
+  /* Звук успеха при одобрении собственных отчётов (проверка пройдена) */
+  const mineApproved=subsCache.filter(v=>v.user_id===ME.id && v.status==='approved');
+  if (!firstSubsLoadDone){
+    mineApproved.forEach(v=>knownApprovedIds.add(v.id));
+    firstSubsLoadDone=true;
+  } else {
+    mineApproved.forEach(v=>{
+      if (!knownApprovedIds.has(v.id)){ knownApprovedIds.add(v.id); playSound('success'); }
+    });
+  }
 }
+let knownApprovedIds = new Set();
+let firstSubsLoadDone = false;
 async function loadCommentsFor(subId){
   if (!sb || !subId) return;
   const c=await dbq(sb.from('comments').select('*').eq('submission_id',subId).order('created_at',{ascending:true}));
@@ -1733,6 +1858,7 @@ function notifyNewMessage(m){
   const name=(p&&profileName(p))||m.from_name||'Друг';
   const text=String(m.body||'').slice(0,60);
   showMsgToast(`💬 ${name}: ${text}`, m.from_id);
+  playSound('message');
   try {
     window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
   } catch(e){}
@@ -1787,7 +1913,7 @@ function renderChatList() {
   });
 }
 function openChat(userId) {
-  if (!sb) { toast('База не подключена'); return; }
+  if (!sb) { toast('База не подключена'); playSound('error'); return; }
   activeChatUserId=userId;
   const p=profileById(userId);
   if (!p) return;
@@ -1951,12 +2077,13 @@ document.getElementById('cam').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0];
   if (!f) { e.target.value=''; pending=null; return; }
   if (!pending) { e.target.value=''; return; }
-  if (!sb) { toast('База не подключена'); pending=null; e.target.value=''; return; }
+  if (!sb) { toast('База не подключена'); playSound('error'); pending=null; e.target.value=''; return; }
   const isVideo = f.type && f.type.startsWith('video/');
   const mediaType = isVideo ? 'video' : 'image';
 
   if (f.size > MAX_VIDEO_BYTES) {
     toast('Файл слишком тяжёлый (максимум 15 МБ). Запиши более короткое видео');
+    playSound('error');
     pending = null; e.target.value = ''; return;
   }
 
@@ -1972,6 +2099,7 @@ document.getElementById('cam').addEventListener('change', e => {
     URL.revokeObjectURL(url);
     if (isFinite(dur) && dur > MAX_VIDEO_SEC + 0.5) {
       toast('Видео слишком длинное. Максимальная длительность — 15 секунд');
+      playSound('error');
       pending = null; e.target.value = ''; return;
     }
     proceed(dur || 0);
@@ -1979,6 +2107,7 @@ document.getElementById('cam').addEventListener('change', e => {
   tmp.onerror = function() {
     URL.revokeObjectURL(url);
     toast('Не удалось прочитать видео');
+  playSound('error');
     pending = null; e.target.value = '';
   };
   tmp.src = url;
@@ -1998,6 +2127,7 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   } catch(err){ upErr=err; }
   if (!mediaUrl){
     toast('Ошибка загрузки файла: '+((upErr&&upErr.message)||'проверьте бакет media'));
+    playSound('error');
     pending=null; if (inputEl) inputEl.value='';
     return;
   }
@@ -2018,6 +2148,7 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   }).select().single());
   if (r.error || !r.data){
     toast('Не удалось сохранить отчёт');
+    playSound('error');
     pending=null; if (inputEl) inputEl.value='';
     return;
   }
@@ -2027,12 +2158,15 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     if (t) t.d=true;
     fireRegisterAction();
     toast('Отправлено на проверку (2 часа)');
+    playSound('success');
   } else if (meta.m==='d'){
     toast('Подвиг отправлен на проверку');
+    playSound('success');
   } else if (meta.m==='mission'){
     await dbq(sb.from('friend_tasks').update({status:'submitted', media_url:mediaUrl, media_type:mediaType, submission_id:v.id}).eq('id',meta.id));
     await loadFriendTasks();
     toast('Задание отправлено на проверку');
+    playSound('success');
   }
   pending=null;
   if (inputEl) inputEl.value='';
@@ -2234,7 +2368,7 @@ function renderMissionFriendSelect(){
 }
 async function createMission(){
   if (fireIsPaused()){toast('Недоступно в выходной');return;}
-  if (!sb){toast('База не подключена');return;}
+  if (!sb){toast('База не подключена');playSound('error');return;}
   const targetId=document.getElementById('missionFriendSelect').value;
   const text=(document.getElementById('missionText').value||'').trim();
   if (!targetId){toast('Выбери друга');return;}
@@ -2246,7 +2380,7 @@ async function createMission(){
     body:text, hours:missionPick.hours, reward:missionPick.reward, status:'pending',
     expires_at:new Date(Date.now()+missionPick.hours*3600000).toISOString()
   }));
-  if (r.error){ toast('Не удалось создать задание'); return; }
+  if (r.error){ toast('Не удалось создать задание'); playSound('error'); return; }
   await addPoints(-missionPick.reward);
   document.getElementById('missionText').value='';
   await loadFriendTasks();
@@ -2263,7 +2397,7 @@ async function declineMission(id){
   if (!t) return;
   await dbq(sb.from('friend_tasks').update({status:'declined'}).eq('id',id));
   await refundPoints(t.from_id, t.reward||0);
-  await loadFriendTasks(); render(); toast('Задание отклонено, баллы возвращены');
+  await loadFriendTasks(); render(); toast('Задание отклонено, баллы возвращены'); playSound('error');
 }
 function submitMission(mid){
   if (fireIsPaused()){toast('Недоступно');return;}
@@ -2444,6 +2578,7 @@ function startPolling(){
 
 /* ================= ИНИЦИАЛИЗАЦИЯ ================= */
 setTheme(st.theme||'dark');
+initSoundToggle();
 render();
 
 (async function initDb(){
