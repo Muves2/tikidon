@@ -386,13 +386,59 @@
   /* Обратная связь */
   .fb-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
   .fb-send { margin-top: 8px; }
+
+  /* ===== РЕЖИМ АДМИНИСТРАТОРА / МОДЕРАТОРА ===== */
+  .admin-badge {
+    position: absolute; top: -5px; right: -5px;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 99px; background: var(--danger); color: #FFFFFF;
+    font-size: 10px; font-weight: 800; line-height: 18px; text-align: center;
+    box-shadow: 0 0 8px rgba(255,77,77,0.65); pointer-events: none;
+  }
+  .mod-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85); z-index: 160;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .mod-modal.open { display: flex; }
+  .mod-card {
+    width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: settingsIn 0.22s ease;
+  }
+  .mod-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .mod-tab {
+    flex: 1; padding: 9px 6px; border-radius: 12px;
+    background: var(--surface-2); color: var(--muted);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    border: 1px solid transparent; text-align: center;
+  }
+  .mod-tab.active { background: var(--accent); color: var(--btn-text); border-color: var(--accent); }
+  .mod-dialog-name { font-size: 12px; font-weight: 800; color: var(--accent); cursor: pointer; padding: 2px 0; }
+  .mod-msgs { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 6px; }
+  .mod-msg {
+    max-width: 85%; padding: 8px 12px; border-radius: 14px;
+    font-size: 12px; line-height: 1.35; word-wrap: break-word;
+  }
+  .mod-msg.player { align-self: flex-start; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .mod-msg.support { align-self: flex-end; background: var(--accent); color: var(--btn-text); }
+  .mod-msg-meta { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+  .mod-reply-row { display: flex; gap: 6px; margin-top: 4px; }
+  .mod-reply-row input { margin-top: 0; flex: 1; }
+  .mod-del-btn {
+    background: transparent; border: 1px solid var(--danger); color: var(--danger);
+    border-radius: 8px; padding: 1px 6px; font-size: 11px; cursor: pointer; flex-shrink: 0;
+  }
+  .mod-del-btn:active { transform: scale(0.9); }
 </style>
 </head>
 <body data-theme="dark">
 
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
-<button id="gearBtn" class="gear-btn" onclick="openSettings()" title="Настройки">⚙️</button>
+<button id="gearBtn" class="gear-btn" onclick="openSettings()" title="Настройки">⚙️<span class="admin-badge" id="gearAdminBadge" style="display:none;">0</span></button>
 <input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
 
 <div class="container">
@@ -780,6 +826,41 @@
       <button class="btn btn-primary btn-sm fb-send" style="width:100%;" onclick="sendFeedback()">Отправить разработчику</button>
       <div class="fb-note">Сообщение придёт напрямую разработчику TikiDon.</div>
     </div>
+
+    <!-- 5. Панель модерации (только для администраторов) -->
+    <div class="settings-block" id="adminBlock" style="display:none;">
+      <button class="btn btn-duel" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="closeSettings();openModPanel();">
+        <span>🛡️ Панель модерации</span>
+        <span class="badge-count" id="modAdminBadge" style="display:none;margin-left:0;">0</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ПАНЕЛЬ МОДЕРАЦИИ (только для администраторов) -->
+<div id="modModal" class="mod-modal" onclick="closeModPanel()">
+  <div class="mod-card" onclick="event.stopPropagation()">
+    <div class="settings-head">
+      <div class="settings-title">🛡️ Панель модерации</div>
+      <button class="settings-close" onclick="closeModPanel()">✕</button>
+    </div>
+    <div class="mod-tabs">
+      <div class="mod-tab active" data-tab="feedback" onclick="setModTab('feedback')">🛟 Обращения</div>
+      <div class="mod-tab" data-tab="points" onclick="setModTab('points')">⚡ Выдача баллов</div>
+    </div>
+    <div id="modFeedbackPane"></div>
+    <div id="modPointsPane" style="display:none;">
+      <div class="settings-block">
+        <div class="settings-block-title">Игрок</div>
+        <select id="modPlayerSelect"></select>
+      </div>
+      <div class="settings-block">
+        <div class="settings-block-title">Изменение баланса</div>
+        <input type="text" id="modPointsInput" placeholder="Например, 100 или -50">
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="applyModPoints()">Применить</button>
+        <div class="fb-note">Баланс игрока обновится в таблице profiles. Можно указывать отрицательное значение для списания.</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1027,6 +1108,11 @@ function playSound(type){
         soundTone(220, 0, 0.35, 'sine', 0.09);
         soundTone(185, 0.06, 0.40, 'sine', 0.08);
         break;
+      case 'delete':
+        /* Короткий нисходящий сигнал удаления */
+        soundTone(392, 0, 0.12, 'triangle', 0.09);
+        soundTone(261.63, 0.08, 0.22, 'triangle', 0.09);
+        break;
     }
   } catch(e){}
 }
@@ -1044,6 +1130,8 @@ function syncSettingsUI(){
   document.querySelectorAll('#settingsThemeChips .chip').forEach(x=>{
     x.classList.toggle('active', x.dataset.theme === (st.theme || 'dark'));
   });
+  const ab = document.getElementById('adminBlock');
+  if (ab) ab.style.display = IS_ADMIN ? 'block' : 'none';
 }
 /* ===== МЕНЮ «НАСТРОЙКИ» ===== */
 function openSettings(){
@@ -1084,6 +1172,221 @@ async function sendFeedback(){
   }
 }
 
+/* ================= ПАНЕЛЬ МОДЕРАЦИИ (только IS_ADMIN) ================= */
+let adminFeedbackCache = [];
+let adminSeenTs = 0;
+try { adminSeenTs = Number(localStorage.getItem('tikidon_admin_seen_ts') || 0) || 0; } catch(e){ adminSeenTs = 0; }
+
+async function loadAdminFeedback(){
+  if (!sb || !IS_ADMIN) return;
+  const r = await dbq(sb.from('messages').select('*').or(`to_id.eq.${DEV_ID},from_id.eq.${DEV_ID}`).order('created_at',{ascending:false}).limit(300));
+  adminFeedbackCache = r.data || [];
+  updateAdminBadges();
+}
+function getAdminUnreadFeedback(){
+  return adminFeedbackCache.filter(m=>m.to_id===DEV_ID && new Date(m.created_at).getTime() > adminSeenTs).length;
+}
+function markAdminFeedbackSeen(){
+  adminSeenTs = Date.now();
+  try { localStorage.setItem('tikidon_admin_seen_ts', String(adminSeenTs)); } catch(e){}
+  updateAdminBadges();
+}
+function updateAdminBadges(){
+  const n = getAdminUnreadFeedback();
+  const gear = document.getElementById('gearAdminBadge');
+  if (gear){ gear.textContent = n > 99 ? '99+' : String(n); gear.style.display = n > 0 ? 'block' : 'none'; }
+  const panel = document.getElementById('modAdminBadge');
+  if (panel){ panel.textContent = n > 99 ? '99+' : String(n); panel.style.display = n > 0 ? 'inline-block' : 'none'; }
+}
+function openModPanel(){
+  if (!IS_ADMIN) return;
+  playSound('click');
+  setModTab('feedback');
+  const m = document.getElementById('modModal');
+  if (m) m.classList.add('open');
+  markAdminFeedbackSeen();
+}
+function closeModPanel(){
+  const m = document.getElementById('modModal');
+  if (m) m.classList.remove('open');
+}
+let modTab = 'feedback';
+function setModTab(t){
+  modTab = t;
+  document.querySelectorAll('.mod-tab').forEach(x=>x.classList.toggle('active', x.dataset.tab === t));
+  const fp = document.getElementById('modFeedbackPane');
+  const pp = document.getElementById('modPointsPane');
+  if (fp) fp.style.display = t === 'feedback' ? 'block' : 'none';
+  if (pp) pp.style.display = t === 'points' ? 'block' : 'none';
+  if (t === 'feedback') renderModFeedback();
+  else renderModPoints();
+}
+/* Вкладка «Обращения»: диалоги игроков с поддержкой */
+function renderModFeedback(){
+  const box = document.getElementById('modFeedbackPane');
+  if (!box || !IS_ADMIN) return;
+  box.innerHTML = '';
+  const groups = {};
+  adminFeedbackCache.forEach(m=>{
+    const other = m.from_id === DEV_ID ? m.to_id : m.from_id;
+    if (!other || other === DEV_ID) return;
+    (groups[other] = groups[other] || []).push(m);
+  });
+  const ids = Object.keys(groups);
+  if (!ids.length){
+    box.innerHTML = '<div class="settings-block"><div class="sub" style="text-align:center;">Обращений пока нет</div></div>';
+    return;
+  }
+  ids.forEach(pid=>{
+    const msgs = (groups[pid] || []).slice().sort((a,b)=>new Date(a.created_at) - new Date(b.created_at));
+    const p = profileById(pid);
+    const name = (p && profileName(p)) || pid;
+    const hasUnread = msgs.some(m=>m.to_id === DEV_ID && new Date(m.created_at).getTime() > adminSeenTs);
+    const block = document.createElement('div');
+    block.className = 'settings-block';
+    const head = document.createElement('div');
+    head.className = 'mod-dialog-name';
+    head.textContent = (hasUnread ? '🔴 ' : '') + '💬 ' + name + ' · ' + msgs.length + ' сообщ.';
+    const body = document.createElement('div');
+    body.className = 'mod-msgs';
+    body.style.display = hasUnread ? 'flex' : 'none';
+    head.onclick = ()=>{ body.style.display = body.style.display === 'none' ? 'flex' : 'none'; };
+    msgs.forEach(m=>{
+      const el = document.createElement('div');
+      el.className = 'mod-msg ' + (m.from_id === DEV_ID ? 'support' : 'player');
+      el.innerHTML = `${escapeHtml(m.body || '')}<div class="mod-msg-meta">${escapeHtml(m.from_name || '')} · ${fmtDateTime(new Date(m.created_at).getTime())}</div>`;
+      body.appendChild(el);
+    });
+    const row = document.createElement('div');
+    row.className = 'mod-reply-row';
+    row.innerHTML = `<input type="text" id="mod-reply-${pid}" placeholder="Ответить игроку от поддержки...">
+      <button class="btn btn-primary btn-sm" style="padding:9px 12px;">➤</button>`;
+    row.querySelector('button').onclick = ()=>modReply(pid);
+    row.querySelector('input').onkeydown = (e)=>{ if (e.key === 'Enter'){ e.preventDefault(); modReply(pid); } };
+    block.appendChild(head);
+    block.appendChild(body);
+    block.appendChild(row);
+    box.appendChild(block);
+  });
+}
+async function modReply(pid){
+  if (!IS_ADMIN) return;
+  const inp = document.getElementById('mod-reply-' + pid);
+  if (!inp) return;
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  if (!sb) { toast('База не подключена'); playSound('error'); return; }
+  const r = await dbq(sb.from('messages').insert({
+    from_id: DEV_ID, from_name: '🛟 Поддержка TikiDon', to_id: pid, body: txt
+  }));
+  if (!r.error){
+    inp.value = '';
+    playSound('success');
+    markAdminFeedbackSeen();
+    await loadAdminFeedback();
+    renderModFeedback();
+    toast('Ответ отправлен от имени поддержки');
+  } else {
+    playSound('error');
+  }
+}
+/* Вкладка «Выдача баллов» */
+function renderModPoints(){
+  if (!IS_ADMIN) return;
+  const sel = document.getElementById('modPlayerSelect');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '';
+  profilesCache.forEach(p=>{
+    const o = document.createElement('option');
+    o.value = p.id;
+    o.textContent = `${profileName(p)}${p.username ? ' (@' + p.username + ')' : ''} — ${p.score || 0} б.`;
+    sel.appendChild(o);
+  });
+  if (prev && profilesCache.some(p=>p.id === prev)) sel.value = prev;
+}
+async function applyModPoints(){
+  if (!IS_ADMIN) return;
+  const sel = document.getElementById('modPlayerSelect');
+  const inp = document.getElementById('modPointsInput');
+  const pid = sel ? sel.value : '';
+  const amount = parseInt((inp && inp.value || '').trim(), 10);
+  if (!pid) { toast('Выберите игрока'); playSound('error'); return; }
+  if (isNaN(amount) || !amount) { toast('Введите число, например 100 или -50'); playSound('error'); return; }
+  if (!sb) { toast('База не подключена'); playSound('error'); return; }
+  const p = profileById(pid);
+  const ns = Math.max(0, ((p && p.score) || 0) + amount);
+  const r = await dbq(sb.from('profiles').update({score: ns}).eq('id', pid));
+  if (!r.error){
+    if (pid === ME.id) ME.score = ns;
+    await loadProfiles();
+    toast(`${p ? profileName(p) : 'Игрок'}: ${amount > 0 ? '+' : ''}${amount} б. (итог: ${ns} б.)`);
+    playSound('success');
+    if (inp) inp.value = '';
+    renderModPoints();
+    render();
+  } else {
+    playSound('error');
+  }
+}
+/* Удаление нарушений в один клик (только IS_ADMIN) */
+function extractStoragePath(url){
+  try {
+    const s = String(url || '');
+    const marker = '/storage/v1/object/public/' + MEDIA_BUCKET + '/';
+    const i = s.indexOf(marker);
+    if (i > -1) return s.substring(i + marker.length);
+    const m = s.match(/\/storage\/v1\/object\/(?:public\/|authenticated\/)?[^\/]+\/(.+)$/);
+    if (m) return m[1];
+  } catch(e){}
+  return null;
+}
+async function deleteStorageFromUrl(url){
+  const path = extractStoragePath(url);
+  if (!path || !sb) return false;
+  try { await sb.storage.from(MEDIA_BUCKET).remove([path]); return true; } catch(e){ return false; }
+}
+async function adminDelete(kind, id){
+  if (!IS_ADMIN || !id) return;
+  if (!confirm('Удалить эту запись и прикреплённые медиафайлы?')) return;
+  if (!sb) { toast('База не подключена'); playSound('error'); return; }
+  try {
+    let row = null;
+    if (kind === 'submission'){
+      row = subsCache.find(v=>v.id === id) || null;
+    } else if (kind === 'comment'){
+      for (const k in commentsCache){
+        const f = (commentsCache[k] || []).find(c=>c.id === id);
+        if (f){ row = f; break; }
+      }
+    } else if (kind === 'task'){
+      row = (tasksCache.incoming || []).find(t=>t.id === id) || (tasksCache.mine || []).find(t=>t.id === id) || null;
+    }
+    /* Удаляем прикреплённый медиафайл из Storage, если он есть */
+    const mediaUrl = row && (row.media_url || row.file_url);
+    if (mediaUrl) await deleteStorageFromUrl(mediaUrl);
+    const table = kind === 'submission' ? 'submissions' : (kind === 'comment' ? 'comments' : 'friend_tasks');
+    const r = await dbq(sb.from(table).delete().eq('id', id));
+    if (r && r.error){ toast('Не удалось удалить запись'); playSound('error'); return; }
+    playSound('delete');
+    toast('Удалено');
+    if (kind === 'submission'){
+      subsCache = subsCache.filter(v=>v.id !== id);
+      await loadSubmissions();
+    } else if (kind === 'comment'){
+      for (const k in commentsCache){
+        commentsCache[k] = (commentsCache[k] || []).filter(c=>c.id !== id);
+      }
+    } else if (kind === 'task'){
+      await loadFriendTasks();
+    }
+    render();
+  } catch(e){
+    dbErr(e);
+    playSound('error');
+  }
+}
+
 /* ================= TELEGRAM WEBAPP SDK ================= */
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 let tgUser = null;
@@ -1111,6 +1414,10 @@ let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url
 function myDisplayName(){ return ME.name || 'Вы'; }
 function myAvatarLetter(){ return (ME.name || 'В')[0]; }
 function myPhotoUrl(){ return ME.avatar_url || null; }
+
+/* ================= РЕЖИМ АДМИНИСТРАТОРА / МОДЕРАТОРА ================= */
+const ADMIN_IDS = ['1403094482'];
+const IS_ADMIN = ADMIN_IDS.includes(String(ME && ME.id));
 
 /* ================= КОНСТАНТЫ ================= */
 const RANKS = [
@@ -1823,10 +2130,11 @@ function renderCommentsBlock(v) {
   if (comments.length) {
     comments.forEach(c=>{
       const t=new Date(c.created_at).getTime();
+      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить комментарий" style="margin-left:auto;" onclick="adminDelete('comment','${c.id}')">🗑️</button>` : '';
       html+=`<div class="comment-row">
         <div class="comment-av">${escapeHtml((c.author_name||'?')[0])}</div>
         <div class="comment-body">
-          <div class="comment-head"><span class="comment-author">${escapeHtml(c.author_name||'Аноним')}</span><span class="comment-time">${fmtTime(t)}</span></div>
+          <div class="comment-head"><span class="comment-author">${escapeHtml(c.author_name||'Аноним')}</span><span class="comment-time">${fmtTime(t)}</span>${adminDel}</div>
           <div class="comment-text">${escapeHtml(c.body)}</div>
         </div>
       </div>`;
@@ -1869,6 +2177,7 @@ function renderAuthorRow(v) {
   } else if (!isMe && isFriend) {
     action=`<div class="author-add"><button class="added">В друзьях ✓</button></div>`;
   }
+  const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить отчёт" style="margin-left:${action?'6px':'auto'};" onclick="adminDelete('submission','${v.id}')">🗑️</button>` : '';
   const safeId=String(v.user_id).replace(/'/g,"\\'");
   const safeName=String(v.user_name||'').replace(/'/g,"\\'");
   const archiveLink=`<div class="archive-link" onclick="openAuthorArchive('${safeId}','${safeName}')">🔍 Посмотреть архив автора (30 дней)</div>`;
@@ -1876,6 +2185,7 @@ function renderAuthorRow(v) {
     <div class="author-av">${avHtml}</div>
     <div class="author-name">${escapeHtml(v.user_name||'Игрок')}</div>
     ${action}
+    ${adminDel}
   </div>${archiveLink}`;
 }
 function renderVerificationCard(v, compact) {
@@ -2593,7 +2903,8 @@ function renderMissions(){
       } else if (m.status==='active') {
         actions=`<div class="mission-actions"><button class="btn btn-primary" onclick="submitMission('${m.id}')">📷 Сдать отчёт</button></div>`;
       }
-      d.innerHTML=`<div class="mission-head"><div class="mission-title">От ${escapeHtml(m.from_name||'друга')}</div><div class="mission-reward">+${m.reward} б.</div></div>
+      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить задание" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
+      d.innerHTML=`<div class="mission-head"><div class="mission-title">От ${escapeHtml(m.from_name||'друга')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">+${m.reward} б.</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}${actions}`;
       inc.appendChild(d);
@@ -2612,7 +2923,8 @@ function renderMissions(){
       else if (m.status==='submitted') statusHtml='<span class="mission-status pending">На проверке</span>';
       else if (m.status==='done') statusHtml='<span class="mission-status done">Выполнено</span>';
       else statusHtml='<span class="mission-status fail">Провалено</span>';
-      d.innerHTML=`<div class="mission-head"><div class="mission-title">${escapeHtml(m.to_name||'Друг')}</div><div class="mission-reward">${m.reward} б.</div></div>
+      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить задание" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
+      d.innerHTML=`<div class="mission-head"><div class="mission-title">${escapeHtml(m.to_name||'Друг')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">${m.reward} б.</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}`;
       my.appendChild(d);
@@ -2679,6 +2991,7 @@ function render(){
   renderChatList();
   renderHistory();
   updateUnreadBadges();
+  updateAdminBadges();
 }
 
 /* ================= ОНЛАЙН-ОБНОВЛЕНИЕ ================= */
@@ -2693,6 +3006,7 @@ function startPolling(){
       renderChatMessages();
     }
     await loadChatPreviews();
+    await loadAdminFeedback();
     renderChatList();
     updateUnreadBadges();
   }, 4000);
@@ -2721,6 +3035,8 @@ function startPolling(){
         }
         /* Уведомление о новом входящем сообщении (если чат закрыт) */
         if (m.from_id && m.from_id!==ME.id && m.to_id===ME.id) checkNewIncomingMessages([m]);
+        /* Новое обращение в поддержку — обновляем бейдж админа */
+        if (IS_ADMIN && (m.to_id===DEV_ID || m.from_id===DEV_ID)) await loadAdminFeedback();
         await loadChatPreviews(); renderChatList(); updateUnreadBadges();
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'submissions'}, async ()=>{ await loadSubmissions(); render(); })
@@ -2742,6 +3058,7 @@ render();
     await dbq(sb.from('profiles').upsert({id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url}, {onConflict:'id'}));
     await loadProfiles();
     await Promise.all([loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks(), loadRatingSubs(), loadChatPreviews()]);
+    if (IS_ADMIN) await loadAdminFeedback();
     dbReady=true;
     render();
     startPolling();
