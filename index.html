@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -112,7 +112,7 @@
 
   .dock-wrap { position: fixed; bottom: 14px; left: 16px; right: 16px; z-index: 50; display: flex; justify-content: center; }
   .dock { width: 100%; max-width: 428px; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; display: flex; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); gap: 2px; align-items: center; position: relative; }
-  .nav-btn { flex: 1; background: none; border: none; color: var(--muted); padding: 8px 2px; border-radius: 18px; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; min-width: 0; }
+  .nav-btn { flex: 1; background: none; border: none; color: var(--muted); padding: 8px 2px; border-radius: 18px; font-size: 10px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; min-width: 0; position: relative; }
   .nav-btn.active { background: rgba(255,214,0,0.15); color: var(--accent); }
   .nav-ico { font-size: 18px; }
   .nav-btn-accent {
@@ -284,11 +284,40 @@
   .chat-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
   .chat-input-row input { margin-top: 0; padding: 12px 14px; }
   .chat-send { background: var(--accent); color: var(--btn-text); border: none; border-radius: 14px; padding: 0 18px; font-weight: 800; font-size: 18px; cursor: pointer; }
+
+  /* ===== УВЕДОМЛЕНИЯ О НОВЫХ СООБЩЕНИЯХ ===== */
+  .nav-badge {
+    position: absolute; top: 0; right: 8px;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    border-radius: 99px; background: var(--danger); color: #FFFFFF;
+    font-size: 10px; font-weight: 800; line-height: 18px; text-align: center;
+    box-shadow: 0 0 8px rgba(255,77,77,0.65);
+    z-index: 70; pointer-events: none;
+  }
+  .badge-count {
+    background: var(--danger); color: #FFFFFF;
+    font-size: 11px; font-weight: 800; padding: 2px 8px;
+    border-radius: 99px; margin-left: auto; flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(255,77,77,0.55);
+  }
+  .msg-toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #0D0D0F;
+    border: 2px solid #0D0D0F;
+    padding: 12px 18px; border-radius: 16px;
+    font-weight: 700; font-size: 13px; line-height: 1.35;
+    z-index: 250; display: none; cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(255,214,0,0.35), 0 8px 24px rgba(0,0,0,0.5);
+    max-width: 92vw; text-align: center; word-wrap: break-word;
+    animation: msgToastIn 0.25s ease;
+  }
+  @keyframes msgToastIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 </style>
 </head>
 <body data-theme="dark">
 
 <div id="toast" class="toast"></div>
+<div id="msgToast" class="msg-toast"></div>
 <input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
 
 <div class="container">
@@ -651,7 +680,7 @@
       <span>Проверка</span>
     </button>
     <button class="nav-btn" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание</button>
-    <button class="nav-btn" onclick="go('friends',this)"><span class="nav-ico">👥</span>Друзья</button>
+    <button class="nav-btn" onclick="go('friends',this)"><span class="nav-ico">👥</span>Друзья<span class="nav-badge" id="friendsNavBadge" style="display:none;">0</span></button>
   </div>
 </div>
 
@@ -1629,6 +1658,37 @@ async function openAuthorArchive(userId, userName) {
 }
 
 /* ================= ЧАТ (Supabase: messages) ================= */
+
+/* ===== УЧЁТ ПРОЧИТАННЫХ СООБЩЕНИЙ (localStorage: tikidon_chat_seen) ===== */
+function getChatSeenMap(){
+  try { return JSON.parse(localStorage.getItem('tikidon_chat_seen')||'{}')||{}; }
+  catch(e){ return {}; }
+}
+function setChatSeen(friendId, ts){
+  if (!friendId) return;
+  const seen=getChatSeenMap();
+  seen[friendId]=ts;
+  try { localStorage.setItem('tikidon_chat_seen', JSON.stringify(seen)); } catch(e){}
+}
+/* Кэш последних входящих сообщений (для подсчёта непрочитанных) */
+let msgRowsCache=[];
+function getUnreadCount(friendId){
+  if (!friendId) return 0;
+  const seen=getChatSeenMap();
+  const lastSeen=seen[friendId]||0;
+  return msgRowsCache.filter(m=>m.from_id===friendId && m.to_id===ME.id && new Date(m.created_at).getTime()>lastSeen).length;
+}
+function getTotalUnread(){
+  return myFriendsCache.reduce((sum,fid)=>sum+getUnreadCount(fid),0);
+}
+function updateUnreadBadges(){
+  const badge=document.getElementById('friendsNavBadge');
+  if (!badge) return;
+  const total=getTotalUnread();
+  badge.textContent=total>99?'99+':String(total);
+  badge.style.display=total>0?'block':'none';
+}
+
 async function loadChatPreviews(){
   if (!sb) return;
   const r=await dbq(sb.from('messages').select('*').or(`from_id.eq.${ME.id},to_id.eq.${ME.id}`).order('created_at',{ascending:false}).limit(200));
@@ -1636,6 +1696,59 @@ async function loadChatPreviews(){
     const other=m.from_id===ME.id?m.to_id:m.from_id;
     if (!lastMsgCache[other]) lastMsgCache[other]=m;
   });
+  msgRowsCache=r.data||[];
+  checkNewIncomingMessages(msgRowsCache);
+  updateUnreadBadges();
+}
+
+/* ===== ОПРЕДЕЛЕНИЕ НОВЫХ ВХОДЯЩИХ СООБЩЕНИЙ ===== */
+let notifiedMsgIds = new Set();
+let firstMsgLoadDone = false;
+function checkNewIncomingMessages(rows){
+  if (!rows || !rows.length) return;
+  /* При первой загрузке помечаем все сообщения как известные (без уведомлений) */
+  if (!firstMsgLoadDone){
+    rows.forEach(m=>notifiedMsgIds.add('msg_'+(m.id||m.created_at)));
+    firstMsgLoadDone=true;
+    return;
+  }
+  rows.forEach(m=>{
+    if (m.from_id===ME.id || m.to_id!==ME.id) return;
+    const key='msg_'+(m.id||m.created_at);
+    if (notifiedMsgIds.has(key)) return;
+    notifiedMsgIds.add(key);
+    notifyNewMessage(m);
+  });
+}
+/* ===== ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ + ВИБРАЦИЯ ===== */
+function notifyNewMessage(m){
+  if (!m || m.from_id===ME.id || m.to_id!==ME.id) return;
+  /* Чат с этим другом открыт — сообщение сразу считается прочитанным */
+  if (activeChatUserId===m.from_id){
+    st.readAt[m.from_id]=Date.now(); save();
+    setChatSeen(m.from_id, Date.now());
+    return;
+  }
+  const p=profileById(m.from_id);
+  const name=(p&&profileName(p))||m.from_name||'Друг';
+  const text=String(m.body||'').slice(0,60);
+  showMsgToast(`💬 ${name}: ${text}`, m.from_id);
+  try {
+    window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success');
+  } catch(e){}
+}
+function showMsgToast(text, friendId){
+  const el=document.getElementById('msgToast');
+  if (!el) return;
+  el.textContent=text;
+  el.onclick=()=>{ hideMsgToast(); openChat(friendId); };
+  el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(hideMsgToast, 3500);
+}
+function hideMsgToast(){
+  const el=document.getElementById('msgToast');
+  if (el){ el.style.display='none'; clearTimeout(el._t); }
 }
 async function loadChatMessages(fid){
   if (!sb || !fid) return;
@@ -1654,17 +1767,21 @@ function renderChatList() {
     const last=lastMsgCache[f.id]||null;
     const lastTs=last?new Date(last.created_at).getTime():0;
     const unread=last && last.from_id!==ME.id && (!st.readAt[f.id] || lastTs>st.readAt[f.id]);
+    const unreadCount=getUnreadCount(f.id);
     const row=document.createElement('div');
     row.className='chat-list-item';
     row.onclick=()=>openChat(f.id);
     const av=f.avatar_url?`<img src="${f.avatar_url}" alt="">`:escapeHtml(profileName(f)[0]);
+    const unreadBadge=unreadCount>0
+      ? `<div class="badge-count">${unreadCount>99?'99+':unreadCount}</div>`
+      : (unread?`<div class="chat-unread">●</div>`:'');
     row.innerHTML=`
       <div class="friend-av">${av}</div>
       <div class="friend-info">
         <div class="friend-name">${escapeHtml(profileName(f))}</div>
         <div class="friend-tag">${last?escapeHtml((last.body||'').slice(0,32)):'Начать диалог'}</div>
       </div>
-      ${unread?`<div class="chat-unread">●</div>`:''}
+      ${unreadBadge}
     `;
     box.appendChild(row);
   });
@@ -1680,6 +1797,9 @@ function openChat(userId) {
   document.getElementById('chatMessages').innerHTML='';
   document.getElementById('chatModal').classList.add('open');
   st.readAt[userId]=Date.now(); save();
+  /* Сообщения этого друга считаем прочитанными */
+  setChatSeen(userId, Date.now());
+  updateUnreadBadges();
   loadChatMessages(userId).then(renderChatMessages);
 }
 function closeChat() {
@@ -2222,15 +2342,18 @@ function renderFriendSearch() {
   if (!filtered.length) { box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Никого не нашли. Пригласите друзей!</div>'; return; }
   filtered.forEach(u=>{
     const isFriend=isMyFriend(u.id);
+    const unreadCount=isFriend?getUnreadCount(u.id):0;
     const row=document.createElement('div');
     row.className='friend-row';
     const av=u.avatar_url?`<img src="${u.avatar_url}" alt="">`:escapeHtml((u.first_name||'?')[0]);
+    const unreadBadge=unreadCount>0?`<span class="badge-count">${unreadCount>99?'99+':unreadCount}</span>`:'';
     row.innerHTML=`
       <div class="friend-av">${av}</div>
       <div class="friend-info">
         <div class="friend-name">${escapeHtml(profileName(u))}</div>
         <div class="friend-tag">${u.username?'@'+escapeHtml(u.username)+' · ':''}${u.score||0} б.</div>
       </div>
+      ${unreadBadge}
       <button class="${isFriend?'btn btn-ghost':'btn btn-primary'} btn-sm" onclick="${isFriend?`removeFriend('${u.id}')`:`addFriend('${u.id}')`}">${isFriend?'В друзьях ✓':'+ Добавить'}</button>
     `;
     box.appendChild(row);
@@ -2267,6 +2390,7 @@ function render(){
   renderFriendSearch();
   renderChatList();
   renderHistory();
+  updateUnreadBadges();
 }
 
 /* ================= ОНЛАЙН-ОБНОВЛЕНИЕ ================= */
@@ -2275,10 +2399,14 @@ function startPolling(){
   setInterval(async ()=>{
     if (activeChatUserId){
       await loadChatMessages(activeChatUserId);
+      /* Открытый чат: помечаем сообщения друга прочитанными */
+      st.readAt[activeChatUserId]=Date.now(); save();
+      setChatSeen(activeChatUserId, Date.now());
       renderChatMessages();
     }
     await loadChatPreviews();
     renderChatList();
+    updateUnreadBadges();
   }, 4000);
   /* Общие данные: каждые 20 секунд */
   setInterval(async ()=>{
@@ -2297,9 +2425,15 @@ function startPolling(){
         const m=pay.new||{};
         if (activeChatUserId && (m.from_id===activeChatUserId || m.to_id===activeChatUserId)){
           await loadChatMessages(activeChatUserId);
+          if (m.from_id===activeChatUserId){
+            st.readAt[activeChatUserId]=Date.now(); save();
+            setChatSeen(activeChatUserId, Date.now());
+          }
           renderChatMessages();
         }
-        await loadChatPreviews(); renderChatList();
+        /* Уведомление о новом входящем сообщении (если чат закрыт) */
+        if (m.from_id && m.from_id!==ME.id && m.to_id===ME.id) checkNewIncomingMessages([m]);
+        await loadChatPreviews(); renderChatList(); updateUnreadBadges();
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'submissions'}, async ()=>{ await loadSubmissions(); render(); })
       .on('postgres_changes',{event:'*',schema:'public',table:'duels'}, async ()=>{ await loadDuels(); render(); })
