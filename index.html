@@ -313,25 +313,86 @@
   }
   @keyframes msgToastIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-  /* ===== КНОПКА ЗВУКА (Вкл/Выкл) ===== */
-  .sound-toggle {
-    position: fixed; top: 12px; right: 14px; z-index: 90;
-    width: 40px; height: 40px; border-radius: 50%;
-    background: var(--surface); border: 1px solid var(--border);
-    color: var(--text); font-size: 17px; line-height: 1;
+  /* ===== КНОПКА-ШЕСТЕРЁНКА (НАСТРОЙКИ) ===== */
+  .gear-btn {
+    position: fixed; top: 12px; right: 14px; z-index: 100;
+    width: 38px; height: 38px; border-radius: 12px;
+    background: rgba(24,24,28,0.55);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    color: var(--text); font-size: 18px; line-height: 1;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
-    transition: 0.15s; padding: 0;
+    cursor: pointer; padding: 0; transition: 0.15s;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
   }
-  .sound-toggle:active { transform: scale(0.92); }
-  .sound-toggle.off { opacity: 0.55; }
+  .gear-btn:active { transform: scale(0.92) rotate(25deg); }
+
+  /* ===== МОДАЛЬНОЕ ОКНО «НАСТРОЙКИ» ===== */
+  .settings-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 150;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .settings-modal.open { display: flex; }
+  .settings-card {
+    width: 100%; max-width: 360px; max-height: 84vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: settingsIn 0.22s ease;
+  }
+  @keyframes settingsIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .settings-title { font-size: 17px; font-weight: 800; color: var(--text); }
+  .settings-close {
+    background: var(--surface-2); border: none; color: var(--text);
+    width: 32px; height: 32px; border-radius: 10px; font-size: 15px;
+    font-weight: 800; cursor: pointer;
+  }
+  .settings-close:active { transform: scale(0.92); }
+  .settings-block {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-bottom: 10px;
+  }
+  .settings-block-title { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+
+  /* Тумблер звука */
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .switch-label { font-size: 12px; color: var(--muted); }
+  .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; cursor: pointer; display: inline-block; }
+  .switch input { display: none; }
+  .switch-slider {
+    position: absolute; inset: 0; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--border); transition: 0.2s;
+  }
+  .switch-slider:before {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--muted); transition: 0.2s;
+  }
+  .switch input:checked + .switch-slider { background: var(--accent); border-color: var(--accent); }
+  .switch input:checked + .switch-slider:before { transform: translateX(20px); background: var(--btn-text); }
+
+  /* Темы внутри настроек */
+  .settings-themes { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Аккордеон правил */
+  .rules-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+  .rules-arrow { transition: 0.2s; font-size: 13px; }
+  .rules-body { display: none; margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .rules-body.open { display: block; }
+  .rules-body div { margin-bottom: 6px; }
+
+  /* Обратная связь */
+  .fb-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .fb-send { margin-top: 8px; }
 </style>
 </head>
 <body data-theme="dark">
 
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
-<button id="soundToggle" class="sound-toggle" onclick="toggleSound()" title="Звук Вкл/Выкл">🔊</button>
+<button id="gearBtn" class="gear-btn" onclick="openSettings()" title="Настройки">⚙️</button>
 <input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
 
 <div class="container">
@@ -666,6 +727,62 @@
   <div id="fsContent"></div>
 </div>
 
+<!-- НАСТРОЙКИ (шестерёнка в шапке) -->
+<div id="settingsModal" class="settings-modal" onclick="closeSettings()">
+  <div class="settings-card" onclick="event.stopPropagation()">
+    <div class="settings-head">
+      <div class="settings-title">⚙️ Настройки</div>
+      <button class="settings-close" onclick="closeSettings()">✕</button>
+    </div>
+
+    <!-- 1. Звуковые эффекты -->
+    <div class="settings-block">
+      <div class="settings-block-title">🔊 Звуковые эффекты</div>
+      <div class="switch-row">
+        <span class="switch-label" id="soundStateLabel">Включены</span>
+        <label class="switch">
+          <input type="checkbox" id="soundSwitch" onchange="setSoundEnabled(this.checked)">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 2. Оформление -->
+    <div class="settings-block">
+      <div class="settings-block-title">🎨 Оформление</div>
+      <div class="settings-themes" id="settingsThemeChips">
+        <div class="chip" data-theme="dark" onclick="playSound('click');setTheme('dark');syncSettingsUI();">🟡 Жёлто-чёрный</div>
+        <div class="chip" data-theme="neon" onclick="playSound('click');setTheme('neon');syncSettingsUI();">⚡ Тёмный неон</div>
+        <div class="chip" data-theme="light" onclick="playSound('click');setTheme('light');syncSettingsUI();">☀️ Светлый</div>
+      </div>
+    </div>
+
+    <!-- 3. Правила TikiDon -->
+    <div class="settings-block">
+      <div class="rules-head" onclick="toggleRules()">
+        <div class="settings-block-title" style="margin-bottom:0;">📖 Правила TikiDon</div>
+        <div class="rules-arrow" id="rulesArrow">▼</div>
+      </div>
+      <div class="rules-body" id="rulesBody">
+        <div>• <b style="color:var(--text);">Баллы:</b> выполняй задачи с фото/видео ≤15 сек. Отчёт проверяют друзья 2 часа; если возражений нет — баллы начисляются автоматически.</div>
+        <div>• <b style="color:var(--text);">Проверка:</b> друзья голосуют «Верю / Не верю». При двух и более «Не верю» с перевесом отчёт отклоняется.</div>
+        <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию. Погасший огонёк можно восстановить за 100 б. в течение 24 часов.</div>
+        <div>• <b style="color:var(--text);">Выходной:</b> замораживает огонёк на 24 или 48 часов, не чаще 1 раза в 7 дней. В выходной подъём и задачи недоступны.</div>
+        <div>• <b style="color:var(--text);">Дуэли:</b> вызови друга на 3–30 дней, побеждает тот, кто наберёт больше баллов. Сдаться можно в любой момент.</div>
+        <div>• <b style="color:var(--text);">Задания:</b> отправь другу задание с наградой; при провале или отказе баллы возвращаются тебе.</div>
+      </div>
+    </div>
+
+    <!-- 4. Обратная связь -->
+    <div class="settings-block">
+      <div class="settings-block-title">💬 Обратная связь</div>
+      <textarea id="feedbackText" placeholder="Идея, баг или пожелание — напишите здесь..." style="min-height:60px;"></textarea>
+      <button class="btn btn-primary btn-sm fb-send" style="width:100%;" onclick="sendFeedback()">Отправить разработчику</button>
+      <div class="fb-note">Сообщение придёт напрямую разработчику TikiDon.</div>
+    </div>
+  </div>
+</div>
+
 <div id="chatModal" class="chat-modal">
   <div class="chat-sheet">
     <div class="chat-header">
@@ -913,21 +1030,58 @@ function playSound(type){
     }
   } catch(e){}
 }
-function toggleSound(){
-  soundEnabled = !soundEnabled;
+function setSoundEnabled(v){
+  soundEnabled = !!v;
   try { localStorage.setItem('tikidon_sound_enabled', soundEnabled ? 'true' : 'false'); } catch(e){}
-  const btn = document.getElementById('soundToggle');
-  if (btn) {
-    btn.textContent = soundEnabled ? '🔊' : '🔇';
-    btn.classList.toggle('off', !soundEnabled);
-  }
+  syncSettingsUI();
   if (soundEnabled) { unlockAudio(); playSound('click'); }
 }
-function initSoundToggle(){
-  const btn = document.getElementById('soundToggle');
-  if (!btn) return;
-  btn.textContent = soundEnabled ? '🔊' : '🔇';
-  btn.classList.toggle('off', !soundEnabled);
+function syncSettingsUI(){
+  const sw = document.getElementById('soundSwitch');
+  if (sw) sw.checked = soundEnabled;
+  const lbl = document.getElementById('soundStateLabel');
+  if (lbl) lbl.textContent = soundEnabled ? 'Включены' : 'Выключены';
+  document.querySelectorAll('#settingsThemeChips .chip').forEach(x=>{
+    x.classList.toggle('active', x.dataset.theme === (st.theme || 'dark'));
+  });
+}
+/* ===== МЕНЮ «НАСТРОЙКИ» ===== */
+function openSettings(){
+  playSound('click');
+  syncSettingsUI();
+  const m = document.getElementById('settingsModal');
+  if (m) m.classList.add('open');
+}
+function closeSettings(){
+  const m = document.getElementById('settingsModal');
+  if (m) m.classList.remove('open');
+}
+function toggleRules(){
+  const b = document.getElementById('rulesBody');
+  const a = document.getElementById('rulesArrow');
+  if (!b) return;
+  b.classList.toggle('open');
+  if (a) a.style.transform = b.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+/* ===== ОБРАТНАЯ СВЯЗЬ (прямо разработчику в messages) ===== */
+const DEV_ID = '1403094482';
+async function sendFeedback(){
+  const inp = document.getElementById('feedbackText');
+  if (!inp) return;
+  const txt = (inp.value || '').trim();
+  if (!txt) { toast('Опишите идею или баг'); return; }
+  if (!sb) { toast('База не подключена'); playSound('error'); return; }
+  const r = await dbq(sb.from('messages').insert({
+    from_id: ME.id, from_name: myDisplayName(), to_id: DEV_ID,
+    body: '⚙️ Обратная связь (TikiDon): ' + txt
+  }));
+  if (!r.error){
+    inp.value = '';
+    toast('Спасибо! Сообщение отправлено разработчику');
+    playSound('success');
+  } else {
+    playSound('error');
+  }
 }
 
 /* ================= TELEGRAM WEBAPP SDK ================= */
@@ -2578,7 +2732,7 @@ function startPolling(){
 
 /* ================= ИНИЦИАЛИЗАЦИЯ ================= */
 setTheme(st.theme||'dark');
-initSoundToggle();
+syncSettingsUI();
 render();
 
 (async function initDb(){
