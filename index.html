@@ -649,11 +649,11 @@
 
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
-<input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
-<input type="file" id="camVideoRec" accept="video/*" capture="environment" style="display:none">
-<input type="file" id="camVideoGal" accept="video/*" style="display:none">
-<input type="file" id="camPhotoRec" accept="image/*" capture="environment" style="display:none">
+<!-- Фото: без capture — свободный выбор «Камера или Галерея» на Android и iPhone -->
+<input type="file" id="cam" accept="image/*" style="display:none">
+<input type="file" id="camPhotoRec" accept="image/*" style="display:none">
 <input type="file" id="camPhotoGal" accept="image/*" style="display:none">
+<!-- Видео-задания сдаются кружком в чате с ботом @TikiDonApp_bot (без file-инпутов) -->
 
 <div class="container">
   <!-- 1. ПРОФИЛЬ БЛОГЕРА -->
@@ -876,6 +876,22 @@
       <button class="btn btn-primary" style="width:100%;" id="tmSendBtn" onclick="tmSend()">📤 Опубликовать на Сцену</button>
       <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="tmBackToPick()">← Выбрать другое</button>
     </div>
+  </div>
+</div>
+
+<div id="circleHintModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title">🎥 Кружок в чате с ботом</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeCircleHint()">✕</button>
+    </div>
+    <div class="sub" style="margin-bottom:12px;line-height:1.5;">
+      🎥 Запиши кружок в чате с ботом! Мы запомнили задание «<b id="chTaskLabel" style="color:var(--text);"></b>».
+      Перейди в чат с ботом, нажми на значок микрофона/камеры справа снизу и отправь кружок —
+      он сразу появится на Сцене.
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="goBotChat()">Перейти в чат с ботом</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="closeCircleHint()">Отмена</button>
   </div>
 </div>
 
@@ -1227,6 +1243,8 @@
    -- alter table profiles add column if not exists streak_shields integer not null default 0;
    -- Миграция со старой колонки (опционально):
    -- update profiles set streak = fire_streak where streak = 0 and fire_streak > 0;
+   -- Кружок в боте: название видео-задания, ожидающее отправки кружком в чат с ботом
+   -- alter table profiles add column if not exists pending_task_title text;
    create table if not exists submissions (
      id uuid primary key default gen_random_uuid(),
      user_id text not null,
@@ -2746,7 +2764,7 @@ function renderPostView(){
   let media='';
   if (v.media_url){
     media = v.media_type==='video'
-      ? `<div class="pv-media"><video src="${v.media_url}" controls playsinline></video></div>`
+      ? `<div class="pv-media"><video src="${v.media_url}" controls playsinline muted preload="metadata"></video></div>`
       : `<div class="pv-media"><img src="${v.media_url}" alt=""></div>`;
   } else {
     media=textPostHtml(v);
@@ -3195,13 +3213,13 @@ function renderTasks() {
   st.tasks.forEach((t,i)=>{
     if (t.d) done++;
     const taskType=t.type || (t.c==='Видео'?'video':t.c==='Фото'?'photo':'text');
-    const btnLabel = taskType==='video' ? 'Снять' : taskType==='photo' ? 'Фото' : 'Написать';
+    const btnLabel = taskType==='video' ? 'Кружок' : taskType==='photo' ? 'Фото' : 'Написать';
     const el=document.createElement('div');
     el.className='item'+(t.d?' done':'');
     let btnHtml;
     if (t.d) btnHtml='<span class="pts-pill">Опубликовано</span>';
     else if (paused) btnHtml=`<button class="btn btn-primary btn-sm" disabled>${btnLabel}</button>`;
-    else if (taskType==='video') btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'video')">Снять</button>`;
+    else if (taskType==='video') btnHtml=`<button class="btn btn-primary btn-sm" onclick="startCircleTask(${i})">🎥 Кружок</button>`;
     else if (taskType==='photo') btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'photo')">Фото</button>`;
     else btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTextTask(${i})">Написать</button>`;
     el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Видео'?'🎥 ':t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · 🔥 Сцена: XP приносят реакции игроков</div></div>${btnHtml}`;
@@ -3229,6 +3247,35 @@ const takeTask=i=>{ if (fireIsPaused()){toast('Недоступно');return;} p
 const pickDeedPhoto=(t,p)=>{ if (fireIsPaused()){toast('Недоступно');return;} closeDeeds(); pending={m:'d',t,p}; document.getElementById('cam').click(); };
 
 /* ================= СДАЧА ЗАДАНИЙ: ОТДЕЛЬНЫЕ ИНСТРУМЕНТЫ ================= */
+/* ===== ВИДЕО-ЗАДАНИЯ: ЗАПИСЬ КРУЖКА В ЧАТЕ С БОТОМ ===== */
+const BOT_USERNAME='TikiDonApp_bot';
+async function startCircleTask(i){
+  if (fireIsPaused()){ toast('Недоступно'); return; }
+  const t=st.tasks[i];
+  if (!t) return;
+  playSound('click');
+  /* 1) Запоминаем название задания в profiles.pending_task_title */
+  if (!sb){ toast('База не подключена — задание не сохранено'); playSound('error'); return; }
+  const r=await dbq(sb.from('profiles').update({ pending_task_title: t.t }).eq('id', String(ME.id)));
+  if (r && r.error){ toast('Не удалось сохранить задание'); playSound('error'); return; }
+  ME.pending_task_title=t.t;
+  /* 2) Модальное окно-подсказка с кнопками перехода в чат и отмены */
+  const lbl=document.getElementById('chTaskLabel');
+  if (lbl) lbl.textContent=t.t;
+  playSound('success');
+  document.getElementById('circleHintModal').classList.add('open');
+}
+function closeCircleHint(){
+  playSound('click');
+  document.getElementById('circleHintModal').classList.remove('open');
+}
+function goBotChat(){
+  playSound('click');
+  document.getElementById('circleHintModal').classList.remove('open');
+  /* tg.close() сворачивает WebApp — игрок сразу оказывается в диалоге с ботом */
+  if (tg && typeof tg.close==='function'){ try { tg.close(); } catch(e){} }
+  else { toast(`Открой чат с ботом @${BOT_USERNAME} и отправь кружок`); }
+}
 let tmPending=null; /* {i, task, mode:'video'|'photo', file, duration} */
 function openTaskMedia(i, mode){
   if (fireIsPaused()){toast('Недоступно');return;}
@@ -3256,8 +3303,10 @@ function tmBackToPick(){
 }
 function tmPick(rec){
   if (!tmPending) return;
-  const id = tmPending.mode==='video' ? (rec?'camVideoRec':'camVideoGal') : (rec?'camPhotoRec':'camPhotoGal');
-  const inp=document.getElementById(id);
+  /* Видео-задания сдаются кружком в боте — здесь только фото-инструменты */
+  const id = tmPending.mode==='video' ? null : (rec?'camPhotoRec':'camPhotoGal');
+  const inp = id ? document.getElementById(id) : null;
+  if (!inp){ toast('Видео-задания сдаются кружком в чате с ботом'); return; }
   inp.value='';
   inp.click();
 }
@@ -3303,7 +3352,7 @@ function tmHandleFile(inputEl){
   };
   tmp.src=url;
 }
-['camVideoRec','camVideoGal','camPhotoRec','camPhotoGal'].forEach(id=>{
+['camPhotoRec','camPhotoGal'].forEach(id=>{
   const el=document.getElementById(id);
   if (el) el.addEventListener('change', e=>tmHandleFile(e.target));
 });
