@@ -440,8 +440,14 @@
   .fr-neon { border:2px solid #3b82f6 !important; box-shadow:0 0 10px rgba(59,130,246,.75); }
   .fr-plasma { border:2px solid #a855f7 !important; animation:plasmaPulse 1.6s infinite; }
   .fr-crown { border:2px solid #f59e0b !important; animation:crownFlow 2s infinite; }
+  .fr-aurora { border:2px solid #22d3ee !important; animation:neonGlow 1.4s infinite; }
+  .fr-goldflow { border:2px solid #ffd700 !important; animation:goldShimmer 2.2s infinite; }
+  .fr-firepulse { border:2px solid #f97316 !important; animation:firePulse 1.2s infinite; }
   @keyframes plasmaPulse { 0%,100%{box-shadow:0 0 6px rgba(168,85,247,.6);} 50%{box-shadow:0 0 16px rgba(168,85,247,.95);} }
   @keyframes crownFlow { 0%{border-color:#f59e0b; box-shadow:0 0 8px rgba(245,158,11,.7);} 50%{border-color:#ef4444; box-shadow:0 0 16px rgba(239,68,68,.9);} 100%{border-color:#f59e0b; box-shadow:0 0 8px rgba(245,158,11,.7);} }
+  @keyframes neonGlow { 0%,100%{box-shadow:0 0 6px rgba(34,211,238,.65);} 50%{box-shadow:0 0 20px rgba(34,211,238,1);} }
+  @keyframes goldShimmer { 0%{border-color:#ffd700; box-shadow:0 0 6px rgba(255,215,0,.6);} 50%{border-color:#fff3b0; box-shadow:0 0 20px rgba(255,215,0,.95);} 100%{border-color:#ffd700; box-shadow:0 0 6px rgba(255,215,0,.6);} }
+  @keyframes firePulse { 0%,100%{border-color:#f97316; box-shadow:0 0 6px rgba(249,115,22,.7);} 50%{border-color:#ef4444; box-shadow:0 0 22px rgba(239,68,68,1);} }
 
   /* Стили ника */
   .nk-emerald { color:#2ecc71 !important; }
@@ -576,6 +582,26 @@
   #crownFx.open { display: flex; }
   .crown-ico { font-size: 110px; animation: crownPop 2.2s ease forwards; filter: drop-shadow(0 0 30px rgba(255,214,0,0.9)); }
   .crown-text { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 10px; animation: crownPop 2.2s ease forwards; }
+
+  /* ================= ПОДАРКИ ================= */
+  .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gift-card { border-radius: 16px; background: var(--surface-2); border: 1.5px solid var(--border); padding: 12px 8px; text-align: center; cursor: pointer; }
+  .gift-card:active { transform: scale(0.95); }
+  .gift-card .g-ico { font-size: 34px; }
+  .gift-card .g-name { font-size: 12px; font-weight: 800; margin-top: 4px; }
+  .gift-card .g-cost { font-size: 12px; font-weight: 800; color: var(--accent); }
+  .gift-card .g-sub { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .gift-card.legend { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+  .gift-showcase { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gift-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 15px; font-weight: 700; }
+  .gift-chip small { font-size: 11px; color: var(--muted); }
+
+  /* Салют (полноэкранный эффект подарка) */
+  #saluteFx { position: fixed; inset: 0; z-index: 210; display: none; pointer-events: none; background: radial-gradient(circle, rgba(255,214,0,0.18), transparent 70%); }
+  #saluteFx.open { display: block; }
+  .salute-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 72px; animation: crownPop 1.8s ease forwards; filter: drop-shadow(0 0 26px rgba(255,214,0,0.95)); }
+  .salute-burst { position: absolute; font-size: 30px; animation: saluteFly 1.6s ease-out forwards; }
+  @keyframes saluteFly { 0% { transform: translate(0, 0) scale(0.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.7); opacity: 0; } }
   @keyframes crownPop {
     0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
     25% { transform: scale(1.25) rotate(5deg); opacity: 1; }
@@ -664,6 +690,12 @@
     <div class="glass">
       <div class="title" style="margin-bottom:8px;">👑 Топ-3 Спонсора</div>
       <div id="sponsorsBox"><div class="sub" style="text-align:center;padding:8px;">Пока никто не подарил Корону</div></div>
+    </div>
+
+    <!-- ВИТРИНА ПОДАРКОВ -->
+    <div class="glass">
+      <div class="title" style="margin-bottom:8px;">🎁 Витрина подарков</div>
+      <div id="giftShowcaseBox"><div class="sub" style="text-align:center;padding:8px;">Подарков пока нет — выступай на Сцене!</div></div>
     </div>
 
     <!-- ПОЛКА ТРОФЕЕВ -->
@@ -801,7 +833,10 @@
       <div id="chatList"></div>
     </div>
     <div class="glass">
+      <div class="title" style="margin-bottom:6px;">🎟️ Пригласи друга — получи +10 ⭐</div>
+      <div class="sub" style="margin-bottom:10px;">За каждого приглашённого друга: <b>+10 Stars</b> на твой баланс сразу после его первого входа в приложение.</div>
       <button class="btn btn-primary" onclick="inviteFriend()">Пригласить друга в TikiDon</button>
+      <button class="btn btn-ghost" style="margin-top:8px;width:100%;" onclick="copyInviteLink()">📋 Скопировать ссылку-приглашение</button>
     </div>
   </div>
 
@@ -860,6 +895,11 @@
     </div>
     <button class="case-open-btn" id="skinCaseBtn" onclick="openSkinCase()">🎁 Открыть Скин-кейс (<span id="caseCntSkin">0</span>)</button>
     <button class="case-open-btn" id="bonusCaseBtn" onclick="openBonusCase()">⚡ Открыть Бонус-кейс (<span id="caseCntBonus">0</span>)</button>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="buySkinCaseStars()">🎁 Купить Скин-кейс (40 ⭐)</button>
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="buyBonusCaseStars()">⚡ Купить Бонус-кейс (25 ⭐)</button>
+    </div>
+    <div class="sub" id="casesStarsLabel" style="margin-top:6px;text-align:center;">Баланс: 0 ⭐</div>
     <div class="rl-wrap"><div class="rl-pointer"></div><div class="rl-tape" id="rlTape"></div></div>
     <div class="rl-result" id="rlResult"></div>
     <div class="row" style="margin-top:16px;margin-bottom:4px;"><div class="title" style="font-size:14px;">🎽 Гардероб</div></div>
@@ -958,6 +998,20 @@
     <div id="postViewBody"></div>
   </div>
 </div>
+
+<div id="giftModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title">🎁 Подарить подарок</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeGiftModal()">✕</button>
+    </div>
+    <div class="sub" style="margin-bottom:10px;">Кому: <b id="giftTargetName">игрок</b> · Твой баланс: <b id="giftBalanceLabel">0</b> ⭐ Stars</div>
+    <div class="gift-grid" id="giftGrid"></div>
+    <div class="sub" style="margin-top:10px;text-align:center;">Подарок появится в Витрине подарков профиля получателя. Stars списываются с баланса.</div>
+  </div>
+</div>
+
+<div id="saluteFx"></div>
 
 <div id="orderTaskModal" class="modal">
   <div class="modal-sheet">
@@ -1078,6 +1132,12 @@
           <button class="btn btn-ghost" style="flex:1;" onclick="grantModCase('bonus')">⚡ +1 Бонус-кейс</button>
         </div>
         <div class="fb-note">Кейсы начисляются на cases_count / bonus_cases игрока в таблице profiles.</div>
+      </div>
+      <div class="settings-block">
+        <div class="settings-block-title">Выдать Stars</div>
+        <input type="text" id="modStarsInput" placeholder="Например, 50 или -25">
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="applyModStars()">⭐ Применить Stars</button>
+        <div class="fb-note">Stars обновляют stars_balance игрока в таблице profiles. Можно указывать отрицательное значение для списания (баланс не уйдёт ниже 0).</div>
       </div>
       <div class="settings-block">
         <div class="settings-block-title">🧪 Тестовые Stars (только себе)</div>
@@ -1266,6 +1326,10 @@
    -- alter table submissions add column if not exists boosted_until timestamptz;
    -- alter table friend_tasks add column if not exists is_paid_challenge boolean not null default false;
    -- alter table friend_tasks add column if not exists stars_spent integer not null default 0;
+   -- Подарки и рефералы:
+   -- alter table profiles add column if not exists received_gifts jsonb not null default '[]';
+   -- alter table profiles add column if not exists referred_by text;
+   -- alter table profiles add column if not exists ref_bonus_paid boolean not null default false;
 
    -- Открытые политики (авторизация идёт через Telegram initData,
    -- поэтому для MVP доступ анонимный; для продакшена ограничьте его):
@@ -1622,6 +1686,33 @@ async function adminTestStars(amount){
   renderBattlePass();
   render();
 }
+/* Выдача/списание Stars выбранному игроку (только админ) */
+async function applyModStars(){
+  if (!IS_ADMIN) return;
+  const sel=document.getElementById('modPlayerSelect');
+  const inp=document.getElementById('modStarsInput');
+  const pid=sel?sel.value:'';
+  const amount=parseInt((inp&&inp.value||'').trim(),10);
+  if (!pid){ toast('Выберите игрока'); playSound('error'); return; }
+  if (isNaN(amount)||!amount){ toast('Введите число, например 50 или -25'); playSound('error'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  const isMe=String(pid)===String(ME.id);
+  const p=profileById(pid);
+  const cur=isMe ? (ME.stars||0) : ((p&&p.stars_balance)||0);
+  const nx=Math.max(0, cur+amount);
+  const r=await dbq(sb.from('profiles').update({stars_balance:nx}).eq('id',pid));
+  if (!r.error){
+    if (isMe) ME.stars=nx;
+    await loadProfiles();
+    toast(`${p?profileName(p):'Игрок'}: ${amount>0?'+':''}${amount} ⭐ (итог: ${nx} Stars)`);
+    playSound('success');
+    if (inp) inp.value='';
+    renderModPoints();
+    render();
+  } else {
+    playSound('error');
+  }
+}
 async function grantModCase(kind){
   if (!IS_ADMIN) return;
   const sel = document.getElementById('modPlayerSelect');
@@ -1826,15 +1917,25 @@ const CASE_ITEMS = [
   {id:'t_dragon',   type:'trophy', rarity:'arcana', name:'Трофей «🐉 Золотой дракон»',      icon:'🐉'},
   {id:'t_cup',      type:'trophy', rarity:'arcana', name:'Трофей «🏆 Кубок чемпиона»',      icon:'🏆'},
   {id:'t_blackhole',type:'trophy', rarity:'arcana', name:'Трофей «🌌 Чёрная дыра»',         icon:'🌌'},
-  {id:'t_trident',  type:'trophy', rarity:'arcana', name:'Трофей «🔱 Трезубец Посейдона»',  icon:'🔱'}
+  {id:'t_trident',  type:'trophy', rarity:'arcana', name:'Трофей «🔱 Трезубец Посейдона»',  icon:'🔱'},
+  /* Эксклюзивы Скин-кейса: анимированные рамки и редкие трофеи (только здесь!) */
+  {id:'t_wizard',   type:'trophy', rarity:'mythic', name:'Трофей «🧙 Придворный волшебник»', icon:'🧙'},
+  {id:'t_phoenix',  type:'trophy', rarity:'mythic', name:'Трофей «🐦‍🔥 Феникс»',            icon:'🔥'},
+  {id:'t_unicorn',  type:'trophy', rarity:'arcana', name:'Трофей «🦄 Золотой единорог»',     icon:'🦄'},
+  {id:'t_comet',    type:'trophy', rarity:'arcana', name:'Трофей «☄️ Комета»',               icon:'☄️'},
+  {id:'fr_aurora',    type:'frame', rarity:'mythic', name:'Анимированная рамка «Неоновое свечение»'},
+  {id:'fr_goldflow',  type:'frame', rarity:'arcana', name:'Анимированная рамка «Золотой перелив»'},
+  {id:'fr_firepulse', type:'frame', rarity:'arcana', name:'Анимированная рамка «Огненный пульс»'}
 ];
+/* Бонус-кейс: ТОЛЬКО полезные социальные бусты, без накруток XP.
+   Анимированные рамки и эксклюзивные трофеи выпадают исключительно из Скин-кейсов (CASE_ITEMS). */
 const BONUS_REWARDS = [
   {id:'shield',      icon:'🧊', label:'Щит огонька на 1 день'},
   {id:'boost_scene', icon:'🚀', label:'Буст Сцены на 15 мин'},
   {id:'case',        icon:'🎁', label:'Билет на Скин-кейс'}
 ];
 function itemById(id){ return CASE_ITEMS.find(x=>x.id===id) || null; }
-function frameClassFor(id){ return ({fr_steel:'fr-steel', fr_neon:'fr-neon', fr_plasma:'fr-plasma', fr_crown:'fr-crown'})[id] || ''; }
+function frameClassFor(id){ return ({fr_steel:'fr-steel', fr_neon:'fr-neon', fr_plasma:'fr-plasma', fr_crown:'fr-crown', fr_aurora:'fr-aurora', fr_goldflow:'fr-goldflow', fr_firepulse:'fr-firepulse'})[id] || ''; }
 function nickClassFor(id){ return ({nk_emerald:'nk-emerald', nk_cyber:'nk-cyber', nk_cosmos:'nk-cosmos', nk_boss:'nk-boss'})[id] || ''; }
 function frameClassOf(uid){
   if (uid===ME.id) return frameClassFor(st.inv && st.inv.frame);
@@ -1927,6 +2028,9 @@ function renderCases(){
   const sBtn=document.getElementById('skinCaseBtn'), bBtn=document.getElementById('bonusCaseBtn');
   if (sBtn) sBtn.disabled = rlBusy || (ME.cases_count||0)<1;
   if (bBtn) bBtn.disabled = rlBusy || (ME.bonus_cases||0)<1;
+  /* Баланс Stars для покупки кейсов */
+  const cs=document.getElementById('casesStarsLabel');
+  if (cs) cs.textContent=`Баланс: ${ME.stars||0} ⭐`;
   /* Полка */
   const shelf=document.getElementById('myShelf');
   if (shelf){
@@ -2045,6 +2149,32 @@ async function openBonusCase(){
     renderCases(); render();
   });
 }
+/* ================= ПОКУПКА КЕЙСОВ ЗА STARS ================= */
+const SKIN_CASE_COST = 40;
+const BONUS_CASE_COST = 25;
+async function buySkinCaseStars(){
+  playSound('click');
+  const ok=await spendStars(SKIN_CASE_COST);
+  if (!ok) return;
+  ME.cases_count=(ME.cases_count||0)+1;
+  if (sb) await dbq(sb.from('profiles').update({cases_count:ME.cases_count}).eq('id',ME.id));
+  save();
+  playSound('success');
+  toast(`🎁 Скин-кейс куплен за ${SKIN_CASE_COST} ⭐!`);
+  renderCases(); render();
+}
+async function buyBonusCaseStars(){
+  playSound('click');
+  const ok=await spendStars(BONUS_CASE_COST);
+  if (!ok) return;
+  ME.bonus_cases=(ME.bonus_cases||0)+1;
+  if (sb) await dbq(sb.from('profiles').update({bonus_cases:ME.bonus_cases}).eq('id',ME.id));
+  save();
+  playSound('success');
+  toast(`⚡ Бонус-кейс куплен за ${BONUS_CASE_COST} ⭐!`);
+  renderCases(); render();
+}
+
 /* ================= КАРТОЧКА ИГРОКА (публичный профиль) ================= */
 function shelfOf(uid){
   if (uid===ME.id){ ensureInv(); return st.inv.shelf; }
@@ -2076,10 +2206,10 @@ function openPlayerCard(uid){
   const followers=countFollowers(uid);
   const followingStat=isMe ? countFollowing(ME.id) : countFollowing(uid);
   const following=isFollowingUser(uid);
-  /* Топ-3 спонсора этого игрока */
+  /* Топ-3 спонсора этого игрока (Корона = 1, Салют = 3 короны) */
   const bySender={};
-  giftsCache.filter(g=>g.receiver_id===uid && g.gift_type==='crown').forEach(g=>{
-    bySender[g.sender_id]=(bySender[g.sender_id]||0)+1;
+  giftsCache.filter(g=>String(g.receiver_id)===String(uid) && (g.gift_type==='crown'||g.gift_type==='salute')).forEach(g=>{
+    bySender[g.sender_id]=(bySender[g.sender_id]||0)+(g.gift_type==='salute'?3:1);
   });
   const top=Object.keys(bySender).sort((a,b)=>bySender[b]-bySender[a]).slice(0,3);
   let sponsorsHtml='';
@@ -2094,6 +2224,7 @@ function openPlayerCard(uid){
     sponsorsHtml='<div class="sub" style="text-align:center;padding:6px;">Спонсоров пока нет</div>';
   }
   const subBtn=!isMe ? `<button class="btn ${following?'btn-ghost':'btn-primary'}" style="margin-top:12px;width:100%;" onclick="toggleFollowUser('${uid}')">${following?'✓ Вы подписаны':'➕ Подписаться'}</button>` : '';
+  const giftBtn=!isMe ? `<button class="btn btn-mission" style="margin-top:8px;width:100%;" onclick="closePlayerCard();openGiftModal('${uid}')">🎁 Подарить подарок</button>` : '';
   /* Архив публикаций игрока (последние 30 дней) — клик открывает вьювер с реакциями и комментариями */
   const archCutoff=Date.now()-HISTORY_DAYS*86400000;
   const archList=subsCache.filter(x=>x.user_id===uid && x.status==='approved' && new Date(x.created_at).getTime()>=archCutoff)
@@ -2136,9 +2267,12 @@ function openPlayerCard(uid){
       <div class="pc-stat">👑 ${crowns}<small>Короны</small></div>
     </div>
     ${subBtn}
+    ${giftBtn}
     ${orderBtn}
     <div class="sub" style="margin-top:12px;">👑 Топ-3 Спонсора:</div>
     ${sponsorsHtml}
+    <div class="sub" style="margin-top:12px;">🎁 Витрина подарков:</div>
+    ${giftShowcaseHtml(uid)}
     <div class="sub" style="margin-top:12px;">🏛️ Полка трофеев:</div>
     <div class="pc-shelf shelf-row">${shelfHtml}</div>
     ${archHtml}
@@ -2324,6 +2458,8 @@ async function loadProfiles(){
     /* Новая экономика: Stars и Короны */
     ME.stars = (mine.stars_balance !== undefined && mine.stars_balance !== null) ? mine.stars_balance : (ME.stars||0);
     ME.crowns_count = mine.crowns_count || 0;
+    /* Витрина подарков (JSON-массив received_gifts) */
+    ME.received_gifts = Array.isArray(mine.received_gifts) ? mine.received_gifts : [];
     save();
   }
 }
@@ -2650,15 +2786,26 @@ async function toggleReaction(vid, emoji){
 }
 function emojiToChar(e){ return e==='laugh' ? '😂' : e==='clap' ? '👏' : '🔥'; }
 
+function myInviteLink(){ return 'https://t.me/TikiDonApp_bot?startapp=ref_' + String(ME.id); }
 function inviteFriend() {
-  const link = 'https://t.me/TikiDonApp_bot/app';
+  const link = myInviteLink();
   if (tg && tg.openTelegramLink) {
-    try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Присоединяйся к TikiDon — трекер дисциплины!')); }
+    try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Присоединяйся к TikiDon — трекер дисциплины! Регистрируйся по моей ссылке, а я получу +10 Stars.')); }
     catch(e){ if (navigator.clipboard) navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(link);
     toast('Ссылка-приглашение скопирована');
   } else {
+    toast('Ссылка: ' + link);
+  }
+}
+async function copyInviteLink(){
+  const link=myInviteLink();
+  try {
+    await navigator.clipboard.writeText(link);
+    toast('📋 Ссылка скопирована! +10 ⭐ за каждого друга');
+    playSound('success');
+  } catch(e){
     toast('Ссылка: ' + link);
   }
 }
@@ -2941,12 +3088,12 @@ function renderBattlePass(){
   if (sc) sc.textContent=ME.crowns_count || 0;
   const ss=document.getElementById('statStars');
   if (ss) ss.textContent=ME.stars || 0;
-  /* Топ-3 спонсора: кто подарил больше всего Корон */
+  /* Топ-3 спонсора: кто подарил больше всего Корон и Салютов (Салют = 3 короны) */
   const sp=document.getElementById('sponsorsBox');
   if (sp){
     const bySender={};
-    giftsCache.filter(g=>g.receiver_id===ME.id && g.gift_type==='crown').forEach(g=>{
-      bySender[g.sender_id]=(bySender[g.sender_id]||0)+1;
+    giftsCache.filter(g=>String(g.receiver_id)===String(ME.id) && (g.gift_type==='crown'||g.gift_type==='salute')).forEach(g=>{
+      bySender[g.sender_id]=(bySender[g.sender_id]||0)+(g.gift_type==='salute'?3:1);
     });
     const top=Object.keys(bySender).sort((a,b)=>bySender[b]-bySender[a]).slice(0,3);
     if (!top.length){
@@ -2960,6 +3107,9 @@ function renderBattlePass(){
       }).join('');
     }
   }
+  /* Витрина подарков (полученные подарки с количествами) */
+  const gsb=document.getElementById('giftShowcaseBox');
+  if (gsb) gsb.innerHTML=giftShowcaseHtml(ME.id);
   /* Архив подвигов: сетка моих постов */
   const ag=document.getElementById('archiveGrid');
   if (ag){
@@ -3622,31 +3772,8 @@ async function giveCrown(){
   const v=stageList[stageIdx];
   if (!v){ toast('Нет поста на Сцене'); return; }
   if (v.user_id===ME.id){ toast('Себе Корону не подарить 🙂'); return; }
-  if (!sb){ toast('База не подключена'); playSound('error'); return; }
-  if ((ME.stars||0) < 50){
-    toast('Нужно 50 ⭐ — пополни баланс в профиле');
-    playSound('error');
-    openStarsModal();
-    return;
-  }
-  await spendStars(50);
-  const p=profileById(v.user_id);
-  await dbq(sb.from('gifts').insert({
-    sender_id:ME.id, sender_name:myDisplayName(),
-    receiver_id:v.user_id, post_id:v.id,
-    gift_type:'crown', xp_awarded:10, stars_spent:50
-  }));
-  /* Получатель: +1 Корона и +10 XP */
-  const recv=profileById(v.user_id);
-  if (recv){
-    recv.crowns_count=(recv.crowns_count||0)+1;
-    await dbq(sb.from('profiles').update({crowns_count:recv.crowns_count}).eq('id',recv.id));
-  }
-  await grantXPToPlayer(v.user_id, 10);
-  await loadGifts();
-  showCrownFx(`Корона подарена ${p?profileName(p):'игроку'}! +10 XP`);
-  playSound('fire');
-  render();
+  /* Быстрая отправка Короны (50 ⭐) через общую систему подарков */
+  await sendGiftTo(v.user_id, 'crown', v.id);
 }
 function showCrownFx(text){
   const fx=document.getElementById('crownFx');
@@ -3663,6 +3790,131 @@ async function loadGifts(){
   if (!sb) return;
   const r=await dbq(sb.from('gifts').select('*').order('created_at',{ascending:false}).limit(200));
   giftsCache=r.data||[];
+}
+
+/* ================= ПОДАРКИ В ПРОФИЛЬ (Витрина + линейка за Stars) ================= */
+const GIFT_CATALOG = {
+  respect:  {icon:'🌹', name:'Респект',  cost:15,  xp:0,  crowns:0, sub:'Иконка розы в витрине · +0 XP'},
+  cocktail: {icon:'🍸', name:'Коктейль', cost:30,  xp:5,  crowns:0, sub:'В витрину · автору +5 XP'},
+  crown:    {icon:'👑', name:'Корона',   cost:50,  xp:10, crowns:1, sub:'В витрину · +1 Корона · +10 XP · в Топ-3 Спонсора', legend:true},
+  salute:   {icon:'🎆', name:'Салют',    cost:150, xp:30, crowns:3, sub:'Салют на весь экран · +3 Короны · +30 XP · в Топ-3 Спонсора', legend:true}
+};
+let giftTargetId=null;
+function openGiftModal(targetId){
+  const p=profileById(targetId);
+  if (!p && String(targetId)!==String(ME.id)){ toast('Профиль не найден'); playSound('error'); return; }
+  if (String(targetId)===String(ME.id)){ toast('Себе подарок не отправить 🙂'); return; }
+  giftTargetId=String(targetId);
+  playSound('click');
+  const nm=document.getElementById('giftTargetName');
+  if (nm) nm.textContent=profileName(p);
+  const bl=document.getElementById('giftBalanceLabel');
+  if (bl) bl.textContent=String(ME.stars||0);
+  const grid=document.getElementById('giftGrid');
+  if (grid){
+    grid.innerHTML=Object.keys(GIFT_CATALOG).map(key=>{
+      const g=GIFT_CATALOG[key];
+      return `<button class="gift-card${g.legend?' legend':''}" onclick="sendGift('${key}')">
+        <div class="g-ico">${g.icon}</div>
+        <div class="g-name">${g.name}</div>
+        <div class="g-cost">${g.cost} ⭐</div>
+        <div class="g-sub">${g.sub}</div>
+      </button>`;
+    }).join('');
+  }
+  const m=document.getElementById('giftModal');
+  if (m) m.classList.add('open');
+}
+function closeGiftModal(){
+  giftTargetId=null;
+  const m=document.getElementById('giftModal');
+  if (m) m.classList.remove('open');
+}
+async function sendGift(type){
+  if (!giftTargetId) return;
+  await sendGiftTo(giftTargetId, type);
+}
+/* Ядро отправки подарка (используется модалкой и быстрым 👑 со Сцены) */
+async function sendGiftTo(targetId, type, postId){
+  const g=GIFT_CATALOG[type];
+  if (!g){ return false; }
+  const tid=String(targetId);
+  if (tid===String(ME.id)){ toast('Себе подарок не отправить 🙂'); return false; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return false; }
+  const ok=await spendStars(g.cost);
+  if (!ok) return false;
+  const r=await dbq(sb.from('gifts').insert({
+    sender_id:ME.id, sender_name:myDisplayName(),
+    receiver_id:tid, post_id:postId||null,
+    gift_type:type, xp_awarded:g.xp, stars_spent:g.cost
+  }));
+  if (r.error){
+    /* Возврат Stars при ошибке записи */
+    await addStars(g.cost);
+    toast('Не удалось отправить подарок');
+    playSound('error');
+    return false;
+  }
+  /* +XP автору подарка */
+  if (g.xp>0) await grantXPToPlayer(tid, g.xp);
+  /* Короны получателя (+1 за Корону, +3 за Салют) */
+  if (g.crowns>0){
+    const recv=profileById(tid);
+    const nc=((recv&&recv.crowns_count)||0)+g.crowns;
+    await dbq(sb.from('profiles').update({crowns_count:nc}).eq('id',tid));
+    if (recv) recv.crowns_count=nc;
+    if (tid===String(ME.id)) ME.crowns_count=(ME.crowns_count||0)+g.crowns;
+  }
+  /* Витрина получателя: JSON-массив profiles.received_gifts */
+  try{
+    const rr=await dbq(sb.from('profiles').select('received_gifts').eq('id',tid).limit(1));
+    const arr=(rr.data&&rr.data[0]&&Array.isArray(rr.data[0].received_gifts))?rr.data[0].received_gifts:[];
+    arr.push({type, icon:g.icon, name:g.name, from_name:myDisplayName(), created_at:new Date().toISOString()});
+    await dbq(sb.from('profiles').update({received_gifts:arr}).eq('id',tid));
+    if (tid===String(ME.id)) ME.received_gifts=arr;
+  }catch(e){}
+  /* Эффекты */
+  if (type==='salute') showSaluteFx();
+  else if (type==='crown') showCrownFx(`Корона подарена: +${g.xp} XP автору!`);
+  else { floatEmoji(g.icon, null, true); toast(`${g.icon} ${g.name} отправлен!`); }
+  if (type==='crown'||type==='salute') toast(`${g.icon} ${g.name} отправлен: автору +${g.xp} XP!`);
+  playSound('fire');
+  await loadGifts();
+  closeGiftModal();
+  render();
+  return true;
+}
+/* Полноэкранный салют */
+function showSaluteFx(){
+  const fx=document.getElementById('saluteFx');
+  if (!fx) return;
+  let bursts='';
+  for (let i=0;i<14;i++){
+    const dx=(Math.random()*2-1)*260;
+    const dy=(Math.random()*2-1)*260;
+    const emo=['🎆','✨','🎇','🌟','💥'][Math.floor(Math.random()*5)];
+    bursts+=`<div class="salute-burst" style="top:50%;left:50%;--dx:${dx}px;--dy:${dy}px;animation-delay:${(Math.random()*0.4).toFixed(2)}s;">${emo}</div>`;
+  }
+  fx.innerHTML=`<div class="salute-center">🎆</div>${bursts}`;
+  fx.classList.add('open');
+  setTimeout(()=>{ fx.classList.remove('open'); fx.innerHTML=''; }, 2200);
+}
+/* Витрина подарков игрока: агрегированные количества (например 👑 ×2, 🍸 ×5, 🌹 ×3) */
+function receivedGiftsOf(uid){
+  if (String(uid)===String(ME.id)) return Array.isArray(ME.received_gifts)?ME.received_gifts:[];
+  const p=profileById(uid);
+  return (p && Array.isArray(p.received_gifts)) ? p.received_gifts : [];
+}
+function giftShowcaseHtml(uid){
+  const list=receivedGiftsOf(uid);
+  if (!list.length){
+    return '<div class="sub" style="text-align:center;padding:6px;">Подарков пока нет</div>';
+  }
+  const byType={};
+  list.forEach(g=>{ byType[g.type]=byType[g.type]||{icon:g.icon||'🎁', name:g.name||'', n:0}; byType[g.type].n++; });
+  const order=['crown','salute','cocktail','respect'];
+  const keys=Object.keys(byType).sort((a,b)=>(order.indexOf(a)<0?9:order.indexOf(a))-(order.indexOf(b)<0?9:order.indexOf(b)));
+  return '<div class="gift-showcase">'+keys.map(k=>`<span class="gift-chip">${byType[k].icon} ×${byType[k].n}<small>${escapeHtml(byType[k].name)}</small></span>`).join('')+'</div>';
 }
 async function spendStars(amount){
   amount=Math.round(amount||0);
@@ -3773,7 +4025,15 @@ async function boostMyPost(){
 }
 /* ================= РЕЙТИНГ (модалка: Лиги + Короны) ================= */
 function crownsCountFor(uid){
-  return giftsCache.filter(g=>g.gift_type==='crown' && g.receiver_id===uid).length;
+  /* Корона = +1, Салют = +3 короны; для себя учитываем и crowns_count из профиля */
+  const fromGifts=giftsCache.reduce((s,g)=>{
+    if (String(g.receiver_id)!==String(uid)) return s;
+    if (g.gift_type==='crown') return s+1;
+    if (g.gift_type==='salute') return s+3;
+    return s;
+  },0);
+  if (String(uid)===String(ME.id)) return Math.max(ME.crowns_count||0, fromGifts);
+  return fromGifts;
 }
 function openRatingModal(){
   playSound('click');
@@ -4146,11 +4406,46 @@ setTheme(st.theme||'dark');
 syncSettingsUI();
 render();
 
+/* Реферальная система: новичок зашёл по ссылке ?startapp=ref_ID */
+async function detectReferralBonus(){
+  const startParam=(tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? String(tg.initDataUnsafe.start_param) : '';
+  const m=startParam.match(/^ref_(\d{3,20})$/);
+  if (!m) return null;
+  const refId=m[1];
+  if (!sb || refId===String(ME.id)) return null;
+  try {
+    /* Бонус только для НОВОГО пользователя (ещё нет записи в profiles) */
+    const ex=await dbq(sb.from('profiles').select('id').eq('id',ME.id).limit(1));
+    if (ex.data && ex.data.length) return null;
+    /* Пригласивший должен существовать */
+    const refEx=await dbq(sb.from('profiles').select('id').eq('id',refId).limit(1));
+    if (!(refEx.data && refEx.data.length)) return null;
+    return {refId};
+  } catch(e){ return null; }
+}
+/* Начисляет пригласившему +10 Stars (read-modify-write stars_balance) */
+async function payReferralBonus(refId){
+  if (!sb || !refId) return;
+  try {
+    const rr=await dbq(sb.from('profiles').select('stars_balance').eq('id',refId).limit(1));
+    const cur=(rr.data && rr.data[0] && rr.data[0].stars_balance)||0;
+    await dbq(sb.from('profiles').update({stars_balance:(cur||0)+10}).eq('id',refId));
+  } catch(e){}
+}
 (async function initDb(){
   if (!sb){ toast('⚠️ Supabase SDK не загрузился'); return; }
   try {
+    /* Реферальный бонус (до первого upsert — чтобы понять, что профиль новый) */
+    const refBonus=await detectReferralBonus();
     /* Авторизация: Telegram-пользователь или demo_user в браузере */
-    await dbq(sb.from('profiles').upsert({id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url}, {onConflict:'id'}));
+    const upsertBody={id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url};
+    if (refBonus){ upsertBody.referred_by=refBonus.refId; upsertBody.ref_bonus_paid=true; }
+    await dbq(sb.from('profiles').upsert(upsertBody, {onConflict:'id'}));
+    if (refBonus){
+      await payReferralBonus(refBonus.refId);
+      toast('🎟️ Регистрация по приглашению: ваш друг получил +10 ⭐ Stars!');
+      playSound('success');
+    }
     await loadProfiles();
     await Promise.all([loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks(), loadChatPreviews()]);
     if (IS_ADMIN) await loadAdminFeedback();
