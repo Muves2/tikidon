@@ -721,6 +721,11 @@
         <div class="ct-count" id="tileBonus">0</div>
         <div class="ct-sub" id="tileBoosts">Щит огонька и бусты</div>
       </button>
+      <button class="case-tile" style="grid-column:1/-1;" onclick="activateSceneBoost()">
+        <div class="ct-ico">🚀</div>
+        <div class="ct-name">🚀 Бусты Сцены: <span id="profBoostCount">0</span> шт.</div>
+        <div class="ct-sub" id="profBoostAction">Активировать на 1 мин</div>
+      </button>
     </div>
 
     <!-- АРХИВ ПОДВИГОВ -->
@@ -775,7 +780,7 @@
         <button class="stage-btn" id="stageSubBtn" onclick="stageToggleFollow()">➕ Подписаться<small id="stageSubCount">0 подписчиков</small></button>
         <div class="stage-react-row" id="stageReactRow"></div>
         <button class="stage-btn gold" onclick="giveCrown()">👑<small>Корона · 50 ⭐</small></button>
-        <button class="stage-btn gold" onclick="boostMyPost()">🚀<small>Буст · 50 ⭐</small></button>
+        <button class="stage-btn gold" id="stageBoostBtn" onclick="activateSceneBoost()">🚀<small id="stageBoostLabel">Бусты Сцены: 0 шт. · купить за 50 ⭐</small></button>
       </div>
       <div class="sub" style="margin-top:10px;">Реакции от реальных игроков приносят автору +1 XP. Боты-зрители создают атмосферу, но XP не дают.</div>
     </div>
@@ -1075,9 +1080,9 @@
         <div class="rules-arrow" id="rulesArrow">▼</div>
       </div>
       <div class="rules-body" id="rulesBody">
-        <div>• <b style="color:var(--text);">🔥 Сцена:</b> главный экран — живой стол твоей Лиги. Посты игроков стола сменяются каждые 20 секунд; посты с 🚀 бустом (boosted_until) показываются вне очереди 15 минут.</div>
+        <div>• <b style="color:var(--text);">🔥 Сцена:</b> главный экран — живой стол твоей Лиги. Посты игроков стола сменяются каждые 20 секунд; посты с 🚀 бустом (boosted_until) показываются вне очереди 1 минуту.</div>
         <div>• <b style="color:var(--text);">Честная экономика XP:</b> обычные задания (Видео/Фото/Текст) НЕ дают XP — они публикуют пост на Сцену. XP приносят только реальные игроки: реакция 🔥😂👏 = <b>+1 XP автору</b>, Корона = <b>+10 XP</b>, платный заказ = <b>+10 XP</b>.</div>
-        <div>• <b style="color:var(--text);">⭐ Stars:</b> валюта приложения. 👑 Корона — 50 ⭐ (автору +10 XP, ты попадёшь в его Топ спонсоров), 🚀 буст Сцены — 50 ⭐ (твой последний пост первым на 15 минут), 💎 заказ задания — 50 ⭐ (исполнителю +10 XP).</div>
+        <div>• <b style="color:var(--text);">⭐ Stars:</b> валюта приложения. 👑 Корона — 50 ⭐ (автору +10 XP, ты попадёшь в его Топ спонсоров), 🚀 буст Сцены — 50 ⭐ (твой последний пост первым на 1 минуту; бусты копятся в запасе, не более 5 активаций в день), 💎 заказ задания — 50 ⭐ (исполнителю +10 XP).</div>
         <div>• <b style="color:var(--text);">Баттл Пасс:</b> каждые 100 XP — новый уровень и переход за следующий стол: 🪵 Новичок (1–9), 🥉 Бронза (10–24), 🥈 Серебро (25–39), 🥇 Золото (40–59), 💎 Алмаз (60–79), 🔥 Титан (80–99), 👑 Легенда (100+). Каждый 10-й уровень — 🎁 Скин-кейс, каждый 5-й — ⚡ Бонус-кейс.</div>
         <div>• <b style="color:var(--text);">Кейсы и Гардероб:</b> 🎁 Скин-кейсы (рамки, ники, трофеи) и ⚡ Бонус-кейсы (щит огонька, буст Сцены, билет на Скин-кейс). Надевай косметику и выставляй до 3 трофеев на Полку — её видят зрители на Сцене.</div>
         <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию (щит 🧊 спасает при пропуске 1 дня). Боты-зрители создают атмосферу, но XP от них не начисляется.</div>
@@ -1330,6 +1335,10 @@
    -- alter table profiles add column if not exists received_gifts jsonb not null default '[]';
    -- alter table profiles add column if not exists referred_by text;
    -- alter table profiles add column if not exists ref_bonus_paid boolean not null default false;
+   -- Бусты Сцены (инвентарь + лимит 5 активаций в день, сброс в 00:00 МСК):
+   -- alter table profiles add column if not exists scene_boosts_count integer not null default 0;
+   -- alter table profiles add column if not exists scene_boosts_used_today integer not null default 0;
+   -- alter table profiles add column if not exists scene_boost_date text;
 
    -- Открытые политики (авторизация идёт через Telegram initData,
    -- поэтому для MVP доступ анонимный; для продакшена ограничьте его):
@@ -1931,7 +1940,7 @@ const CASE_ITEMS = [
    Анимированные рамки и эксклюзивные трофеи выпадают исключительно из Скин-кейсов (CASE_ITEMS). */
 const BONUS_REWARDS = [
   {id:'shield',      icon:'🧊', label:'Щит огонька на 1 день'},
-  {id:'boost_scene', icon:'🚀', label:'Буст Сцены на 15 мин'},
+  {id:'boost_scene', icon:'🚀', label:'Буст Сцены на 1 мин'},
   {id:'case',        icon:'🎁', label:'Билет на Скин-кейс'}
 ];
 function itemById(id){ return CASE_ITEMS.find(x=>x.id===id) || null; }
@@ -2134,9 +2143,13 @@ async function openBonusCase(){
       toast('🧊 Щит огонька активен на 24 часа');
       render();
     } else if (winner.id==='boost_scene'){
-      showRlResult('🚀 Буст Сцены: твой последний пост — вне очереди на 15 минут!', 'rl-rare');
-      toast('🚀 Буст Сцены активирован!');
-      await boostLatestSubmission();
+      /* Буст НЕ активируется сразу — попадает в инвентарь бустов */
+      ME.scene_boosts_count=(ME.scene_boosts_count||0)+1;
+      ME.scene_boost_date=mskTodayKey();
+      await persistSceneBoosts();
+      save();
+      showRlResult('🚀 Буст Сцены на 1 мин — в запасе! Активируй в Профиле или на Сцене', 'rl-rare');
+      toast('🚀 Буст Сцены в запасе! Активируй в Профиле или на Сцене');
       render();
     } else if (winner.id==='case'){
       ME.cases_count=(ME.cases_count||0)+1;
@@ -2460,6 +2473,10 @@ async function loadProfiles(){
     ME.crowns_count = mine.crowns_count || 0;
     /* Витрина подарков (JSON-массив received_gifts) */
     ME.received_gifts = Array.isArray(mine.received_gifts) ? mine.received_gifts : [];
+    /* Бусты Сцены: инвентарь и дневной лимит */
+    ME.scene_boosts_count = mine.scene_boosts_count || 0;
+    ME.scene_boosts_used_today = mine.scene_boosts_used_today || 0;
+    ME.scene_boost_date = mine.scene_boost_date || null;
     save();
   }
 }
@@ -3079,6 +3096,16 @@ function renderBattlePass(){
     if (shieldActive()) tbs.textContent='🧊 Щит огонька активен';
     else tbs.textContent='Щит огонька и бусты';
   }
+  /* Плитка бустов Сцены: запас + кнопка активации */
+  const pbc=document.getElementById('profBoostCount');
+  if (pbc) pbc.textContent=String(sceneBoostsAvail());
+  const pba=document.getElementById('profBoostAction');
+  if (pba){
+    const used=sceneBoostsUsedToday();
+    pba.textContent = sceneBoostsAvail()>0
+      ? `Активировать на 1 мин (использовано ${used}/5 сегодня)`
+      : `Купить за 50 ⭐ (использовано ${used}/5 сегодня)`;
+  }
   /* Статистика автора: подписчики/подписки/короны/stars */
   const sf=document.getElementById('statFollowers');
   if (sf) sf.textContent=countFollowers(ME.id);
@@ -3553,6 +3580,7 @@ function renderStageCard(){
     if (cc0) cc0.textContent='0';
     const cb0=document.getElementById('stageComments');
     if (cb0){ cb0.style.display='none'; cb0.innerHTML=''; }
+    updateStageBoostBtn();
     return;
   }
   const v=stageList[stageIdx];
@@ -3605,6 +3633,7 @@ function renderStageCard(){
       subBtn.classList.toggle('subscribed', isFollowing);
     }
   }
+  updateStageBoostBtn();
   /* Компактные реакции с подсветкой выбранной */
   const reactRow=document.getElementById('stageReactRow');
   if (reactRow){
@@ -3999,29 +4028,93 @@ async function refreshMyProfile(){
   }
   save();
 }
-/* 🚀 Буст Сцены: мой последний пост — в начало очереди на 15 минут (boosted_until) */
+/* 🚀 Буст Сцены: мой последний пост — в начало очереди на 1 минуту (boosted_until = now + 60 сек) */
 async function boostLatestSubmission(){
   const mine=subsCache.filter(v=>v.user_id===ME.id && v.status==='approved')
     .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
   if (!mine.length){ toast('Сначала опубликуй пост на Сцене'); return null; }
-  const until=new Date(Date.now()+15*60000).toISOString();
+  const until=new Date(Date.now()+60000).toISOString();
   if (sb) await dbq(sb.from('submissions').update({boosted_until:until}).eq('id',mine[0].id));
   mine[0].boosted_until=until;
   return mine[0];
 }
-async function boostMyPost(){
+/* ================= БУСТЫ СЦЕНЫ: инвентарь + лимит 5/день (сброс в 00:00 МСК) ================= */
+const SCENE_BOOST_COST = 50;
+const SCENE_BOOST_DAILY_LIMIT = 5;
+const SCENE_BOOST_MS = 60000; /* 1 минута */
+/* Доступные бусты в запасе (с учётом дневного контекста) */
+function sceneBoostsAvail(){
+  return ME.scene_boosts_count||0;
+}
+function sceneBoostsUsedToday(){
+  if (ME.scene_boost_date && ME.scene_boost_date!==mskTodayKey()) return 0;
+  return ME.scene_boosts_used_today||0;
+}
+async function persistSceneBoosts(){
+  if (sb) await dbq(sb.from('profiles').update({
+    scene_boosts_count: ME.scene_boosts_count||0,
+    scene_boosts_used_today: ME.scene_boosts_used_today||0,
+    scene_boost_date: ME.scene_boost_date||mskTodayKey()
+  }).eq('id',ME.id));
+}
+/* Покупка буста за 50 Stars: буст попадает в запас, но НЕ активируется сам */
+async function buySceneBoost(){
+  const ok=await spendStars(SCENE_BOOST_COST);
+  if (!ok) return false;
+  ME.scene_boosts_count=(ME.scene_boosts_count||0)+1;
+  ME.scene_boost_date=mskTodayKey();
+  await persistSceneBoosts();
+  save();
+  playSound('success');
+  toast('🚀 Буст Сцены куплен за 50 ⭐ — в запасе!');
+  render();
+  return true;
+}
+/* Активация буста из запаса (или покупка+активация, если запас пуст) */
+async function activateSceneBoost(){
   if (!sb){ toast('База не подключена'); playSound('error'); return; }
-  if (!(await spendStars(50))) return;
-  const v=await boostLatestSubmission();
-  if (v){
-    playSound('fire');
-    toast('🚀 Твой пост выйдет на Сцене первым на 15 минут!');
-    await loadSubmissions();
+  /* Дневной сброс: если scene_boost_date не сегодня (МСК) — used_today = 0 */
+  const today=mskTodayKey();
+  if (ME.scene_boost_date!==today){ ME.scene_boost_date=today; ME.scene_boosts_used_today=0; }
+  /* Лимит: не более 5 активаций в день */
+  if ((ME.scene_boosts_used_today||0)>=SCENE_BOOST_DAILY_LIMIT){
+    toast('Лимит исчерпан: можно использовать не более 5 бустов Сцены в день');
+    playSound('error');
     render();
-  } else {
-    /* Возврат Stars, если бустить нечего */
-    await addStars(50);
+    return;
   }
+  /* Пустой запас — предлагаем покупку: буст попадает в запас и активируется по нажатию */
+  if ((ME.scene_boosts_count||0)<1){
+    if ((ME.stars||0)<SCENE_BOOST_COST){
+      toast('Нужно 50 ⭐ — пополни баланс в профиле');
+      playSound('error');
+      openStarsModal();
+      return;
+    }
+    const bought=await buySceneBoost();
+    if (!bought) return;
+  }
+  /* Активация: boosted_until = now + 1 минута для последнего поста */
+  const v=await boostLatestSubmission();
+  if (!v) return; /* бустить нечего — буст остаётся в запасе */
+  ME.scene_boosts_count=(ME.scene_boosts_count||0)-1;
+  ME.scene_boosts_used_today=(ME.scene_boosts_used_today||0)+1;
+  ME.scene_boost_date=today;
+  await persistSceneBoosts();
+  save();
+  playSound('fire');
+  toast(`🚀 Твой пост на Сцене на 1 минуту! (Использовано ${ME.scene_boosts_used_today}/${SCENE_BOOST_DAILY_LIMIT} сегодня)`);
+  await loadSubmissions();
+  render();
+}
+/* Подпись кнопки буста на Сцене */
+function updateStageBoostBtn(){
+  const lbl=document.getElementById('stageBoostLabel');
+  if (!lbl) return;
+  const n=sceneBoostsAvail();
+  const used=sceneBoostsUsedToday();
+  if (n>0) lbl.textContent=`Бусты Сцены: ${n} шт. · активировать на 1 мин (${used}/5)`;
+  else lbl.textContent=`Купить буст · 50 ⭐ (${used}/5 сегодня)`;
 }
 /* ================= РЕЙТИНГ (модалка: Лиги + Короны) ================= */
 function crownsCountFor(uid){
