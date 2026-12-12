@@ -55,18 +55,6 @@
   .title { font-size: 17px; font-weight: 700; color: var(--text); }
   .sub { font-size: 12px; color: var(--muted); line-height: 1.35; }
 
-  .hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-  .ring-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .ring-wrap svg { transform: rotate(-90deg); width: 88px; height: 88px; }
-  .ring-bg { fill: none; stroke: var(--border); stroke-width: 7; }
-  .ring-fg { fill: none; stroke: url(#grad); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
-  .ring-val { position: absolute; text-align: center; }
-  .ring-num { font-size: 20px; font-weight: 800; color: var(--text); }
-  .ring-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-
-  .rank-tag { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,214,0,0.14); color: var(--accent); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
-  .duel-pill { margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
-
   .fire-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 14px; }
   .fire-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
   .fire-emoji { font-size: 36px; line-height: 1; filter: drop-shadow(0 0 12px rgba(255,193,7,0.4)); }
@@ -503,36 +491,6 @@
     <div id="activeDuelBox"></div>
 
     <button class="btn btn-duel" style="margin-bottom:14px;" onclick="openDuelPickFriend()">⚔️ Бросить вызов другу</button>
-
-    <div class="glass">
-      <div class="hero">
-        <div style="flex:1;">
-          <div class="rank-tag" id="rankTag">🪵 Новичок</div>
-          <div class="title" style="font-size:21px;" id="nextRankTitle">До LVL 2: 100 XP</div>
-          <div class="sub" style="margin-top:4px;">Выполняй задания — получай XP и кейсы</div>
-        </div>
-        <div class="ring-wrap">
-          <svg viewBox="0 0 88 88">
-            <defs>
-              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFD600"/>
-                <stop offset="100%" stop-color="#FFC107"/>
-              </linearGradient>
-            </defs>
-            <circle class="ring-bg" cx="44" cy="44" r="36"/>
-            <circle class="ring-fg" id="ringCircle" cx="44" cy="44" r="36" stroke-dasharray="226" stroke-dashoffset="226"/>
-          </svg>
-          <div class="ring-val">
-            <div class="ring-num" id="scoreNum">0</div>
-            <div class="ring-lbl">XP</div>
-          </div>
-        </div>
-      </div>
-      <div class="duel-pill">
-        <span style="color:var(--muted);">Гонка по XP</span>
-        <span id="duelInfo" style="color:var(--accent);">Загрузка...</span>
-      </div>
-    </div>
 
     <div class="wake-bar" id="wakeBar">
       <div>
@@ -2610,28 +2568,7 @@ function renderBattlePass(){
 function renderToday() {
   resetDailyTasks();
   renderBattlePass();
-  document.getElementById('scoreNum').textContent=ME.xp||0;
-  const lvl=ME.level || levelFromXP(ME.xp || 0);
-  const lg=leagueFor(lvl);
-  document.getElementById('rankTag').textContent=`${lg.i} ${lg.t} · LVL ${lvl}`;
-  const circ=226;
-  const inLvlPct=Math.min(1, Math.max(0.02, (ME.xp||0) % XP_PER_LEVEL / XP_PER_LEVEL));
-  document.getElementById('ringCircle').style.strokeDashoffset=circ*(1-inLvlPct);
-  document.getElementById('nextRankTitle').textContent=`До LVL ${lvl+1}: ${XP_PER_LEVEL - (ME.xp||0) % XP_PER_LEVEL} XP`;
   const paused=fireIsPaused();
-  const duelEl=document.getElementById('duelInfo');
-  if (paused) {
-    duelEl.textContent='⏸ На выходном'; duelEl.style.color='var(--muted)';
-  } else {
-    const pool=myFriendsCache.map(profileById).filter(Boolean).map(p=>({name:profileName(p),xp:p.xp||0}));
-    pool.push({name:myDisplayName(),xp:ME.xp||0,me:true});
-    pool.sort((a,b)=>b.xp-a.xp);
-    const idx=pool.findIndex(x=>x.me);
-    if (pool.length<2) { duelEl.textContent='Добавь друзей'; }
-    else if (idx===0) duelEl.textContent=`Ты лидер (+${(ME.xp||0)-pool[1].xp} XP)`;
-    else duelEl.textContent=`#${idx+1} • до лидера ${pool[0].xp-(ME.xp||0)+1} XP`;
-    duelEl.style.color='var(--accent)';
-  }
   const list=document.getElementById('todayList'); list.innerHTML='';
   let done=0;
   st.tasks.forEach((t,i)=>{
