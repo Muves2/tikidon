@@ -761,7 +761,7 @@
         <div class="sub" id="wakeMsg">Проверка окна...</div>
       </div>
       <div style="text-align:right;">
-        <button class="btn btn-primary btn-sm" id="wakeBtn" onclick="claimWake()">Я встал +10</button>
+        <button class="btn btn-primary btn-sm" id="wakeBtn" onclick="claimWake()">Я встал</button>
       </div>
     </div>
 
@@ -951,7 +951,7 @@
         <div class="ct-sub">Пакет «Легенда»</div>
       </button>
     </div>
-    <button class="btn btn-ghost" style="margin-top:12px;width:100%;" onclick="addStars(100)">🧪 Тест: начислить 100 Stars</button>
+    <div class="sub" style="margin-top:12px;text-align:center;">Оплата через Telegram Stars — подключается. Пакеты начисляются после оплаты.</div>
   </div>
 </div>
 
@@ -1074,6 +1074,11 @@
           <button class="btn btn-ghost" style="flex:1;" onclick="grantModCase('bonus')">⚡ +1 Бонус-кейс</button>
         </div>
         <div class="fb-note">Кейсы начисляются на cases_count / bonus_cases игрока в таблице profiles.</div>
+      </div>
+      <div class="settings-block">
+        <div class="settings-block-title">🧪 Тестовые Stars (только себе)</div>
+        <button class="btn btn-ghost" style="width:100%;" onclick="adminTestStars(100)">🧪 Тест: начислить 100 Stars</button>
+        <div class="fb-note">Кнопка доступна только в Админ-панели. У обычных игроков Stars начисляются только после оплаты через Telegram Stars.</div>
       </div>
     </div>
   </div>
@@ -1231,9 +1236,13 @@
    create table if not exists follows (
      id uuid primary key default gen_random_uuid(),
      follower_id text not null,
-     followee_id text not null,
+     following_id text not null,
      created_at timestamptz not null default now()
    );
+   -- Если таблица follows уже создана со старой колонкой followee_id, переименуйте её:
+   -- alter table follows rename column followee_id to following_id;
+   -- Уникальность пары (защита от дублей подписки):
+   -- create unique index if not exists follows_pair_uniq on follows (follower_id, following_id);
    create table if not exists gifts (
      id uuid primary key default gen_random_uuid(),
      sender_id text not null,
@@ -1601,6 +1610,12 @@ async function applyModPoints(){
   } else {
     playSound('error');
   }
+}
+async function adminTestStars(amount){
+  if (!IS_ADMIN) return; /* тестовые Stars — только из Админ-панели */
+  await addStars(amount);
+  renderBattlePass();
+  render();
 }
 async function grantModCase(kind){
   if (!IS_ADMIN) return;
@@ -2171,6 +2186,7 @@ function resetDailyTasks(){
   if (st.tasksDate===today) return;
   st.tasks=defaultTasks();
   st.tasksDate=today;
+  st.wClaim=false; /* кнопка «Я встал» доступна каждый день заново */
   save();
 }
 
@@ -2235,7 +2251,7 @@ let tasksCache = { incoming:[], mine:[] };
 let chatCache = {};
 let lastMsgCache = {};
 let reactionsCache = {};
-let followsCache = [];   /* {follower_id, followee_id} */
+let followsCache = [];   /* {follower_id, following_id} */
 let giftsCache = [];     /* подарки Корон */
 let orderTargetId = null;
 
@@ -2400,24 +2416,41 @@ function checkWake(){
   if (!msg||!btn) return;
   if (fireIsPaused()) {
     if (bar) bar.classList.add('paused');
-    msg.textContent='Недоступно в выходной'; btn.disabled=true; btn.textContent='Я встал +10'; return;
+    msg.textContent='Недоступно в выходной'; btn.disabled=true; btn.textContent='Я встал'; return;
   }
   if (bar) bar.classList.remove('paused');
-  if (st.wClaim) { msg.textContent='Засчитано (+10 XP)'; btn.disabled=true; btn.textContent='Готово'; return; }
+  if (st.wClaim) { msg.textContent='Отчёт опубликован'; btn.disabled=true; btn.textContent='Готово'; return; }
   const now=getMskDate();
   const parts=st.wake.split(':').map(Number);
   const tgt=new Date(now); tgt.setHours(parts[0],parts[1],0,0);
   const diff=(now-tgt)/60000;
-  if (diff>=-10 && diff<=15) { msg.textContent='Окно открыто'; btn.disabled=false; btn.textContent='Я встал +10'; }
-  else if (diff<-10) { msg.textContent=`Через ${Math.ceil(Math.abs(diff)-10)} мин.`; btn.disabled=true; btn.textContent='Я встал +10'; }
-  else { msg.textContent='Окно закрыто'; btn.disabled=true; btn.textContent='Я встал +10'; }
+  if (diff>=-10 && diff<=15) { msg.textContent='Окно открыто'; btn.disabled=false; btn.textContent='Я встал'; }
+  else if (diff<-10) { msg.textContent=`Через ${Math.ceil(Math.abs(diff)-10)} мин.`; btn.disabled=true; btn.textContent='Я встал'; }
+  else { msg.textContent='Окно закрыто'; btn.disabled=true; btn.textContent='Я встал'; }
 }
 async function claimWake(){
   if (fireIsPaused()){toast('Недоступно в выходной');return;}
   if (st.wClaim) return;
+  /* Отчёт о подъёме публикуется на Сцену БЕЗ XP — как обычное задание */
   st.wClaim=true; fireRegisterAction(); save();
-  await awardXP(10, true);
-  render(); toast('+10 XP за подъём!'); playSound('success');
+  if (sb){
+    const r=await dbq(sb.from('submissions').insert({
+      user_id:ME.id, user_name:myDisplayName(),
+      title:'⏰ Подъём '+st.wake+': отчёт опубликован',
+      points:0, media_url:null, media_type:'text', duration_sec:0,
+      kind:'task', task_id:'wake', status:'approved'
+    }).select().single());
+    if (r.error || !r.data){
+      st.wClaim=false; save();
+      toast('Не удалось опубликовать отчёт о подъёме');
+      playSound('error');
+      render();
+      return;
+    }
+  }
+  render(); toast('Отчёт о подъёме опубликован на Сцене!'); playSound('success');
+  await loadSubmissions();
+  render();
 }
 
 /* ================= ОТЧЁТЫ / ЛЕНТА (Supabase: submissions) ================= */
@@ -2656,7 +2689,7 @@ function getUnreadCount(friendId){
   return msgRowsCache.filter(m=>m.from_id===friendId && m.to_id===ME.id && new Date(m.created_at).getTime()>lastSeen).length;
 }
 function getTotalUnread(){
-  const ids=Array.from(new Set([...myFriendsCache, ...followsCache.filter(f=>f.follower_id===ME.id).map(f=>f.followee_id), ...followsCache.filter(f=>f.followee_id===ME.id).map(f=>f.follower_id)]));
+  const ids=Array.from(new Set([...myFriendsCache, ...followsCache.filter(f=>String(f.follower_id)===String(ME.id)).map(f=>f.following_id), ...followsCache.filter(f=>String(f.following_id)===String(ME.id)).map(f=>f.follower_id)]));
   return ids.reduce((sum,fid)=>sum+getUnreadCount(fid),0);
 }
 function updateUnreadBadges(){
@@ -2741,7 +2774,7 @@ function renderChatList() {
   if (!box) return;
   box.innerHTML='';
   /* Чаты доступны со всеми, с кем есть подписка или дружба */
-  const chatIds=Array.from(new Set([...myFriendsCache, ...followsCache.filter(f=>f.follower_id===ME.id).map(f=>f.followee_id), ...followsCache.filter(f=>f.followee_id===ME.id).map(f=>f.follower_id)]));
+  const chatIds=Array.from(new Set([...myFriendsCache, ...followsCache.filter(f=>String(f.follower_id)===String(ME.id)).map(f=>f.following_id), ...followsCache.filter(f=>String(f.following_id)===String(ME.id)).map(f=>f.follower_id)]));
   const friends=chatIds.map(profileById).filter(Boolean);
   if (!friends.length) { box.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Добавь друзей, чтобы начать переписку</div>'; return; }
   friends.forEach(f=>{
@@ -3470,29 +3503,56 @@ async function stageReact(emoji){
   }
   renderStageCard();
 }
-/* Подписка через таблицу follows */
+/* Подписка через таблицу follows (колонки: follower_id, following_id) */
 function countFollowers(uid){
-  return followsCache.filter(f=>f.followee_id===uid).length;
+  return followsCache.filter(f=>String(f.following_id)===String(uid)).length;
 }
 function countFollowing(uid){
-  return followsCache.filter(f=>f.follower_id===uid).length;
+  return followsCache.filter(f=>String(f.follower_id)===String(uid)).length;
 }
 function isFollowingUser(uid){
-  return followsCache.some(f=>f.follower_id===ME.id && f.followee_id===uid);
+  return followsCache.some(f=>String(f.follower_id)===String(ME.id) && String(f.following_id)===String(uid));
 }
 async function toggleFollowUser(uid){
-  if (!sb || uid===ME.id) return;
-  if (!profilesCache.some(p=>p.id===uid)){ toast('Профиль не найден'); return; }
-  const ex=followsCache.find(f=>f.follower_id===ME.id && f.followee_id===uid);
-  if (ex){
-    await dbq(sb.from('follows').delete().eq('id',ex.id));
-    followsCache=followsCache.filter(f=>f.id!==ex.id);
-    toast('Вы отписались');
-  } else {
-    const r=await dbq(sb.from('follows').insert({follower_id:ME.id, followee_id:uid}).select().single());
-    if (!r.error && r.data){ followsCache.push(r.data); playSound('success'); toast('Вы подписались!'); }
+  const myId=String(ME.id);
+  const targetId=String(uid||'');
+  /* Подписка на самого себя запрещена */
+  if (!targetId || targetId===myId) return;
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  if (!profilesCache.some(p=>String(p.id)===targetId)){ toast('Профиль не найден'); playSound('error'); return; }
+  const wasFollowing=isFollowingUser(targetId);
+  try {
+    if (wasFollowing){
+      /* Отписка: delete по паре follower_id + following_id */
+      const r=await dbq(sb.from('follows').delete().eq('follower_id',myId).eq('following_id',targetId));
+      if (r.error) throw r.error;
+      followsCache=followsCache.filter(f=>!(String(f.follower_id)===myId && String(f.following_id)===targetId));
+      toast('Вы отписались');
+      playSound('click');
+    } else {
+      /* Подписка: insert в follows */
+      const r=await dbq(sb.from('follows').insert({follower_id:myId, following_id:targetId}));
+      if (r.error){
+        /* 23505 = уникальный конфликт: уже подписаны — считаем успехом */
+        if (String(r.error.code)==='23505'){
+          if (!isFollowingUser(targetId)) followsCache.push({follower_id:myId, following_id:targetId});
+          toast('Вы уже подписаны');
+        } else throw r.error;
+      } else {
+        const row=(r.data&&r.data[0])||{follower_id:myId, following_id:targetId};
+        followsCache.push(row);
+        playSound('success');
+        toast('Вы подписались!');
+      }
+    }
+  } catch(e){
+    console.warn('follows error', e);
+    toast('Ошибка подписки: '+(e && e.message ? e.message : 'попробуйте ещё раз'));
+    playSound('error');
   }
-  render();
+  render(); /* сразу обновить счётчики Подписчики/Подписки и списки */
+  /* Принудительно синхронизируем локальный массив подписок с Supabase */
+  loadFollows().then(()=>render()).catch(()=>{});
 }
 function stageToggleFollow(){
   const v=stageList[stageIdx];
@@ -3581,11 +3641,36 @@ function openStarsModal(){
   document.getElementById('starsModal').classList.add('open');
 }
 function closeStarsModal(){ document.getElementById('starsModal').classList.remove('open'); }
-function buyStarsPack(amount, label){
-  playSound('fire');
-  addStars(amount);
-  toast(`Пакет «${label}» зачислен: +${amount} ⭐`);
+/* URL бэкенда, который создаёт счёт Telegram Stars. Заполните, когда подключите оплату:
+   бэкенд должен принимать {amount, label, user_id} и возвращать {invoice_url: 'https://t.me/$...'} */
+const STARS_INVOICE_API_URL = '';
+async function buyStarsPack(amount, label){
+  playSound('click');
   const b=document.getElementById('starsBalanceLabel');
+  const amt=Math.round(amount||0);
+  if (STARS_INVOICE_API_URL){
+    try {
+      const resp=await fetch(STARS_INVOICE_API_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({amount:amt, label:label||'', user_id:ME.id})
+      });
+      const j=await resp.json().catch(()=>null);
+      const inv=j && (j.invoice_url||j.invoiceUrl||j.url);
+      if (inv && tg && tg.openInvoice){ tg.openInvoice(inv); return; }
+      if (inv){ window.open(inv, '_blank'); return; }
+      toast('Не удалось создать счёт, попробуйте позже');
+      playSound('error');
+    } catch(e){
+      toast('Оплата временно недоступна');
+      playSound('error');
+    }
+    if (b) b.textContent=String(ME.stars||0);
+    return;
+  }
+  /* Бэкенд оплаты ещё не подключён: Stars бесплатно НЕ начисляются */
+  toast('Оплата через Telegram Stars подключается — для теста используйте кнопку ниже');
+  playSound('error');
   if (b) b.textContent=String(ME.stars||0);
 }
 /* 🚀 Буст Сцены: мой последний пост — в начало очереди на 15 минут (boosted_until) */
@@ -3866,9 +3951,9 @@ function renderPeople(){
   const tab=st.peopleTab||'all';
   let list=[];
   if (tab==='followers'){
-    list=followsCache.filter(f=>f.followee_id===ME.id).map(f=>profileById(f.follower_id)).filter(Boolean);
+    list=followsCache.filter(f=>String(f.following_id)===String(ME.id)).map(f=>profileById(f.follower_id)).filter(Boolean);
   } else if (tab==='following'){
-    list=followsCache.filter(f=>f.follower_id===ME.id).map(f=>profileById(f.followee_id)).filter(Boolean);
+    list=followsCache.filter(f=>String(f.follower_id)===String(ME.id)).map(f=>profileById(f.following_id)).filter(Boolean);
   } else {
     list=profilesCache.filter(p=>p.id!==ME.id);
   }
@@ -3904,7 +3989,8 @@ function renderPeople(){
 /* ================= ПОДПИСКИ: загрузка из follows ================= */
 async function loadFollows(){
   if (!sb) return;
-  const r=await dbq(sb.from('follows').select('*').or(`follower_id.eq.${ME.id},followee_id.eq.${ME.id}`).limit(500));
+  const myId=String(ME.id);
+  const r=await dbq(sb.from('follows').select('*').or(`follower_id.eq.${myId},following_id.eq.${myId}`).limit(500));
   followsCache=r.data||[];
 }
 /* ================= СБРОС / РЕНДЕР ================= */
