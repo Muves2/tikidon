@@ -423,13 +423,74 @@
 
   /* ===== БАТТЛ ПАСС: полоса прогресса в шапке профиля ===== */
   .bp-card { padding: 14px 16px; }
+  .bp-me { display:flex; align-items:center; gap:6px; margin-left:auto; }
+  .bp-me-av { width:26px; height:26px; border-radius:50%; background:var(--accent); color:var(--btn-text); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; overflow:hidden; flex-shrink:0; }
+  .bp-me-av img { width:100%; height:100%; object-fit:cover; }
+  .bp-me-nick { font-size:12px; font-weight:800; max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .bp-lvl {
     font-size: 15px; font-weight: 800; color: var(--btn-text);
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     padding: 4px 12px; border-radius: 12px; white-space: nowrap;
   }
   .bp-league { font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; }
-  .bp-cases { font-size: 11px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .bp-cases { font-size: 11px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .bp-cases-booster { font-size: 11px; font-weight: 800; color: var(--accent-2); cursor: default; white-space: nowrap; }
+
+  /* ================= КЕЙСЫ, ВИТРИНА, КОСМЕТИКА ================= */
+  .case-open-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; border-radius:14px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-weight:800; font-size:14px; margin-bottom:10px; cursor:pointer; }
+  .case-open-btn:disabled { opacity:0.45; }
+  .case-open-btn:active { transform:scale(0.98); }
+  .rl-wrap { position:relative; width:100%; height:96px; overflow:hidden; border-radius:14px; border:1px solid var(--border); background:var(--surface-2); }
+  .rl-pointer { position:absolute; left:50%; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--accent); z-index:2; box-shadow:0 0 8px var(--accent); }
+  .rl-tape { display:flex; align-items:center; height:100%; will-change:transform; }
+  .rl-item { width:80px; height:80px; margin:0 4px; flex-shrink:0; border-radius:12px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:26px; }
+  .rl-item small { font-size:8px; color:var(--muted); text-align:center; line-height:1.15; padding:0 3px; overflow:hidden; max-height:22px; }
+  .rl-common { border-color:#9aa5b1; }
+  .rl-rare { border-color:#3b82f6; box-shadow:0 0 8px rgba(59,130,246,.45); }
+  .rl-mythic { border-color:#a855f7; box-shadow:0 0 10px rgba(168,85,247,.55); }
+  .rl-arcana { border-color:#f59e0b; box-shadow:0 0 12px rgba(239,68,68,.65); background:linear-gradient(135deg, rgba(245,158,11,.14), rgba(239,68,68,.14)); }
+  .rl-result { text-align:center; margin-top:10px; min-height:20px; font-weight:800; font-size:13px; }
+
+  .inv-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .inv-item { border-radius:12px; border:1px solid var(--border); background:var(--surface-2); padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; text-align:center; }
+  .inv-item .inv-ic { font-size:22px; line-height:1.1; }
+  .inv-item .inv-av { width:30px; height:30px; border-radius:50%; background:var(--accent); color:var(--btn-text); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  .inv-item small { font-size:9px; color:var(--muted); line-height:1.15; }
+  .inv-item.equipped { border-color:var(--accent); box-shadow:0 0 8px rgba(255,214,0,.35); }
+  .inv-r-common { border-color:#9aa5b1; }
+  .inv-r-rare { border-color:#3b82f6; }
+  .inv-r-mythic { border-color:#a855f7; }
+  .inv-r-arcana { border-color:#f59e0b; }
+  .shelf-row { display:flex; gap:8px; margin-top:8px; }
+  .shelf-slot { flex:1; height:74px; border-radius:12px; border:1px dashed var(--border); background:var(--surface-2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:24px; }
+  .shelf-slot small { font-size:8px; color:var(--muted); text-align:center; line-height:1.15; padding:0 3px; }
+  .shelf-slot.filled { border-style:solid; }
+
+  /* Рамки аватара */
+  .fr-steel { border:2px solid #9aa5b1 !important; box-shadow:0 0 6px rgba(154,165,177,.55); }
+  .fr-neon { border:2px solid #3b82f6 !important; box-shadow:0 0 10px rgba(59,130,246,.75); }
+  .fr-plasma { border:2px solid #a855f7 !important; animation:plasmaPulse 1.6s infinite; }
+  .fr-crown { border:2px solid #f59e0b !important; animation:crownFlow 2s infinite; }
+  @keyframes plasmaPulse { 0%,100%{box-shadow:0 0 6px rgba(168,85,247,.6);} 50%{box-shadow:0 0 16px rgba(168,85,247,.95);} }
+  @keyframes crownFlow { 0%{border-color:#f59e0b; box-shadow:0 0 8px rgba(245,158,11,.7);} 50%{border-color:#ef4444; box-shadow:0 0 16px rgba(239,68,68,.9);} 100%{border-color:#f59e0b; box-shadow:0 0 8px rgba(245,158,11,.7);} }
+
+  /* Стили ника */
+  .nk-emerald { color:#2ecc71 !important; }
+  .nk-cyber { color:#3b82f6 !important; }
+  .nk-cosmos { background:linear-gradient(90deg,#8b5cf6,#ec4899,#3b82f6,#8b5cf6); -webkit-background-clip:text; background-clip:text; color:transparent !important; background-size:200% auto; animation:cosmosShift 3s linear infinite; }
+  .nk-boss { background:linear-gradient(90deg,#ffd700,#ff8c00,#ffd700); -webkit-background-clip:text; background-clip:text; color:transparent !important; background-size:200% auto; animation:cosmosShift 2s linear infinite; filter:drop-shadow(0 0 4px rgba(255,215,0,.6)); }
+  @keyframes cosmosShift { to { background-position:200% center; } }
+
+  /* Карточка игрока */
+  .pc-head { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .pc-av { width:64px; height:64px; border-radius:50%; background:var(--accent); color:var(--btn-text); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:24px; overflow:hidden; flex-shrink:0; }
+  .pc-av img { width:100%; height:100%; object-fit:cover; }
+  .pc-name { font-size:17px; font-weight:800; }
+  .pc-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .pc-stats { display:flex; gap:8px; margin-top:10px; }
+  .pc-stat { flex:1; padding:10px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); text-align:center; font-size:12px; font-weight:700; }
+  .pc-stat small { display:block; font-size:10px; color:var(--muted); font-weight:600; margin-top:2px; }
+  .clickable-av, .clickable-nick { cursor:pointer; }
   .bp-cases b { color: var(--text); }
   .bp-bar { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
   .bp-bar-fill {
@@ -457,7 +518,9 @@
       <div class="row" style="margin-bottom:8px;">
         <div class="bp-lvl" id="bpLvl">LVL 1</div>
         <div class="bp-league" id="bpLeague">🪵 Новичок</div>
-        <div class="bp-cases">🎁 <b id="bpCases">0</b> · ⚡ <b id="bpBonus">0</b></div>
+        <div class="bp-cases-booster" id="boosterBadge" style="display:none;"></div>
+        <div class="bp-me"><div class="bp-me-av" id="bpMeAv">В</div><span class="bp-me-nick" id="bpMeNick">Вы</span></div>
+        <div class="bp-cases" onclick="openCasesModal()" title="Кейсы и Витрина">🎁 <b id="bpCases">0</b> · ⚡ <b id="bpBonus">0</b></div>
       </div>
       <div class="bp-bar"><div class="bp-bar-fill" id="bpBarFill" style="width:0%;"></div></div>
       <div class="sub" style="margin-top:6px;" id="bpXpText">0 / 100 XP до следующего уровня</div>
@@ -471,6 +534,8 @@
         <span style="font-size:16px;">📜</span> История
       </button>
     </div>
+
+    <button class="btn btn-indigo" style="margin-bottom:14px;" onclick="openCasesModal()">🎰 Кейсы и Витрина</button>
 
     <div id="incomingDuelBox"></div>
 
@@ -725,7 +790,40 @@
   </div>
 </div>
 
+<div id="casesModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title">🎰 Кейсы и Витрина</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeCasesModal()">✕</button>
+    </div>
+    <button class="case-open-btn" id="skinCaseBtn" onclick="openSkinCase()">🎁 Открыть Скин-кейс (<span id="caseCntSkin">0</span>)</button>
+    <button class="case-open-btn" id="bonusCaseBtn" onclick="openBonusCase()">⚡ Открыть Бонус-кейс (<span id="caseCntBonus">0</span>)</button>
+    <div class="rl-wrap"><div class="rl-pointer"></div><div class="rl-tape" id="rlTape"></div></div>
+    <div class="rl-result" id="rlResult"></div>
+    <div class="row" style="margin-top:16px;margin-bottom:4px;"><div class="title" style="font-size:14px;">🎽 Гардероб</div></div>
+    <div class="sub" style="margin-bottom:6px;">Полка трофеев (видна друзьям в профиле, до 3):</div>
+    <div class="shelf-row" id="myShelf"></div>
+    <div class="sub" style="margin:10px 0 4px;">Рамки аватара (нажми, чтобы надеть/снять):</div>
+    <div class="inv-grid" id="invFrames"></div>
+    <div class="sub" style="margin:10px 0 4px;">Стили ника (нажми, чтобы надеть/снять):</div>
+    <div class="inv-grid" id="invNicks"></div>
+    <div class="sub" style="margin:10px 0 4px;">Трофеи (нажми, чтобы выставить на Полку):</div>
+    <div class="inv-grid" id="invTrophies"></div>
+  </div>
+</div>
+
+<div id="playerModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title">👤 Профиль игрока</div>
+      <button class="btn btn-ghost btn-sm" onclick="closePlayerCard()">✕</button>
+    </div>
+    <div id="playerCardBody"></div>
+  </div>
+</div>
+
 <div id="duelPickModal" class="modal">
+
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:10px;">
       <div class="title">⚔️ Бросить вызов</div>
@@ -805,6 +903,7 @@
       <div class="rules-body" id="rulesBody">
         <div>• <b style="color:var(--text);">Баттл Пасс:</b> каждые 100 XP — новый уровень. Лиги: 🪵 Новичок (1–9), 🥉 Бронза (10–24), 🥈 Серебро (25–39), 🥇 Золото (40–59), 💎 Алмаз (60–79), 🔥 Титан (80–99), 👑 Легенда (100+). Каждый 10-й уровень — 🎁 Скин-кейс, каждый 5-й — ⚡ Бонус-кейс, каждые 3 дня огонька — +1 Бонус-кейс.</div>
         <div>• <b style="color:var(--text);">Множитель опыта:</b> чем длиннее огонёк, тем больше XP — от ×1.0 до ×2.0 (при серии 14+ дней).</div>
+        <div>• <b style="color:var(--text);">Кейсы и Витрина:</b> открывай 🎁 Скин-кейсы (рамки, ники, трофеи: Обычный 50%, Редкий 30%, Мифический 15%, Аркана 5%) и ⚡ Бонус-кейсы (щит огонька, бустер ×1.5 XP на 12 ч, +50 XP или +1 Скин-кейс). Дубликат даёт +50 XP. Надевай косметику и выставляй до 3 трофеев на Полку — друзья увидят её в твоём профиле.</div>
         <div>• <b style="color:var(--text);">Лента:</b> отчёты засчитываются мгновенно. Друзья ставят реакции 🔥😂👏 (+5 XP за первую реакцию на пост друга) и комментируют.</div>
         <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию. Погасший огонёк можно восстановить за 100 XP в течение 24 часов.</div>
         <div>• <b style="color:var(--text);">Выходной:</b> замораживает огонёк на 24 или 48 часов, не чаще 1 раза в 7 дней. В выходной подъём и задачи недоступны.</div>
@@ -929,6 +1028,14 @@
    -- alter table profiles add column if not exists level integer not null default 1;
    -- alter table profiles add column if not exists cases_count integer not null default 0;
    -- alter table profiles add column if not exists bonus_cases integer not null default 0;
+   -- Кейсы и витрина (выполните для существующей таблицы):
+   -- alter table profiles add column if not exists owned_items jsonb not null default '[]';
+   -- alter table profiles add column if not exists equipped_frame text;
+   -- alter table profiles add column if not exists equipped_nick text;
+   -- alter table profiles add column if not exists shelf_items jsonb not null default '[]';
+   -- alter table profiles add column if not exists fire_shield_until timestamptz;
+   -- alter table profiles add column if not exists xp_booster_until timestamptz;
+   -- alter table profiles add column if not exists fire_streak integer not null default 0;
    create table if not exists submissions (
      id uuid primary key default gen_random_uuid(),
      user_id text not null,
@@ -1511,11 +1618,322 @@ async function applyXP(gained){
   await addDuelXP(gained);
   return gained;
 }
-/* Начисление XP за действие: base × множитель огонька (или flat) */
+/* Начисление XP за действие: base × множитель огонька (или flat) × бустер */
+function boosterActive(){ return (st.boosterUntil||0) > Date.now(); }
 async function awardXP(base, flat){
   const mult = flat ? 1 : streakMultiplier();
-  return applyXP(Math.round((base || 0) * mult));
+  const boost = boosterActive() ? 1.5 : 1;
+  return applyXP(Math.round((base || 0) * mult * boost));
 }
+
+/* ================= КЕЙСЫ, ВИТРИНА, ГАРДЕРОБ ================= */
+const RARITY_META = {
+  common:{ w:50, label:'Обычный',  cls:'rl-common' },
+  rare:{   w:30, label:'Редкий',   cls:'rl-rare' },
+  mythic:{ w:15, label:'Мифический', cls:'rl-mythic' },
+  arcana:{ w:5,  label:'Аркана',   cls:'rl-arcana' }
+};
+const CASE_ITEMS = [
+  {id:'fr_steel',   type:'frame',  rarity:'common', name:'Рамка «Сталь»'},
+  {id:'nk_emerald', type:'nick',   rarity:'common', name:'Ник «Изумруд»'},
+  {id:'t_cap',      type:'trophy', rarity:'common', name:'Трофей «🧢 Кепка новичка»',       icon:'🧢'},
+  {id:'t_weight',   type:'trophy', rarity:'common', name:'Трофей «🥉 Бронзовая гиря»',      icon:'🥉'},
+  {id:'t_shaker',   type:'trophy', rarity:'common', name:'Трофей «🥤 Шейкер»',              icon:'🥤'},
+  {id:'t_shoe',     type:'trophy', rarity:'common', name:'Трофей «👟 Кроссовок»',           icon:'👟'},
+  {id:'t_battery',  type:'trophy', rarity:'common', name:'Трофей «🔋 Батарейка»',           icon:'🔋'},
+  {id:'fr_neon',    type:'frame',  rarity:'rare',   name:'Рамка «Неон»'},
+  {id:'nk_cyber',   type:'nick',   rarity:'rare',   name:'Ник «Кибер-синий»'},
+  {id:'t_top',      type:'trophy', rarity:'rare',   name:'Трофей «🎩 Цилиндр джентльмена»', icon:'🎩'},
+  {id:'t_head',     type:'trophy', rarity:'rare',   name:'Трофей «🎧 Наушники Pro»',        icon:'🎧'},
+  {id:'t_lightning',type:'trophy', rarity:'rare',   name:'Трофей «⚡ Молния»',              icon:'⚡'},
+  {id:'t_gamepad',  type:'trophy', rarity:'rare',   name:'Трофей «🕹️ Геймпад»',            icon:'🕹️'},
+  {id:'t_skate',    type:'trophy', rarity:'rare',   name:'Трофей «🛹 Скейтборд»',           icon:'🛹'},
+  {id:'fr_plasma',  type:'frame',  rarity:'mythic', name:'Рамка «Плазма»'},
+  {id:'nk_cosmos',  type:'nick',   rarity:'mythic', name:'Градиентный ник «Космос»'},
+  {id:'t_helmet',   type:'trophy', rarity:'mythic', name:'Трофей «🪖 Шлем спартанца»',      icon:'🪖'},
+  {id:'t_blade',    type:'trophy', rarity:'mythic', name:'Трофей «🗡️ Неоновый клинок»',    icon:'🗡️'},
+  {id:'t_crystal',  type:'trophy', rarity:'mythic', name:'Трофей «💎 Кристалл силы»',       icon:'💎'},
+  {id:'t_rocket',   type:'trophy', rarity:'mythic', name:'Трофей «🚀 Ракета»',              icon:'🚀'},
+  {id:'t_fire',     type:'trophy', rarity:'mythic', name:'Трофей «🔥 Огненный шар»',        icon:'🔥'},
+  {id:'fr_crown',   type:'frame',  rarity:'arcana', name:'Анимированная рамка «Огненная корона»'},
+  {id:'nk_boss',    type:'nick',   rarity:'arcana', name:'Золотой ник «Босс»'},
+  {id:'t_imperial', type:'trophy', rarity:'arcana', name:'Трофей «👑 Корона Императора»',   icon:'👑'},
+  {id:'t_dragon',   type:'trophy', rarity:'arcana', name:'Трофей «🐉 Золотой дракон»',      icon:'🐉'},
+  {id:'t_cup',      type:'trophy', rarity:'arcana', name:'Трофей «🏆 Кубок чемпиона»',      icon:'🏆'},
+  {id:'t_blackhole',type:'trophy', rarity:'arcana', name:'Трофей «🌌 Чёрная дыра»',         icon:'🌌'},
+  {id:'t_trident',  type:'trophy', rarity:'arcana', name:'Трофей «🔱 Трезубец Посейдона»',  icon:'🔱'}
+];
+const BONUS_REWARDS = [
+  {id:'shield',  icon:'🧊', label:'Щит огонька на 1 день'},
+  {id:'booster', icon:'⚡', label:'Бустер ×1.5 XP на 12 ч'},
+  {id:'xp50',    icon:'✨', label:'Пакет опыта +50 XP'},
+  {id:'case',    icon:'🎁', label:'Билет на Скин-кейс'}
+];
+function itemById(id){ return CASE_ITEMS.find(x=>x.id===id) || null; }
+function frameClassFor(id){ return ({fr_steel:'fr-steel', fr_neon:'fr-neon', fr_plasma:'fr-plasma', fr_crown:'fr-crown'})[id] || ''; }
+function nickClassFor(id){ return ({nk_emerald:'nk-emerald', nk_cyber:'nk-cyber', nk_cosmos:'nk-cosmos', nk_boss:'nk-boss'})[id] || ''; }
+function frameClassOf(uid){
+  if (uid===ME.id) return frameClassFor(st.inv && st.inv.frame);
+  const p=profileById(uid);
+  return p ? frameClassFor(p.equipped_frame) : '';
+}
+function nickClassOf(uid){
+  if (uid===ME.id) return nickClassFor(st.inv && st.inv.nick);
+  const p=profileById(uid);
+  return p ? nickClassFor(p.equipped_nick) : '';
+}
+function ensureInv(){
+  if (!st.inv || typeof st.inv!=='object') st.inv={owned:[],frame:null,nick:null,shelf:[]};
+  if (!Array.isArray(st.inv.owned)) st.inv.owned=[];
+  if (!Array.isArray(st.inv.shelf)) st.inv.shelf=[];
+}
+async function persistInventory(){
+  ensureInv();
+  if (sb) await dbq(sb.from('profiles').update({owned_items:st.inv.owned, equipped_frame:st.inv.frame, equipped_nick:st.inv.nick, shelf_items:st.inv.shelf}).eq('id',ME.id));
+}
+async function persistBoosts(){
+  if (sb) await dbq(sb.from('profiles').update({
+    fire_shield_until: st.shieldUntil ? new Date(st.shieldUntil).toISOString() : null,
+    xp_booster_until: st.boosterUntil ? new Date(st.boosterUntil).toISOString() : null
+  }).eq('id',ME.id));
+}
+async function persistFireStreak(){
+  if (sb) await dbq(sb.from('profiles').update({fire_streak: st.fire.streak || 0}).eq('id',ME.id));
+}
+function rollRarity(){
+  const r=Math.random()*100;
+  if (r<5)  return 'arcana';
+  if (r<20) return 'mythic';
+  if (r<50) return 'rare';
+  return 'common';
+}
+function shortItemName(it){
+  const m=String(it.name||'').match(/«(.+)»/);
+  return m ? m[1] : String(it.name||'');
+}
+let rlBusy=false;
+function rollTape(entries, winnerLabel, onDone){
+  /* entries: массив {icon,label,cls}; winnerLabel — label победителя */
+  const tape=document.getElementById('rlTape');
+  const wrap=tape.parentElement;
+  const ITEM_W=88, COUNT=40, WIN_IDX=34;
+  const items=[];
+  for (let i=0;i<COUNT;i++){
+    if (i===WIN_IDX) items.push(winnerLabel);
+    else items.push(entries[Math.floor(Math.random()*entries.length)].label);
+  }
+  const byLabel={}; entries.forEach(e=>{ byLabel[e.label]=e; });
+  tape.style.transition='none';
+  tape.style.transform='translateX(0px)';
+  tape.innerHTML=items.map(lbl=>{
+    const e=byLabel[lbl];
+    return `<div class="rl-item ${e.cls}"><div>${e.icon}</div><small>${escapeHtml(e.label)}</small></div>`;
+  }).join('');
+  void tape.offsetWidth;
+  const wrapW=wrap.clientWidth || 320;
+  const target=-(WIN_IDX*ITEM_W + ITEM_W/2 - wrapW/2 + (Math.random()*30-15));
+  tape.style.transition='transform 3s cubic-bezier(0.15,0.85,0.25,1)';
+  tape.style.transform=`translateX(${target}px)`;
+  const tick=setInterval(()=>playSound('click'), 250);
+  setTimeout(()=>{ clearInterval(tick); onDone(); }, 3050);
+}
+function showRlResult(text, cls){
+  const el=document.getElementById('rlResult');
+  if (el) el.innerHTML=`<span class="${cls||''}">${text}</span>`;
+}
+function openCasesModal(){
+  playSound('click');
+  ensureInv();
+  renderCases();
+  /* Предзаполнение ленты рулетки для красоты (без анимации) */
+  const tape=document.getElementById('rlTape');
+  if (tape && !tape.innerHTML && !rlBusy){
+    const sample=CASE_ITEMS.slice(0,8).map(it=>({icon: it.type==='trophy'?it.icon:(it.type==='frame'?'🖼️':'🔤'), label: shortItemName(it), cls: RARITY_META[it.rarity].cls}));
+    tape.style.transition='none';
+    tape.style.transform='translateX(0px)';
+    tape.innerHTML=sample.map(e=>`<div class="rl-item ${e.cls}"><div>${e.icon}</div><small>${escapeHtml(e.label)}</small></div>`).join('');
+  }
+  document.getElementById('casesModal').classList.add('open');
+}
+function closeCasesModal(){ document.getElementById('casesModal').classList.remove('open'); }
+function renderCases(){
+  ensureInv();
+  const s=document.getElementById('caseCntSkin'), b=document.getElementById('caseCntBonus');
+  if (s) s.textContent=ME.cases_count||0;
+  if (b) b.textContent=ME.bonus_cases||0;
+  const sBtn=document.getElementById('skinCaseBtn'), bBtn=document.getElementById('bonusCaseBtn');
+  if (sBtn) sBtn.disabled = rlBusy || (ME.cases_count||0)<1;
+  if (bBtn) bBtn.disabled = rlBusy || (ME.bonus_cases||0)<1;
+  /* Полка */
+  const shelf=document.getElementById('myShelf');
+  if (shelf){
+    let html='';
+    for (let i=0;i<3;i++){
+      const id=st.inv.shelf[i];
+      const it=id?itemById(id):null;
+      if (it) html+=`<div class="shelf-slot filled inv-r-${it.rarity}" onclick="toggleShelf('${it.id}')">${it.icon}<small>${escapeHtml(shortItemName(it))}</small></div>`;
+      else html+=`<div class="shelf-slot"><small>Пустой слот</small></div>`;
+    }
+    shelf.innerHTML=html;
+  }
+  /* Гардероб: рамки, ники, трофеи */
+  const owned=st.inv.owned;
+  const frames=owned.map(itemById).filter(x=>x && x.type==='frame');
+  const nicks=owned.map(itemById).filter(x=>x && x.type==='nick');
+  const trophies=owned.map(itemById).filter(x=>x && x.type==='trophy');
+  const emptyMsg='<div class="sub" style="grid-column:1/-1;text-align:center;padding:8px;">Пока пусто — открывай кейсы!</div>';
+  const fBox=document.getElementById('invFrames');
+  if (fBox) fBox.innerHTML = frames.length
+    ? frames.map(it=>`<div class="inv-item inv-r-${it.rarity}${st.inv.frame===it.id?' equipped':''}" onclick="toggleEquipFrame('${it.id}')"><div class="inv-av ${frameClassFor(it.id)}">A</div><small>${escapeHtml(shortItemName(it))}</small></div>`).join('')
+    : emptyMsg;
+  const nBox=document.getElementById('invNicks');
+  if (nBox) nBox.innerHTML = nicks.length
+    ? nicks.map(it=>`<div class="inv-item inv-r-${it.rarity}${st.inv.nick===it.id?' equipped':''}" onclick="toggleEquipNick('${it.id}')"><div class="inv-ic ${nickClassFor(it.id)}">Aa</div><small>${escapeHtml(shortItemName(it))}</small></div>`).join('')
+    : emptyMsg;
+  const tBox=document.getElementById('invTrophies');
+  if (tBox) tBox.innerHTML = trophies.length
+    ? trophies.map(it=>`<div class="inv-item inv-r-${it.rarity}${st.inv.shelf.includes(it.id)?' equipped':''}" onclick="toggleShelf('${it.id}')"><div class="inv-ic">${it.icon}</div><small>${escapeHtml(shortItemName(it))}</small></div>`).join('')
+    : emptyMsg;
+}
+function toggleEquipFrame(id){
+  ensureInv();
+  st.inv.frame = (st.inv.frame===id) ? null : id;
+  save(); persistInventory(); renderCases(); render();
+  toast(st.inv.frame?'Рамка надета':'Рамка снята'); playSound('click');
+}
+function toggleEquipNick(id){
+  ensureInv();
+  st.inv.nick = (st.inv.nick===id) ? null : id;
+  save(); persistInventory(); renderCases(); render();
+  toast(st.inv.nick?'Стиль ника надет':'Стиль ника снят'); playSound('click');
+}
+function toggleShelf(id){
+  ensureInv();
+  if (st.inv.shelf.includes(id)) st.inv.shelf=st.inv.shelf.filter(x=>x!==id);
+  else {
+    if (st.inv.shelf.length>=3){ toast('На Полке уже 3 трофея — снимите один'); playSound('error'); return; }
+    st.inv.shelf=[...st.inv.shelf, id];
+  }
+  save(); persistInventory(); renderCases(); render();
+  playSound('click');
+}
+async function openSkinCase(){
+  if (rlBusy) return;
+  ensureInv();
+  if ((ME.cases_count||0) < 1){ toast('Нет Скин-кейсов — поднимай уровни!'); playSound('error'); return; }
+  rlBusy=true;
+  ME.cases_count=(ME.cases_count||0)-1;
+  if (sb) await dbq(sb.from('profiles').update({cases_count:ME.cases_count}).eq('id',ME.id));
+  save(); render(); renderCases();
+  showRlResult('');
+  const rarity=rollRarity();
+  const pool=CASE_ITEMS.filter(x=>x.rarity===rarity);
+  const winner=pool[Math.floor(Math.random()*pool.length)];
+  const entries=CASE_ITEMS.map(it=>({icon: it.type==='trophy'?it.icon:(it.type==='frame'?'🖼️':'🔤'), label: shortItemName(it), cls: RARITY_META[it.rarity].cls}));
+  rollTape(entries, shortItemName(winner), async ()=>{
+    rlBusy=false;
+    playSound(rarity==='mythic'||rarity==='arcana' ? 'fire' : 'success');
+    const meta=RARITY_META[rarity];
+    if (st.inv.owned.includes(winner.id)){
+      showRlResult(`${meta.label}: ${escapeHtml(winner.name)} — дубликат, компенсация +50 XP`, meta.cls);
+      toast('Дубликат! Компенсация +50 XP');
+      await applyXP(50);
+    } else {
+      st.inv.owned=[...st.inv.owned, winner.id];
+      showRlResult(`${meta.label}: ${escapeHtml(winner.name)}!`, meta.cls);
+      toast(`Выпало: ${winner.name}`);
+      save(); persistInventory();
+    }
+    renderCases(); render();
+  });
+}
+async function openBonusCase(){
+  if (rlBusy) return;
+  ensureInv();
+  if ((ME.bonus_cases||0) < 1){ toast('Нет Бонус-кейсов — держи огонёк!'); playSound('error'); return; }
+  rlBusy=true;
+  ME.bonus_cases=(ME.bonus_cases||0)-1;
+  if (sb) await dbq(sb.from('profiles').update({bonus_cases:ME.bonus_cases}).eq('id',ME.id));
+  save(); render(); renderCases();
+  showRlResult('');
+  const winner=BONUS_REWARDS[Math.floor(Math.random()*BONUS_REWARDS.length)];
+  const entries=BONUS_REWARDS.map(r=>({icon:r.icon, label:r.label, cls:'rl-rare'}));
+  rollTape(entries, winner.label, async ()=>{
+    rlBusy=false;
+    if (winner.id==='shield'){
+      st.shieldUntil=Date.now()+86400000;
+      save(); persistBoosts();
+      showRlResult('🧊 Щит огонька на 1 день — серия спасена при пропуске!', 'rl-common');
+      toast('🧊 Щит огонька активен на 24 часа');
+      render();
+    } else if (winner.id==='booster'){
+      st.boosterUntil=Date.now()+12*3600000;
+      save(); persistBoosts();
+      showRlResult('⚡ Бустер ×1.5 XP на 12 часов!', 'rl-rare');
+      toast('⚡ Бустер ×1.5 XP на 12 часов!');
+      render();
+    } else if (winner.id==='xp50'){
+      showRlResult('✨ Пакет опыта: +50 XP!', 'rl-mythic');
+      toast('✨ +50 XP!');
+      await applyXP(50);
+    } else if (winner.id==='case'){
+      ME.cases_count=(ME.cases_count||0)+1;
+      save();
+      if (sb) await dbq(sb.from('profiles').update({cases_count:ME.cases_count}).eq('id',ME.id));
+      showRlResult('🎁 Билет на Скин-кейс: +1 кейс!', 'rl-arcana');
+      toast('🎁 +1 Скин-кейс!');
+    }
+    playSound('success');
+    renderCases(); render();
+  });
+}
+/* ================= КАРТОЧКА ИГРОКА (публичный профиль) ================= */
+function shelfOf(uid){
+  if (uid===ME.id){ ensureInv(); return st.inv.shelf; }
+  const p=profileById(uid);
+  return p && Array.isArray(p.shelf_items) ? p.shelf_items : [];
+}
+function openPlayerCard(uid){
+  const isMe = uid===ME.id;
+  const p = isMe
+    ? {id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url, xp:ME.xp||0, level:ME.level||1, fire_streak:st.fire.streak||0}
+    : profileById(uid);
+  if (!p){ toast('Профиль не найден'); playSound('error'); return; }
+  playSound('click');
+  const lvl=p.level || levelFromXP(p.xp||0);
+  const lg=leagueFor(lvl);
+  const frame=isMe ? frameClassFor(st.inv.frame) : frameClassFor(p.equipped_frame);
+  const nickCls=isMe ? nickClassFor(st.inv.nick) : nickClassFor(p.equipped_nick);
+  const name=profileName(p);
+  const streak=isMe ? (st.fire.streak||0) : (p.fire_streak||0);
+  const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(name[0]);
+  const shelf=shelfOf(uid).slice(0,3);
+  let shelfHtml='';
+  for (let i=0;i<3;i++){
+    const it=shelf[i]?itemById(shelf[i]):null;
+    if (it) shelfHtml+=`<div class="shelf-slot filled inv-r-${it.rarity}">${it.icon}<small>${escapeHtml(shortItemName(it))}</small></div>`;
+    else shelfHtml+=`<div class="shelf-slot"><small>Пусто</small></div>`;
+  }
+  const box=document.getElementById('playerCardBody');
+  if (box) box.innerHTML=`
+    <div class="pc-head">
+      <div class="pc-av ${frame}">${av}</div>
+      <div style="min-width:0;">
+        <div class="pc-name ${nickCls}">${escapeHtml(name)}</div>
+        <div class="pc-sub">${p.username?'@'+escapeHtml(p.username)+' · ':''}${lg.i} ${lg.t}</div>
+      </div>
+    </div>
+    <div class="pc-stats">
+      <div class="pc-stat">LVL ${lvl}<small>Уровень</small></div>
+      <div class="pc-stat">${p.xp||0} XP<small>Опыт</small></div>
+      <div class="pc-stat">🔥 ${streak}<small>Огонёк</small></div>
+    </div>
+    <div class="sub" style="margin-top:12px;">🏛️ Полка трофеев:</div>
+    <div class="pc-shelf shelf-row">${shelfHtml}</div>
+  `;
+  document.getElementById('playerModal').classList.add('open');
+}
+function closePlayerCard(){ document.getElementById('playerModal').classList.remove('open'); }
 /* Списание XP (например, восстановление огонька) с пересчётом уровня */
 async function spendXP(amount){
   amount = Math.max(0, Math.round(amount || 0));
@@ -1597,6 +2015,9 @@ const DEFAULT_STATE = {
   tomWake: '06:00',
   tomSel: CATS.map(x => x.id),
   fire: { streak:0, lastCheckinDate:null, pausedUntil:null, lastDayOffAt:null, deadAt:null, restoredAt:null },
+  inv: { owned:[], frame:null, nick:null, shelf:[] },
+  shieldUntil: 0,
+  boosterUntil: 0,
   ratingScope: 'friends',
   checkScope: 'all',
   readAt: {},
@@ -1610,12 +2031,15 @@ function mergeState(saved) {
   Object.keys(base).forEach(k => {
     if (saved[k] === undefined) return;
     if (k === 'fire' && typeof saved[k] === 'object') base.fire = Object.assign({}, DEFAULT_STATE.fire, saved.fire);
+    else if (k === 'inv' && typeof saved[k] === 'object') base.inv = Object.assign({}, DEFAULT_STATE.inv, saved.inv);
     else if (k === 'readAt' || k === 'dismissedDuels') base[k] = Object.assign({}, saved[k]);
     else base[k] = saved[k];
   });
   if (!Array.isArray(base.tasks) || base.tasks.length === 0) {
     base.tasks = defaultTasks();
   }
+  if (!Array.isArray(base.inv.owned)) base.inv.owned = [];
+  if (!Array.isArray(base.inv.shelf)) base.inv.shelf = [];
   /* Миграция на новую структуру заданий: восстанавливаем по названиям,
      сохраняя только флаг «выполнено» для актуального дня */
   {
@@ -1681,6 +2105,20 @@ async function loadProfiles(){
     ME.level = mine.level || levelFromXP(ME.xp);
     ME.cases_count = mine.cases_count || 0;
     ME.bonus_cases = mine.bonus_cases || 0;
+    /* Синхронизация кейсов/витрины/косметики из БД (объединяем с локальным) */
+    ensureInv();
+    const dbOwned = Array.isArray(mine.owned_items) ? mine.owned_items : [];
+    st.inv.owned = Array.from(new Set([...st.inv.owned, ...dbOwned]));
+    if (mine.equipped_frame) st.inv.frame = mine.equipped_frame;
+    if (mine.equipped_nick) st.inv.nick = mine.equipped_nick;
+    const dbShelf = Array.isArray(mine.shelf_items) ? mine.shelf_items : [];
+    if (dbShelf.length) st.inv.shelf = dbShelf.slice(0,3);
+    const dbShield = mine.fire_shield_until ? new Date(mine.fire_shield_until).getTime() : 0;
+    if (dbShield > (st.shieldUntil||0)) st.shieldUntil = dbShield;
+    const dbBooster = mine.xp_booster_until ? new Date(mine.xp_booster_until).getTime() : 0;
+    if (dbBooster > (st.boosterUntil||0)) st.boosterUntil = dbBooster;
+    if (!ME.fire_streak && mine.fire_streak) ME.fire_streak = mine.fire_streak;
+    save();
   }
 }
 
@@ -1734,6 +2172,9 @@ function fireRegisterAction(){
     else if (gap>1) f.streak=1;
   }
   f.lastCheckinDate=today; f.deadAt=null; save();
+  /* Синхронизация длины огонька в профиль (для карточки игрока) */
+  ME.fire_streak=f.streak||0;
+  persistFireStreak();
   /* Награда Баттл Пасса: каждые 3 дня огонька — +1 Бонус-кейс */
   if ((f.streak || 0) > 0 && (f.streak % 3) === 0){
     ME.bonus_cases = (ME.bonus_cases || 0) + 1;
@@ -1753,6 +2194,15 @@ function fireCheckOnOpen(){
   const yKey=mskKey(new Date(getMskDate().getTime()-86400000));
   const covered = f.pausedUntil && parseKey(yKey).getTime() < f.pausedUntil;
   if (covered) return;
+  /* 🧊 Щит огонька: спасает серию при пропуске ровно 1 дня */
+  if (gap===1 && (st.shieldUntil||0) > Date.now()){
+    st.shieldUntil=0;
+    f.lastCheckinDate=yKey;
+    save(); persistBoosts();
+    toast('🧊 Щит огонька спас серию!');
+    playSound('success');
+    return;
+  }
   f.streak=0;
   if (!f.deadAt) f.deadAt=mskNowMs();
   save();
@@ -1813,6 +2263,8 @@ async function restoreFire(){
   st.fire.lastCheckinDate=mskTodayKey();
   st.fire.deadAt=null;
   st.fire.restoredAt=mskNowMs();
+  ME.fire_streak=st.fire.streak;
+  await persistFireStreak();
   save(); render(); toast(`Огонёк восстановлен! −${RESTORE_COST} XP`); playSound('fire');
 }
 function pluralDays(n){
@@ -1968,9 +2420,9 @@ function renderDuelFriends(){
     row.onclick=()=>onPickFriend(p.id);
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(profileName(p)[0]);
     row.innerHTML=`
-      <div class="friend-av">${av}</div>
+      <div class="friend-av clickable-av ${frameClassOf(p.id)}" onclick="event.stopPropagation(); openPlayerCard('${p.id}')">${av}</div>
       <div class="friend-info">
-        <div class="friend-name">${escapeHtml(profileName(p))}</div>
+        <div class="friend-name clickable-nick ${nickClassOf(p.id)}" onclick="event.stopPropagation(); openPlayerCard('${p.id}')">${escapeHtml(profileName(p))}</div>
         <div class="friend-tag">${p.username?'@'+escapeHtml(p.username)+' · ':''}LVL ${p.level||levelFromXP(p.xp||0)} · ${p.xp||0} XP</div>
       </div>
       <div class="friend-go">Выбрать →</div>
@@ -2244,9 +2696,10 @@ function renderAuthorRow(v) {
   const safeId=String(v.user_id).replace(/'/g,"\\'");
   const safeName=String(v.user_name||'').replace(/'/g,"\\'");
   const archiveLink=`<div class="archive-link" onclick="openAuthorArchive('${safeId}','${safeName}')">🔍 Посмотреть архив автора (30 дней)</div>`;
+  const frCls=frameClassOf(v.user_id), nkCls=nickClassOf(v.user_id);
   return `<div class="author-row">
-    <div class="author-av">${avHtml}</div>
-    <div class="author-name">${escapeHtml(v.user_name||'Игрок')}</div>
+    <div class="author-av clickable-av ${frCls}" onclick="openPlayerCard('${safeId}')">${avHtml}</div>
+    <div class="author-name clickable-nick ${nkCls}" onclick="openPlayerCard('${safeId}')">${escapeHtml(v.user_name||'Игрок')}</div>
     ${action}
     ${adminDel}
   </div>${archiveLink}`;
@@ -2451,9 +2904,9 @@ function renderChatList() {
       ? `<div class="badge-count">${unreadCount>99?'99+':unreadCount}</div>`
       : (unread?`<div class="chat-unread">●</div>`:'');
     row.innerHTML=`
-      <div class="friend-av">${av}</div>
+      <div class="friend-av ${frameClassOf(f.id)}">${av}</div>
       <div class="friend-info">
-        <div class="friend-name">${escapeHtml(profileName(f))}</div>
+        <div class="friend-name ${nickClassOf(f.id)}">${escapeHtml(profileName(f))}</div>
         <div class="friend-tag">${last?escapeHtml((last.body||'').slice(0,32)):'Начать диалог'}</div>
       </div>
       ${unreadBadge}
@@ -2466,8 +2919,12 @@ function openChat(userId) {
   activeChatUserId=userId;
   const p=profileById(userId);
   if (!p) return;
-  document.getElementById('chatHeaderAv').innerHTML=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(profileName(p)[0]);
-  document.getElementById('chatHeaderName').textContent=profileName(p);
+  const chatAv=document.getElementById('chatHeaderAv');
+  chatAv.innerHTML=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(profileName(p)[0]);
+  chatAv.className='friend-av '+frameClassOf(userId);
+  const chatName=document.getElementById('chatHeaderName');
+  chatName.textContent=profileName(p);
+  chatName.className=nickClassOf(userId);
   document.getElementById('chatHeaderStatus').textContent='в сети';
   document.getElementById('chatMessages').innerHTML='';
   document.getElementById('chatModal').classList.add('open');
@@ -2563,7 +3020,29 @@ function renderBattlePass(){
   if (cEl) cEl.textContent=ME.cases_count || 0;
   if (bEl) bEl.textContent=ME.bonus_cases || 0;
   if (barEl) barEl.style.width=Math.min(100, inLvl)+'%';
-  if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня · множитель огонька ×${streakMultiplier().toFixed(1)}`;
+  if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня · множитель огонька ×${streakMultiplier().toFixed(1)}${boosterActive()?' · ⚡ бустер ×1.5':''}`;
+  /* Таймер активного бустера в шапке */
+  const bBooster=document.getElementById('boosterBadge');
+  if (bBooster){
+    if (boosterActive()){
+      const left=Math.max(0, st.boosterUntil-Date.now());
+      const hh=Math.floor(left/3600000), mm=Math.floor((left%3600000)/60000);
+      bBooster.style.display='';
+      bBooster.textContent=`⚡ ×1.5 · ${hh}:${String(mm).padStart(2,'0')}`;
+    } else bBooster.style.display='none';
+  }
+  /* Мини-профиль в шапке: рамка + цвет ника */
+  ensureInv();
+  const meAv=document.getElementById('bpMeAv');
+  const meNick=document.getElementById('bpMeNick');
+  if (meAv){
+    meAv.className='bp-me-av '+frameClassFor(st.inv.frame);
+    meAv.innerHTML=ME.avatar_url?`<img src="${ME.avatar_url}" alt="">`:escapeHtml(myAvatarLetter());
+  }
+  if (meNick){
+    meNick.className='bp-me-nick '+nickClassFor(st.inv.nick);
+    meNick.textContent=myDisplayName();
+  }
 }
 function renderToday() {
   resetDailyTasks();
@@ -2864,8 +3343,8 @@ function renderRating(){
   } else {
     pool=profilesCache.filter(p=>p.id!==ME.id);
   }
-  pool=pool.map(p=>({name:profileName(p), avatar_url:p.avatar_url, xp:p.xp||0, lvl:p.level||levelFromXP(p.xp||0), me:false}));
-  pool.push({name:myDisplayName(), avatar_url:ME.avatar_url, xp:ME.xp||0, lvl:ME.level||levelFromXP(ME.xp||0), me:true});
+  pool=pool.map(p=>({id:p.id, name:profileName(p), avatar_url:p.avatar_url, xp:p.xp||0, lvl:p.level||levelFromXP(p.xp||0), me:false}));
+  pool.push({id:ME.id, name:myDisplayName(), avatar_url:ME.avatar_url, xp:ME.xp||0, lvl:ME.level||levelFromXP(ME.xp||0), me:true});
   const list=pool.sort((a,b)=>b.xp-a.xp);
   const idx=list.findIndex(x=>x.me);
   const hintEl=document.getElementById('ratingHint');
@@ -2882,7 +3361,7 @@ function renderRating(){
     const fireTxt=p.me && myStreak>0 ? ` · 🔥 ${myStreak}` : '';
     const d=document.createElement('div'); d.className=`pod pod-${pl}`;
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`:escapeHtml(p.name[0]);
-    d.innerHTML=`<div class="pod-av">${av}</div><div style="font-size:12px;font-weight:700;margin-bottom:4px;">#${pl} · ${pl===1?'👑 ':''}${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div><div style="font-weight:800;font-size:15px;">${p.xp} XP</div></div>`;
+    d.innerHTML=`<div class="pod-av clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">${av}</div><div class="clickable-nick ${nickClassOf(p.id)}" style="font-size:12px;font-weight:700;margin-bottom:4px;cursor:pointer;" onclick="openPlayerCard('${p.id}')">#${pl} · ${pl===1?'👑 ':''}${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div><div style="font-weight:800;font-size:15px;">${p.xp} XP</div></div>`;
     pod.appendChild(d);
   });
   const lb=document.getElementById('lbList'); lb.innerHTML='';
@@ -2893,7 +3372,7 @@ function renderRating(){
     const d=document.createElement('div'); d.className='friend-row';
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(p.name[0]);
     const fireTxt=p.me && myStreak>0 ? ` · 🔥 ${myStreak} ${pluralDays(myStreak)}` : '';
-    d.innerHTML=`<div class="friend-av">${av}</div><div class="friend-info"><div class="friend-name">#${i+1} · ${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="friend-tag">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div></div><div class="friend-go">${p.xp} XP</div>`;
+    d.innerHTML=`<div class="friend-av clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">${av}</div><div class="friend-info"><div class="friend-name clickable-nick ${nickClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">#${i+1} · ${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="friend-tag">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div></div><div class="friend-go">${p.xp} XP</div>`;
     lb.appendChild(d);
   });
   const tb=document.getElementById('tiersBox'); tb.innerHTML='';
@@ -3060,9 +3539,9 @@ function renderFriendSearch() {
     const av=u.avatar_url?`<img src="${u.avatar_url}" alt="">`:escapeHtml((u.first_name||'?')[0]);
     const unreadBadge=unreadCount>0?`<span class="badge-count">${unreadCount>99?'99+':unreadCount}</span>`:'';
     row.innerHTML=`
-      <div class="friend-av">${av}</div>
+      <div class="friend-av clickable-av ${frameClassOf(u.id)}" onclick="openPlayerCard('${u.id}')">${av}</div>
       <div class="friend-info">
-        <div class="friend-name">${escapeHtml(profileName(u))}</div>
+        <div class="friend-name clickable-nick ${nickClassOf(u.id)}" onclick="openPlayerCard('${u.id}')">${escapeHtml(profileName(u))}</div>
         <div class="friend-tag">${u.username?'@'+escapeHtml(u.username)+' · ':''}LVL ${u.level||levelFromXP(u.xp||0)} · ${u.xp||0} XP</div>
       </div>
       ${unreadBadge}
