@@ -4742,5 +4742,21 @@ async function payReferralBonus(refId){
   };
 })();
 </script>
+  <script>
+(function() {
+  const origErr = console.error;
+  console.error = function(...args) {
+    origErr.apply(console, args);
+    const msg = args.map(a => (a && a.message) ? a.message : (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ');
+    alert('JS Ошибка:\n' + msg);
+  };
+  window.addEventListener('error', function(e) {
+    alert('Сбой скрипта:\n' + (e.message || e.error));
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    alert('Promise Ошибка:\n' + (e.reason?.message || JSON.stringify(e.reason) || e.reason));
+  });
+})();
+</script>
 </body>
 </html>
