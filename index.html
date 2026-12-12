@@ -8,9 +8,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg: #0D0D0F;
-    --surface: #18181C;
-    --surface-2: #222228;
+    --bg: #1c1e26;
+    --surface: #23252e;
+    --surface-2: #2a2d37;
     --text: #FFFFFF;
     --muted: #B0B3BA;
     --accent: #FFD600;
@@ -33,7 +33,7 @@
     --danger: #FF4466; --border: rgba(234,255,0,0.22); --btn-text: #0A0A05;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 110px; min-height: 100vh; background-image: radial-gradient(circle at 80% -10%, rgba(255,214,0,0.10), transparent 45%), radial-gradient(circle at 10% 30%, rgba(255,193,7,0.08), transparent 40%); }
+  body { background: var(--bg); color: var(--text); padding-bottom: 110px; min-height: 100vh; background-image: radial-gradient(circle at 80% -10%, rgba(255,214,0,0.10), transparent 45%), radial-gradient(circle at 10% 30%, rgba(255,193,7,0.08), transparent 40%), linear-gradient(rgba(255,200,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,200,0,0.04) 1px, transparent 1px); background-size: auto, auto, 28px 28px, 28px 28px; background-attachment: fixed; }
   .container { max-width: 460px; margin: 0 auto; padding: 16px; }
   .screen { display: none; animation: fadeIn 0.2s ease; }
   .screen.active { display: block; }
@@ -536,13 +536,79 @@
     box-shadow: 0 0 10px var(--accent-glow);
     transition: width 0.4s ease;
   }
+  /* FAB-кластер: Рейтинг + Настройки в правом нижнем углу */
+  .fab-cluster { position: fixed; right: 14px; bottom: 104px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
+  .fab-btn {
+    width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 21px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center;
+    position: relative; transition: transform 0.1s;
+  }
+  .fab-btn:active { transform: scale(0.92); }
+
+  /* Крупная карточка профиля */
+  .prof-card { padding: 18px 16px; }
+  .prof-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .prof-av {
+    width: 76px; height: 76px; border-radius: 50%; flex-shrink: 0;
+    background: var(--surface-2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden;
+  }
+  .prof-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .prof-nick { font-size: 20px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prof-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .prof-fire {
+    margin-top: 12px; padding: 10px 14px; border-radius: 12px;
+    background: rgba(255,214,0,0.08); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 700; color: var(--text);
+  }
+  .prof-shelf .shelf-slot { height: 92px; font-size: 32px; }
+
+  /* Плитки кейсов и бустов */
+  .case-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .case-tile {
+    border-radius: 16px; border: 1px solid var(--border); background: var(--surface);
+    padding: 14px 12px; text-align: center; cursor: pointer; color: var(--text);
+    font-family: inherit; transition: transform 0.1s;
+  }
+  .case-tile:active { transform: scale(0.97); }
+  .ct-ico { font-size: 26px; }
+  .ct-name { font-size: 13px; font-weight: 800; margin-top: 6px; }
+  .ct-count { font-size: 22px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+  .ct-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .case-tile.boost-on .ct-sub { color: var(--accent-2); }
+
+  /* Карточки игр */
+  .game-card {
+    display: flex; align-items: center; gap: 14px; border-radius: 16px;
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 16px; cursor: pointer; transition: transform 0.1s;
+  }
+  .game-card:active { transform: scale(0.98); }
+  .gc-ico { font-size: 34px; flex-shrink: 0; }
+  .gc-info { flex: 1; min-width: 0; }
+  .gc-title { font-size: 16px; font-weight: 800; }
+  .gc-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .gc-meta { font-size: 12px; color: var(--text); margin-top: 6px; }
+
+  /* Кнопки меню друга (⋮) */
+  .fm-btn {
+    display: block; width: 100%; padding: 14px; margin-bottom: 8px;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: 14px; font-weight: 700; font-family: inherit;
+    text-align: left; cursor: pointer; transition: transform 0.1s;
+  }
+  .fm-btn:active { transform: scale(0.98); }
 </style>
 </head>
 <body data-theme="dark">
 
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
-<button id="gearBtn" class="gear-btn" onclick="openSettings()" title="Настройки">⚙️<span class="admin-badge" id="gearAdminBadge" style="display:none;">0</span></button>
+<div class="fab-cluster">
+  <button class="fab-btn" onclick="playSound('click');openScreen('rating')" title="Рейтинг">🏆</button>
+  <button class="fab-btn" onclick="openSettings()" title="Настройки">⚙️<span class="admin-badge" id="gearAdminBadge" style="display:none;">0</span></button>
+</div>
 <input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
 <input type="file" id="camVideoRec" accept="video/*" capture="environment" style="display:none">
 <input type="file" id="camVideoGal" accept="video/*" style="display:none">
@@ -550,92 +616,75 @@
 <input type="file" id="camPhotoGal" accept="image/*" style="display:none">
 
 <div class="container">
-  <!-- 1. СЕГОДНЯ -->
+  <!-- 1. ПРОФИЛЬ -->
   <div id="s-today" class="screen active">
     <div class="brand">TikiDon</div>
 
-    <!-- БАТТЛ ПАСС: уровень, лига, опыт, кейсы -->
-    <div class="glass bp-card">
-      <div class="row" style="margin-bottom:8px;">
-        <div class="bp-lvl" id="bpLvl">LVL 1</div>
-        <div class="bp-league" id="bpLeague">🪵 Новичок</div>
-        <div class="bp-cases-booster" id="boosterBadge" style="display:none;"></div>
-        <div class="bp-me"><div class="bp-me-av" id="bpMeAv">В</div><span class="bp-me-nick" id="bpMeNick">Вы</span></div>
-        <div class="bp-cases" onclick="openCasesModal()" title="Кейсы и Витрина">🎁 <b id="bpCases">0</b> · ⚡ <b id="bpBonus">0</b></div>
+    <!-- КАРТОЧКА ПРОФИЛЯ -->
+    <div class="glass prof-card">
+      <div class="prof-head">
+        <div class="prof-av" id="profAv">В</div>
+        <div style="flex:1;min-width:0;">
+          <div class="prof-nick" id="profNick">Вы</div>
+          <div class="prof-sub"><span id="profLeague">🪵 Новичок</span> · <span id="profLvl">LVL 1</span></div>
+        </div>
       </div>
       <div class="bp-bar"><div class="bp-bar-fill" id="bpBarFill" style="width:0%;"></div></div>
       <div class="sub" style="margin-top:6px;" id="bpXpText">0 / 100 XP до следующего уровня</div>
+      <div class="prof-fire" id="profFire">🔥 0 дн. · множитель ×1.0 XP</div>
     </div>
 
-    <div class="quick-top">
-      <button class="quick-top-btn" onclick="openScreen('plan')">
-        <span style="font-size:16px;">📋</span> План на завтра
-      </button>
-      <button class="quick-top-btn" onclick="openScreen('history')">
-        <span style="font-size:16px;">📜</span> История
-      </button>
-    </div>
-
-    <button class="btn btn-indigo" style="margin-bottom:14px;" onclick="openCasesModal()">🎰 Кейсы и Витрина</button>
-
-    <div id="incomingDuelBox"></div>
-
-    <div class="fire-card" id="fireCard">
-      <div class="fire-left">
-        <div class="fire-emoji" id="fireEmoji">🔥</div>
-        <div class="fire-info">
-          <div class="fire-streak" id="fireStreak">0 дней подряд</div>
-          <div class="fire-label" id="fireLabel">Начни серию — выполни любое действие</div>
-        </div>
+    <!-- ПОЛКА ТРОФЕЕВ -->
+    <div class="glass">
+      <div class="row" style="margin-bottom:10px;">
+        <div class="title">🏛️ Полка трофеев</div>
+        <button class="btn btn-ghost btn-sm" onclick="openCasesModal()">Изменить</button>
       </div>
-      <div class="fire-actions">
-        <button class="fire-btn fire-btn-dayoff" id="dayOffBtn" onclick="onDayOffButton()">Взять выходной</button>
-        <button class="fire-btn fire-btn-restore" id="restoreBtn" onclick="restoreFire()" style="display:none;">Восстановить огонёк</button>
-      </div>
+      <div class="shelf-row prof-shelf" id="profShelf"></div>
     </div>
 
-    <div class="quick-top">
-      <button class="quick-top-btn" onclick="openMatchGame()">
-        <span style="font-size:16px;">🎮</span> Три в ряд
+    <!-- КЕЙСЫ И БУСТЫ -->
+    <div class="case-tiles">
+      <button class="case-tile" onclick="openCasesModal()">
+        <div class="ct-ico">🎁</div>
+        <div class="ct-name">Скин-кейсы</div>
+        <div class="ct-count" id="tileSkin">0</div>
+        <div class="ct-sub">Рамки · Ники · Трофеи</div>
       </button>
-      <button class="quick-top-btn" onclick="openTower()">
-        <span style="font-size:16px;">🏰</span> Башня (Дуэль)
+      <button class="case-tile" id="tileBonusCard" onclick="openCasesModal()">
+        <div class="ct-ico">⚡</div>
+        <div class="ct-name">Бонус-кейсы</div>
+        <div class="ct-count" id="tileBonus">0</div>
+        <div class="ct-sub" id="tileBoosts">Щит и бустеры</div>
       </button>
     </div>
-
-    <div id="activeDuelBox"></div>
-
-    <button class="btn btn-duel" style="margin-bottom:14px;" onclick="openDuelPickFriend()">⚔️ Бросить вызов другу (XP-дуэль)</button>
   </div>
 
-  <!-- 2. ПЛАН НА ЗАВТРА -->
-  <div id="s-plan" class="screen">
+  <!-- 2. ИГРЫ -->
+  <div id="s-games" class="screen">
     <div class="brand">TikiDon</div>
-    <button class="btn btn-ghost btn-sm" style="margin-bottom:12px;" onclick="openScreen('today')">← Назад</button>
 
-    <div class="glass">
-      <div class="title" style="margin-bottom:10px;">Режим завтрашнего дня</div>
-      <div class="chips" id="dayChips">
-        <div class="chip active" onclick="setDayType('Рабочий',this)">Рабочий</div>
-        <div class="chip" onclick="setDayType('Выходной',this)">Выходной</div>
-        <div class="chip" onclick="setDayType('Отпуск',this)">Отпуск</div>
-        <div class="chip" onclick="setDayType('Больничный',this)">Больничный</div>
+    <div class="game-card" onclick="openMatchGame()">
+      <div class="gc-ico">🎮</div>
+      <div class="gc-info">
+        <div class="gc-title">Три в ряд</div>
+        <div class="gc-desc">Соло-игра на очки и опыт: собирай 3+ фишки, лови каскады и комбо. 25 ходов на партию, +10 XP за каждые 100 очков.</div>
+        <div class="gc-meta">🏆 Рекорд: <b id="gcBest">0</b></div>
       </div>
-      <div class="sub" style="margin-top:8px;">Во сколько подъём завтра?</div>
-      <input type="time" id="tomTime" value="06:00">
+      <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openMatchGame();">Играть</button>
     </div>
 
-    <div class="glass">
-      <div class="row" style="margin-bottom:6px;">
-        <div class="title">План задач</div>
-        <span class="pts-pill" id="potPts">План: 0 XP</span>
+    <div class="game-card" style="cursor:default;">
+      <div class="gc-ico">🏰</div>
+      <div class="gc-info">
+        <div class="gc-title">Башня (Дуэль)</div>
+        <div class="gc-desc">PvP-гонка с другом на 5 этажей: тап, тайминг, память, реакция, финальный спринт. Победа: +120 XP и +1 Бонус-кейс.</div>
+        <div style="margin-top:8px;"><button class="btn btn-mission btn-sm" onclick="openTower()">⚔️ Вызвать друга</button></div>
       </div>
-      <input type="text" id="qSearch" placeholder="Поиск..." oninput="renderCat()">
-      <div class="chips" style="margin-top:10px;" id="catChips"></div>
-      <div id="catList" style="max-height:420px; overflow-y:auto;"></div>
-      <button class="btn btn-primary" style="margin-top:10px;" onclick="savePlan()">Сохранить на завтра (<span id="selCnt">0</span>)</button>
-      <button class="btn btn-ghost" style="margin-top:8px;" onclick="applyToday()">Перенести на Сегодня</button>
     </div>
+
+    <div id="incomingDuelBox"></div>
+    <div id="activeDuelBox"></div>
   </div>
 
   <!-- 3. ЛЕНТА -->
@@ -649,6 +698,7 @@
         <div class="chip" data-scope="friends" onclick="setCheckScope('friends',this)">Друзья</div>
         <div class="chip" data-scope="mine" onclick="setCheckScope('mine',this)">Мои</div>
         <div class="chip active" data-scope="all" onclick="setCheckScope('all',this)">Все</div>
+        <div class="chip" data-scope="history" onclick="setCheckScope('history',this)">История</div>
       </div>
       <div class="sub" style="margin-bottom:12px;">Единая лента: фото, видео и текстовые посты. Ставь 🔥😂👏 и комментируй: +5 XP за первую реакцию на пост друга.</div>
       <div id="checkFeedAll"></div>
@@ -728,20 +778,6 @@
     </div>
   </div>
 
-  <!-- 6. ИСТОРИЯ -->
-  <div id="s-history" class="screen">
-    <div class="brand">TikiDon</div>
-    <button class="btn btn-ghost btn-sm" style="margin-bottom:12px;" onclick="openScreen('today')">← Назад</button>
-    <div class="glass">
-      <div class="row" style="margin-bottom:10px;">
-        <div class="title">📜 История</div>
-        <span class="pts-pill" id="historyCount">0</span>
-      </div>
-      <div class="history-archive-note">Архив хранится 30 дней.</div>
-      <div id="historyList"></div>
-    </div>
-  </div>
-
   <!-- 7. ДРУЗЬЯ И ЧАТ -->
   <div id="s-friends" class="screen">
     <div class="brand">TikiDon</div>
@@ -793,25 +829,6 @@
 </div>
 
 <!-- МОДАЛКИ -->
-<div id="dayOffModal" class="modal">
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:12px;">
-      <div class="title">Взять выходной</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeDayOffModal()">✕</button>
-    </div>
-    <div class="sub" style="margin-bottom:14px;">Огонёк будет заморожен.</div>
-    <div class="dayoff-opt" onclick="takeDayOff(24)">
-      <div><div class="dayoff-opt-title">1 сутки (24 ч)</div><div class="dayoff-opt-sub">Короткая пауза</div></div>
-      <div class="dayoff-opt-ico">⏸</div>
-    </div>
-    <div class="dayoff-opt" onclick="takeDayOff(48)">
-      <div><div class="dayoff-opt-title">2 суток (48 ч)</div><div class="dayoff-opt-sub">Полный отдых</div></div>
-      <div class="dayoff-opt-ico">🛌</div>
-    </div>
-    <button class="btn btn-ghost" style="margin-top:8px;" onclick="closeDayOffModal()">Отмена</button>
-  </div>
-</div>
-
 <div id="textTaskModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:8px;">
@@ -898,6 +915,16 @@
     <div class="m-grid" id="mGrid"></div>
     <div class="m-overlay" id="mOverlay" style="display:none;"></div>
     <button class="btn btn-ghost" style="margin-top:10px;" onclick="closeMatchGame()">Закрыть</button>
+  </div>
+</div>
+
+<div id="friendMenuModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title" id="fmTitle">Друг</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeFriendMenu()">✕</button>
+    </div>
+    <div id="friendMenuBody"></div>
   </div>
 </div>
 
@@ -1089,8 +1116,8 @@
 <!-- НИЖНЯЯ НАВИГАЦИЯ -->
 <div class="dock-wrap">
   <div class="dock">
-    <button class="nav-btn active" onclick="go('today',this)"><span class="nav-ico">☀️</span>Сегодня</button>
-    <button class="nav-btn" onclick="go('rating',this)"><span class="nav-ico">🏆</span>Рейтинг</button>
+    <button class="nav-btn active" onclick="go('today',this)"><span class="nav-ico">👤</span>Профиль</button>
+    <button class="nav-btn" onclick="go('games',this)"><span class="nav-ico">🎮</span>Игры</button>
     <button class="nav-btn nav-btn-accent" onclick="go('check',this)">
       <span class="nav-ico">🔥</span>
       <span>Лента</span>
@@ -1726,6 +1753,12 @@ async function applyXP(gained){
 }
 /* Начисление XP за действие: base × множитель огонька (или flat) × бустер */
 function boosterActive(){ return (st.boosterUntil||0) > Date.now(); }
+function shieldActive(){ return (st.shieldUntil||0) > Date.now(); }
+function boostTimeLeft(){
+  const left=Math.max(0,(st.boosterUntil||0)-Date.now());
+  const hh=Math.floor(left/3600000), mm=Math.floor((left%3600000)/60000);
+  return hh+':'+String(mm).padStart(2,'0');
+}
 async function awardXP(base, flat){
   const mult = flat ? 1 : streakMultiplier();
   const boost = boosterActive() ? 1.5 : 1;
@@ -2223,10 +2256,8 @@ function renderTowerPick(){
   });
   if (prev && profilesCache.some(p=>p.id===prev)) sel.value=prev;
 }
-async function sendTowerInvite(){
+async function sendTowerInviteTo(targetId){
   if (!sb){ toast('База не подключена'); playSound('error'); return; }
-  const sel=document.getElementById('towerFriendSelect');
-  const targetId=sel && sel.value;
   if (!targetId){ toast('Выбери друга'); playSound('error'); return; }
   const target=profileById(targetId);
   const r=await dbq(sb.from('duels').insert({
@@ -2240,6 +2271,10 @@ async function sendTowerInvite(){
   toast(`Вызов на Башню отправлен ${target?profileName(target):'другу'}`);
   playSound('fire');
   await loadDuels(); render();
+}
+async function sendTowerInvite(){
+  const sel=document.getElementById('towerFriendSelect');
+  await sendTowerInviteTo(sel && sel.value);
 }
 function openTowerDuel(){
   const a=duelsCache.active;
@@ -2624,7 +2659,7 @@ function mergeState(saved) {
 }
 
 let st = mergeState(JSON.parse(localStorage.getItem('ci_v7') || 'null'));
-let aCat = 'Все', aDCat = 'Все', pending = null;
+let aDCat = 'Все', pending = null;
 let duelPick = { friend: null, days: null };
 let missionPick = { hours: 24, reward: 100, targetId: null };
 let activeChatUserId = null;
@@ -2777,110 +2812,11 @@ function fireCheckOnOpen(){
   if (!f.deadAt) f.deadAt=mskNowMs();
   save();
 }
-function canRestore(){
-  const f=st.fire;
-  if (fireIsPaused()) return false;
-  if (!f.deadAt) return false;
-  const dayStart=parseKey(mskKey(new Date(f.deadAt))).getTime();
-  const now=mskNowMs();
-  if (now-dayStart > 24*3600*1000) return false;
-  if (f.restoredAt && now-f.restoredAt < 24*3600*1000) return false;
-  if ((ME.xp||0) < RESTORE_COST) return false;
-  return true;
-}
-function restoreHoursLeft(){
-  const f=st.fire; if (!f.deadAt) return 0;
-  const dayStart=parseKey(mskKey(new Date(f.deadAt))).getTime();
-  return Math.max(0, Math.ceil((24*3600*1000 - (mskNowMs()-dayStart))/3600000));
-}
-function dayOffAvailableIn(){
-  const f=st.fire; if (!f.lastDayOffAt) return null;
-  const left=7*86400000 - (mskNowMs()-f.lastDayOffAt);
-  if (left<=0) return null;
-  const h=Math.ceil(left/3600000);
-  const d=Math.floor(h/24), r=h%24;
-  return d>0 ? `${d} д ${r} ч` : `${r} ч`;
-}
-function canTakeDayOff(){
-  if (fireIsPaused()) return false;
-  const f=st.fire;
-  if (f.lastDayOffAt && (mskNowMs()-f.lastDayOffAt) < 7*86400000) return false;
-  return true;
-}
-function onDayOffButton(){
-  if (fireIsPaused()) {
-    if (confirm('Выйти из выходного досрочно?')) {
-      st.fire.pausedUntil=null; save(); render(); toast('Вы вышли из выходного');
-    }
-    return;
-  }
-  if (!canTakeDayOff()) { const t=dayOffAvailableIn(); toast(t ? `Выходной через ${t}` : 'Выходной недоступен'); return; }
-  openDayOffModal();
-}
-function openDayOffModal(){ document.getElementById('dayOffModal').classList.add('open'); }
-function closeDayOffModal(){ document.getElementById('dayOffModal').classList.remove('open'); }
-function takeDayOff(hours){
-  if (!canTakeDayOff()) { closeDayOffModal(); const t=dayOffAvailableIn(); toast(t?`Выходной через ${t}`:'Недоступно'); return; }
-  st.fire.pausedUntil=mskNowMs()+hours*3600000;
-  st.fire.lastDayOffAt=mskNowMs();
-  save(); closeDayOffModal(); render(); toast(`Выходной взят на ${hours} ч`);
-}
-async function restoreFire(){
-  if (!canRestore()) { toast((ME.xp||0)<RESTORE_COST ? `Нужно ${RESTORE_COST} XP` : 'Недоступно'); return; }
-  if (!confirm(`Восстановить за ${RESTORE_COST} XP?`)) return;
-  await spendXP(RESTORE_COST);
-  st.fire.streak=Math.max(1, st.fire.streak||1);
-  st.fire.lastCheckinDate=mskTodayKey();
-  st.fire.deadAt=null;
-  st.fire.restoredAt=mskNowMs();
-  ME.fire_streak=st.fire.streak;
-  await persistFireStreak();
-  save(); render(); toast(`Огонёк восстановлен! −${RESTORE_COST} XP`); playSound('fire');
-}
 function pluralDays(n){
   const m10=n%10, m100=n%100;
   if (m10===1 && m100!==11) return 'день';
   if (m10>=2 && m10<=4 && (m100<10 || m100>=20)) return 'дня';
   return 'дней';
-}
-function renderFire(){
-  fireCheckOnOpen();
-  const f=st.fire, now=mskNowMs();
-  const emoji=document.getElementById('fireEmoji');
-  const sEl=document.getElementById('fireStreak');
-  const lEl=document.getElementById('fireLabel');
-  const dBtn=document.getElementById('dayOffBtn');
-  const rBtn=document.getElementById('restoreBtn');
-  const paused=fireIsPaused(), dead=fireIsDead(), days=f.streak||0;
-  if (sEl) sEl.textContent=`${days} ${pluralDays(days)} подряд`;
-  if (paused) {
-    if (emoji){emoji.textContent='🔥';emoji.classList.remove('dead');}
-    const h=Math.ceil((f.pausedUntil-now)/3600000);
-    if (lEl) lEl.textContent=`Выходной · ещё ${h} ч`;
-    if (dBtn){dBtn.style.display='block';dBtn.className='fire-btn fire-btn-cancel';dBtn.textContent='Выйти из выходного';dBtn.disabled=false;}
-    if (rBtn) rBtn.style.display='none';
-  } else if (dead) {
-    if (emoji){emoji.textContent='🔥';emoji.classList.add('dead');}
-    if (lEl) {
-      if (canRestore()) lEl.textContent=`Можно восстановить за ${RESTORE_COST} XP`;
-      else if ((ME.xp||0)<RESTORE_COST && restoreHoursLeft()>0) lEl.textContent=`Нужно ${RESTORE_COST} XP`;
-      else lEl.textContent='Огонёк погас. Серия сброшена';
-    }
-    if (dBtn){const t=dayOffAvailableIn();dBtn.style.display='block';dBtn.className='fire-btn fire-btn-dayoff';dBtn.textContent=t?`Через ${t}`:'Выходной';dBtn.disabled=!canTakeDayOff();}
-    if (rBtn){
-      if (canRestore()){rBtn.style.display='block';rBtn.disabled=false;rBtn.textContent=`Восстановить (${restoreHoursLeft()} ч)`;}
-      else rBtn.style.display='none';
-    }
-  } else {
-    if (emoji){emoji.textContent='🔥';emoji.classList.remove('dead');}
-    if (lEl) {
-      if (!f.lastCheckinDate) lEl.textContent='Начни серию';
-      else if (f.lastCheckinDate===mskTodayKey()) lEl.textContent='Сегодня уже засчитано ✅';
-      else lEl.textContent='Серия активна';
-    }
-    if (dBtn){const ok=canTakeDayOff();const t=dayOffAvailableIn();dBtn.style.display='block';dBtn.className='fire-btn fire-btn-dayoff';dBtn.textContent=ok?'Взять выходной':(t?`Через ${t}`:'Выходной');dBtn.disabled=!ok;}
-    if (rBtn) rBtn.style.display='none';
-  }
 }
 
 /* ================= ТЕМА / НАВИГАЦИЯ ================= */
@@ -3566,76 +3502,68 @@ function myApprovedSubs(){
   const cutoff=Date.now()-HISTORY_DAYS*86400000;
   return subsCache.filter(v=>v.user_id===ME.id && v.status==='approved' && new Date(v.created_at).getTime()>=cutoff);
 }
-function renderHistory() {
-  const box=document.getElementById('historyList');
-  const cnt=document.getElementById('historyCount');
-  if (!box) return;
-  const list=myApprovedSubs();
-  if (cnt) cnt.textContent=list.length;
-  box.innerHTML='';
-  if (!list.length) { box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Пока пусто</div>'; return; }
-  list.forEach(h=>{
-    const el=document.createElement('div');
-    el.className='history-item';
-    el.onclick=()=>{
-      if (h.media_url) openFullscreen(h.media_url, h.media_type, h.duration_sec, h.title);
-    };
-    let media='';
-    if (h.media_url) {
-      if (h.media_type==='video') {
-        const badge=h.duration_sec?`<span class="duration-badge">${fmtDur(h.duration_sec)}</span>`:'';
-        media=`<div class="media-wrap" style="width:64px;flex-shrink:0;"><video src="${h.media_url}" class="history-media" muted playsinline preload="metadata" style="width:64px;height:64px;"></video>${badge}</div>`;
-      } else {
-        media=`<img src="${h.media_url}" class="history-media" alt="" loading="lazy">`;
-      }
-    } else {
-      media=`<div class="history-media" style="display:flex;align-items:center;justify-content:center;font-size:22px;">📝</div>`;
-    }
-    const kindLabel=h.kind==='deed'?'подвиг':(h.kind==='mission'?'задание':'отчёт');
-    el.innerHTML=`${media}<div class="history-body"><div class="history-title">${escapeHtml(h.title||'')}</div><div class="history-meta">${fmtDateTime(new Date(h.created_at).getTime())} · ${kindLabel}</div><div class="history-points">+${h.points} XP</div></div>`;
-    box.appendChild(el);
-  });
-}
-
 /* ================= СЕГОДНЯ ================= */
 function renderBattlePass(){
   const lvl=ME.level || levelFromXP(ME.xp || 0);
   const lg=leagueFor(lvl);
   const inLvl=ME.xp % XP_PER_LEVEL;
-  const lvlEl=document.getElementById('bpLvl');
-  const lgEl=document.getElementById('bpLeague');
-  const cEl=document.getElementById('bpCases');
-  const bEl=document.getElementById('bpBonus');
-  const barEl=document.getElementById('bpBarFill');
-  const txtEl=document.getElementById('bpXpText');
-  if (lvlEl) lvlEl.textContent='LVL '+lvl;
+  ensureInv();
+  /* Аватар с рамкой */
+  const av=document.getElementById('profAv');
+  if (av){
+    av.className='prof-av '+frameClassFor(st.inv.frame);
+    av.innerHTML=ME.avatar_url?`<img src="${ME.avatar_url}" alt="">`:escapeHtml(myAvatarLetter());
+  }
+  /* Ник с equipped-цветом */
+  const nk=document.getElementById('profNick');
+  if (nk){
+    nk.className='prof-nick '+nickClassFor(st.inv.nick);
+    nk.textContent=myDisplayName();
+  }
+  const lgEl=document.getElementById('profLeague');
   if (lgEl) lgEl.textContent=`${lg.i} ${lg.t}`;
-  if (cEl) cEl.textContent=ME.cases_count || 0;
-  if (bEl) bEl.textContent=ME.bonus_cases || 0;
+  const lvlEl=document.getElementById('profLvl');
+  if (lvlEl) lvlEl.textContent='LVL '+lvl;
+  const barEl=document.getElementById('bpBarFill');
   if (barEl) barEl.style.width=Math.min(100, inLvl)+'%';
+  const txtEl=document.getElementById('bpXpText');
   if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня · множитель огонька ×${streakMultiplier().toFixed(1)}${boosterActive()?' · ⚡ бустер ×1.5':''}`;
-  /* Таймер активного бустера в шапке */
-  const bBooster=document.getElementById('boosterBadge');
-  if (bBooster){
-    if (boosterActive()){
+  /* Огонёк встроен в карточку профиля */
+  const pf=document.getElementById('profFire');
+  if (pf) pf.textContent=`🔥 ${st.fire.streak||0} ${pluralDays(st.fire.streak||0)} · множитель ×${streakMultiplier().toFixed(1)} XP`;
+  /* Полка трофеев в профиле */
+  const psh=document.getElementById('profShelf');
+  if (psh){
+    const shelf=shelfOf(ME.id).slice(0,3);
+    let html='';
+    for (let i=0;i<3;i++){
+      const it=shelf[i]?itemById(shelf[i]):null;
+      html+=it?`<div class="shelf-slot filled"><div>${it.icon}</div><small>${escapeHtml(shortItemName(it))}</small></div>`
+              :'<div class="shelf-slot"><small>Пусто</small></div>';
+    }
+    psh.innerHTML=html;
+  }
+  /* Плитки кейсов и бустов */
+  const ts=document.getElementById('tileSkin');
+  if (ts) ts.textContent=ME.cases_count || 0;
+  const tb=document.getElementById('tileBonus');
+  if (tb) tb.textContent=ME.bonus_cases || 0;
+  const tbs=document.getElementById('tileBoosts');
+  const tbc=document.getElementById('tileBonusCard');
+  if (tbc) tbc.classList.toggle('boost-on', shieldActive()||boosterActive());
+  if (tbs){
+    if (shieldActive()) tbs.textContent='🧊 Щит огонька активен';
+    else if (boosterActive()){
       const left=Math.max(0, st.boosterUntil-Date.now());
       const hh=Math.floor(left/3600000), mm=Math.floor((left%3600000)/60000);
-      bBooster.style.display='';
-      bBooster.textContent=`⚡ ×1.5 · ${hh}:${String(mm).padStart(2,'0')}`;
-    } else bBooster.style.display='none';
+      tbs.textContent=`⚡ Бустер ×1.5 · ${hh}:${String(mm).padStart(2,'0')}`;
+    } else tbs.textContent='Щит и бустеры';
   }
-  /* Мини-профиль в шапке: рамка + цвет ника */
-  ensureInv();
-  const meAv=document.getElementById('bpMeAv');
-  const meNick=document.getElementById('bpMeNick');
-  if (meAv){
-    meAv.className='bp-me-av '+frameClassFor(st.inv.frame);
-    meAv.innerHTML=ME.avatar_url?`<img src="${ME.avatar_url}" alt="">`:escapeHtml(myAvatarLetter());
-  }
-  if (meNick){
-    meNick.className='bp-me-nick '+nickClassFor(st.inv.nick);
-    meNick.textContent=myDisplayName();
-  }
+}
+/* Вкладка «Игры»: рекорд Три в ряд */
+function renderGames(){
+  const g=document.getElementById('gcBest');
+  if (g) g.textContent='Рекорд: '+(st.matchBest||0);
 }
 /* Главный хаб: профиль, огонёк, игры, дуэли */
 function renderToday() {
@@ -3890,41 +3818,6 @@ function renderDeeds(){
   });
 }
 
-/* ================= ПЛАН НА ЗАВТРА ================= */
-function setDayType(t, el){
-  st.tomType=t;
-  document.querySelectorAll('#dayChips .chip').forEach(x=>x.classList.remove('active'));
-  if (el) el.classList.add('active'); save();
-}
-function renderCat(){
-  const cc=document.getElementById('catChips'); cc.innerHTML='';
-  ['Все','Видео','Фото','Текст'].forEach(c=>{
-    const b=document.createElement('div'); b.className='chip'+(aCat===c?' active':''); b.textContent=c;
-    b.onclick=()=>{aCat=c;renderCat();}; cc.appendChild(b);
-  });
-  const q=document.getElementById('qSearch').value.toLowerCase();
-  const cl=document.getElementById('catList'); cl.innerHTML='';
-  let pot=10; CATS.forEach(x=>{if(st.tomSel.includes(x.id))pot+=x.p;});
-  document.getElementById('potPts').textContent=`План: ${pot} XP`;
-  CATS.filter(x=>(aCat==='Все'||x.c===aCat)&&x.t.toLowerCase().includes(q)).forEach(x=>{
-    const chk=st.tomSel.includes(x.id);
-    const r=document.createElement('div'); r.className='item'; r.style.cursor='pointer';
-    if (chk) r.style.border='1px solid var(--accent)';
-    r.onclick=()=>{ st.tomSel=chk?st.tomSel.filter(k=>k!==x.id):[...st.tomSel,x.id]; save(); renderCat(); };
-    r.innerHTML=`<div style="flex:1;"><div class="item-title">${x.c==='Видео'?'🎥 ':x.c==='Фото'?'📸 ':'✍️ '}${x.t}</div><div class="sub">${x.h}</div><span class="pts-pill">+${x.p} XP</span></div><input type="checkbox" ${chk?'checked':''} style="width:20px;height:20px;pointer-events:none;accent-color:var(--accent);">`;
-    cl.appendChild(r);
-  });
-  document.getElementById('selCnt').textContent=st.tomSel.length;
-}
-function savePlan(){ st.tomWake=document.getElementById('tomTime').value||'06:00'; save(); toast('Сохранено'); }
-function applyToday(){
-  st.tomWake=document.getElementById('tomTime').value||'06:00';
-  st.wake=st.tomWake; st.mode=st.tomType; st.wClaim=false;
-  st.tasks=CATS.filter(x=>st.tomSel.includes(x.id)).map(x=>({id:x.id,t:x.t,h:x.h,p:x.p,c:x.c,type:x.type,d:false}));
-  st.tasksDate=mskTodayKey();
-  save(); render(); openScreen('today'); toast('План перенесён');
-}
-
 /* ================= ТЕКСТОВЫЕ ЗАДАНИЯ ================= */
 let pendingTextTask = null;
 function openTextTask(i){
@@ -3986,6 +3879,11 @@ function renderCheckTab(){
   document.querySelectorAll('#checkScopeChips .chip').forEach(x=>{
     x.classList.toggle('active', x.dataset.scope===(st.checkScope||'all'));
   });
+  /* История: мои отчёты за 30 дней (перенесена из отдельной вкладки) */
+  if (st.checkScope==='history'){
+    renderHistoryInto(el);
+    return;
+  }
   /* Единая лента: друзья / мои / все */
   let list=subsCache.slice();
   if (st.checkScope==='friends') {
@@ -4001,6 +3899,32 @@ function renderCheckTab(){
     const d=document.createElement('div');
     d.innerHTML=renderVerificationCard(v, false);
     el.appendChild(d.firstElementChild);
+  });
+}
+/* История отчётов (30 дней) — внутри вкладки «Лента» */
+function renderHistoryInto(box){
+  const list=myApprovedSubs();
+  if (!list.length){ box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Пока пусто — сдай первое задание</div>'; return; }
+  list.forEach(h=>{
+    const el=document.createElement('div');
+    el.className='history-item';
+    el.onclick=()=>{
+      if (h.media_url) openFullscreen(h.media_url, h.media_type, h.duration_sec, h.title);
+    };
+    let media='';
+    if (h.media_url) {
+      if (h.media_type==='video') {
+        const badge=h.duration_sec?`<span class="duration-badge">${fmtDur(h.duration_sec)}</span>`:'';
+        media=`<div class="media-wrap" style="width:64px;flex-shrink:0;"><video src="${h.media_url}" class="history-media" muted playsinline preload="metadata" style="width:64px;height:64px;"></video>${badge}</div>`;
+      } else {
+        media=`<img src="${h.media_url}" class="history-media" alt="" loading="lazy">`;
+      }
+    } else {
+      media=`<div class="history-media" style="display:flex;align-items:center;justify-content:center;font-size:22px;">📝</div>`;
+    }
+    const kindLabel=h.kind==='deed'?'подвиг':(h.kind==='mission'?'задание':'отчёт');
+    el.innerHTML=`${media}<div class="history-body"><div class="history-title">${escapeHtml(h.title||'')}</div><div class="history-meta">${fmtDateTime(new Date(h.created_at).getTime())} · ${kindLabel}</div><div class="history-points">+${h.points} XP</div></div>`;
+    box.appendChild(el);
   });
 }
 
@@ -4201,6 +4125,52 @@ function renderMissions(){
   }
 }
 
+/* ================= МЕНЮ ДРУГА (⋮) ================= */
+let fmUserId=null;
+function openFriendMenu(id){
+  const p=profileById(id);
+  if (!p) return;
+  fmUserId=id;
+  playSound('click');
+  document.getElementById('fmTitle').textContent='👤 '+profileName(p);
+  renderFriendMenuMain();
+  document.getElementById('friendMenuModal').classList.add('open');
+}
+function closeFriendMenu(){
+  fmUserId=null;
+  document.getElementById('friendMenuModal').classList.remove('open');
+}
+function renderFriendMenuMain(){
+  const body=document.getElementById('friendMenuBody');
+  if (!body) return;
+  body.innerHTML=`
+    <button class="fm-btn" onclick="fmAction('chat')">💬 Написать сообщение</button>
+    <button class="fm-btn" onclick="fmAction('profile')">👤 Посмотреть профиль</button>
+    <button class="fm-btn" onclick="fmAction('challenge')">⚔️ Бросить вызов</button>
+  `;
+}
+function fmAction(a){
+  const id=fmUserId;
+  if (!id) return;
+  if (a==='chat'){ closeFriendMenu(); openChat(id); }
+  else if (a==='profile'){ closeFriendMenu(); openPlayerCard(id); }
+  else if (a==='challenge'){
+    const body=document.getElementById('friendMenuBody');
+    if (body) body.innerHTML=`
+      <button class="fm-btn" onclick="fmChallenge('tower')">🏰 Битва за Башню</button>
+      <button class="fm-btn" onclick="fmChallenge('xp')">⚔️ XP-дуэль</button>
+      <button class="fm-btn" onclick="renderFriendMenuMain()">← Назад</button>
+    `;
+  }
+}
+function fmChallenge(kind){
+  const id=fmUserId;
+  if (!id) return;
+  closeFriendMenu();
+  if (kind==='tower') sendTowerInviteTo(id);
+  else onPickFriend(id);
+}
+
 /* ================= ДРУЗЬЯ: ПОИСК И ПРИГЛАШЕНИЕ ================= */
 function renderFriendSearch() {
   const box=document.getElementById('friendSearchList');
@@ -4216,6 +4186,7 @@ function renderFriendSearch() {
     row.className='friend-row';
     const av=u.avatar_url?`<img src="${u.avatar_url}" alt="">`:escapeHtml((u.first_name||'?')[0]);
     const unreadBadge=unreadCount>0?`<span class="badge-count">${unreadCount>99?'99+':unreadCount}</span>`:'';
+    const menuBtn=isFriend?`<button class="btn btn-ghost btn-sm" onclick="openFriendMenu('${u.id}')" title="Меню">⋮</button>`:'';
     row.innerHTML=`
       <div class="friend-av clickable-av ${frameClassOf(u.id)}" onclick="openPlayerCard('${u.id}')">${av}</div>
       <div class="friend-info">
@@ -4223,6 +4194,7 @@ function renderFriendSearch() {
         <div class="friend-tag">${u.username?'@'+escapeHtml(u.username)+' · ':''}LVL ${u.level||levelFromXP(u.xp||0)} · ${u.xp||0} XP</div>
       </div>
       ${unreadBadge}
+      ${menuBtn}
       <button class="${isFriend?'btn btn-ghost':'btn btn-primary'} btn-sm" onclick="${isFriend?`removeFriend('${u.id}')`:`addFriend('${u.id}')`}">${isFriend?'В друзьях ✓':'+ Добавить'}</button>
     `;
     box.appendChild(row);
@@ -4249,17 +4221,16 @@ function resetAll(){
 }
 
 function render(){
-  renderFire();
+  fireCheckOnOpen();
   checkWake();
   renderToday();
   renderTasks();
-  renderCat();
   renderCheckTab();
   renderRating();
   renderMissions();
   renderFriendSearch();
   renderChatList();
-  renderHistory();
+  renderGames();
   updateUnreadBadges();
   updateAdminBadges();
 }
