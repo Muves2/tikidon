@@ -146,31 +146,6 @@
   .dayoff-opt-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .dayoff-opt-ico { font-size: 22px; }
 
-  .duel-widget { background: linear-gradient(135deg, rgba(255,214,0,0.10), rgba(255,193,7,0.05)); border: 1px solid var(--border); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
-  .duel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .duel-head-title { font-size: 15px; font-weight: 800; }
-  .duel-head-timer { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .duel-status { font-size: 12px; font-weight: 700; margin-bottom: 14px; padding: 6px 10px; border-radius: 10px; text-align: center; }
-  .duel-status.lead { background: rgba(255,214,0,0.15); color: var(--accent); }
-  .duel-status.behind { background: rgba(255,77,77,0.12); color: var(--danger); }
-  .duel-status.equal { background: var(--surface-2); color: var(--muted); }
-  .duel-lane { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .duel-av { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; overflow: hidden; }
-  .duel-av img { width: 100%; height: 100%; object-fit: cover; }
-  .duel-av-a { background: var(--accent); color: var(--btn-text); }
-  .duel-av-b { background: var(--accent-2); color: var(--btn-text); }
-  .duel-lane-body { flex: 1; min-width: 0; }
-  .duel-lane-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-  .duel-lane-name { font-size: 13px; font-weight: 700; }
-  .duel-lane-score { font-size: 13px; font-weight: 800; }
-  .duel-lane-score.a { color: var(--accent); }
-  .duel-lane-score.b { color: var(--accent-2); }
-  .duel-bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
-  .duel-bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
-  .duel-bar-a { background: var(--accent); }
-  .duel-bar-b { background: var(--accent-2); }
-  .duel-surrender { margin-top: 8px; }
-
   .friend-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); margin-bottom: 8px; cursor: pointer; }
   .friend-av { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--btn-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; overflow: hidden; }
   .friend-av img { width: 100%; height: 100%; object-fit: cover; }
@@ -179,18 +154,6 @@
   .friend-name { font-size: 14px; font-weight: 700; color: var(--text); }
   .friend-tag { font-size: 11px; margin-top: 1px; color: var(--muted); }
   .friend-go { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-
-  .duration-opt { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 16px; background: var(--surface-2); border: 1px solid transparent; margin-bottom: 8px; cursor: pointer; }
-  .duration-opt.active { border-color: var(--accent); background: rgba(255,214,0,0.08); }
-  .duration-title { font-size: 14px; font-weight: 700; color: var(--text); }
-  .duration-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .duration-ico { font-size: 20px; }
-
-  .incoming-card { background: linear-gradient(135deg, rgba(255,214,0,0.20), rgba(255,193,7,0.10)); border: 1px solid var(--accent); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
-  .incoming-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
-  .incoming-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-  .incoming-actions { display: flex; gap: 8px; }
-  .incoming-actions .btn { padding: 11px; font-size: 13px; }
 
   .verify-timer { font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 4px; }
   .verify-hint { font-size: 10px; color: var(--muted); margin-top: 2px; }
@@ -498,36 +461,6 @@
   .text-post-label { font-size:11px; color:var(--accent); font-weight:700; margin-bottom:6px; }
   .text-post-body { font-size:14px; line-height:1.5; color:var(--text); white-space:pre-wrap; word-break:break-word; }
 
-  /* ================= ИГРА «ТРИ В РЯД» ================= */
-  .m-hud { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px; }
-  .m-hud b { color:var(--text); }
-  .m-grid { position:relative; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; touch-action:none; }
-  .m-cell { aspect-ratio:1; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; user-select:none; }
-  .m-cell.sel { border-color:var(--accent); box-shadow:0 0 8px rgba(255,214,0,.5); }
-  .m-cell.pop { animation:mPop .22s ease; }
-  @keyframes mPop { 0%{transform:scale(1);} 50%{transform:scale(1.25);} 100%{transform:scale(1);} }
-  .m-overlay { position:absolute; inset:0; background:rgba(0,0,0,.85); border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; font-weight:800; z-index:3; padding:10px; }
-
-  /* ================= БАШНЯ (PvP) ================= */
-  .tower-race { display:flex; align-items:center; justify-content:space-around; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:10px; margin-bottom:10px; text-align:center; }
-  .tower-vs { font-size:20px; }
-  .tower-floors { display:flex; flex-direction:column; gap:6px; margin:10px 0; }
-  .tower-floor { padding:9px 12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); font-size:13px; font-weight:600; opacity:.5; }
-  .tower-floor.done { opacity:1; border-color:var(--accent); background:rgba(255,214,0,.08); }
-  .tower-floor.current { opacity:1; border-color:var(--accent-2); }
-  .t-ch { background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; }
-  .t-title { font-weight:800; margin-bottom:4px; }
-  .t-count { font-size:22px; font-weight:800; margin:8px 0; }
-  .t-bar { position:relative; height:26px; border-radius:99px; background:var(--surface); border:1px solid var(--border); margin:12px 0; overflow:hidden; }
-  .t-zone { position:absolute; top:0; bottom:0; background:rgba(46,204,113,.35); border-left:1px solid #2ecc71; border-right:1px solid #2ecc71; }
-  .t-runner { position:absolute; top:2px; bottom:2px; width:8px; margin-left:-4px; border-radius:4px; background:var(--accent); box-shadow:0 0 8px var(--accent); }
-  .t-mem { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
-  .t-mem-tile { aspect-ratio:1; border-radius:12px; background:var(--surface); border:1px solid var(--border); cursor:pointer; }
-  .t-mem-tile.lit { background:var(--accent); box-shadow:0 0 12px var(--accent); }
-  .t-react { height:110px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; cursor:pointer; margin-top:10px; user-select:none; }
-  .t-react.idle { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); }
-  .t-react.go { background:#2ecc71; color:#fff; animation:tGo .3s ease; }
-  @keyframes tGo { from{transform:scale(.96);} to{transform:scale(1);} }
   .bp-cases b { color: var(--text); }
   .bp-bar { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
   .bp-bar-fill {
@@ -578,19 +511,6 @@
   .ct-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
   .case-tile.boost-on .ct-sub { color: var(--accent-2); }
 
-  /* Карточки игр */
-  .game-card {
-    display: flex; align-items: center; gap: 14px; border-radius: 16px;
-    border: 1px solid var(--border); background: var(--surface);
-    padding: 16px; cursor: pointer; transition: transform 0.1s;
-  }
-  .game-card:active { transform: scale(0.98); }
-  .gc-ico { font-size: 34px; flex-shrink: 0; }
-  .gc-info { flex: 1; min-width: 0; }
-  .gc-title { font-size: 16px; font-weight: 800; }
-  .gc-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
-  .gc-meta { font-size: 12px; color: var(--text); margin-top: 6px; }
-
   /* Кнопки меню друга (⋮) */
   .fm-btn {
     display: block; width: 100%; padding: 14px; margin-bottom: 8px;
@@ -599,6 +519,104 @@
     text-align: left; cursor: pointer; transition: transform 0.1s;
   }
   .fm-btn:active { transform: scale(0.98); }
+
+  /* ================= СЦЕНА (живой стол лиги) ================= */
+  .stage-league { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .stage-league-title { font-size: 18px; font-weight: 800; }
+  .stage-league-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stage-progress { margin-top: 10px; }
+  .table-now { display: flex; align-items: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .table-av {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    background: var(--surface-2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; overflow: hidden;
+  }
+  .table-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .table-av.bot { opacity: 0.75; border-style: dashed; }
+  .table-av.online { border-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .table-count { font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .stage-card { position: relative; overflow: hidden; }
+  .stage-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .stage-timer-label { font-size: 11px; color: var(--muted); }
+  .stage-next { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .stage-next:active { transform: scale(0.95); }
+  .stage-boosted { font-size: 10px; font-weight: 800; color: var(--accent-2); border: 1px solid var(--accent-2); border-radius: 99px; padding: 3px 8px; }
+  .stage-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .stage-av { width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0; background: var(--surface-2); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; }
+  .stage-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .stage-nick { font-size: 16px; font-weight: 800; }
+  .stage-task { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stage-shelf { display: flex; gap: 6px; margin-top: 6px; }
+  .stage-shelf .shelf-slot { height: 52px; font-size: 20px; min-width: 52px; width: 52px; flex: 0 0 52px; }
+  .stage-shelf .shelf-slot small { display: none; }
+  .stage-media { border-radius: 14px; overflow: hidden; background: #000; }
+  .stage-media img, .stage-media video { width: 100%; max-height: 320px; object-fit: cover; display: block; }
+  .stage-timerbar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .stage-timerbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 100%; }
+  .stage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .stage-btn {
+    flex: 1 1 30%; min-width: 96px; padding: 11px 8px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; text-align: center;
+    transition: transform 0.1s;
+  }
+  .stage-btn:active { transform: scale(0.96); }
+  .stage-btn.gold { border-color: var(--accent); background: rgba(255,214,0,0.1); }
+  .stage-btn.subscribed { opacity: 0.75; }
+  .stage-btn small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  /* Летящие реакции */
+  .float-emoji { position: fixed; bottom: 220px; font-size: 26px; pointer-events: none; z-index: 90; animation: floatUp 1.6s ease-out forwards; }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.7); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(-260px) scale(1.4); opacity: 0; }
+  }
+  /* Полноэкранная анимация Короны */
+  #crownFx { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; background: radial-gradient(circle, rgba(255,214,0,0.25), transparent 70%); }
+  #crownFx.open { display: flex; }
+  .crown-ico { font-size: 110px; animation: crownPop 2.2s ease forwards; filter: drop-shadow(0 0 30px rgba(255,214,0,0.9)); }
+  .crown-text { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 10px; animation: crownPop 2.2s ease forwards; }
+  @keyframes crownPop {
+    0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+    25% { transform: scale(1.25) rotate(5deg); opacity: 1; }
+    40% { transform: scale(1) rotate(0deg); }
+    80% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.4) translateY(-40px); opacity: 0; }
+  }
+
+  /* Статистика профиля: подписчики/подписки/короны/stars */
+  .prof-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .pstat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 4px; text-align: center; }
+  .pstat b { display: block; font-size: 16px; font-weight: 800; color: var(--text); }
+  .pstat small { font-size: 9px; color: var(--muted); }
+  .stars-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+
+  /* Спонсоры */
+  .sponsor-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .sponsor-row:last-child { border-bottom: none; }
+  .sponsor-av { width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; overflow: hidden; flex-shrink: 0; }
+  .sponsor-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+  /* Архив подвигов (сетка) */
+  .archive-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .archive-cell { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; }
+  .archive-cell img, .archive-cell video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .archive-cell .arch-text { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 22px; padding: 4px; text-align: center; }
+  .archive-cell .arch-kind { position: absolute; left: 4px; top: 4px; font-size: 9px; background: rgba(0,0,0,0.6); color: #fff; border-radius: 6px; padding: 1px 5px; }
+
+  /* Модалка рейтинга */
+  .rating-modal { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; justify-content: center; }
+  .rating-modal.open { display: flex; }
+  .rating-sheet { width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 22px 22px 0 0; padding: 16px; }
+
+  /* Внутренние вкладки раздела «Люди» */
+  .people-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .people-tab { flex: 1; text-align: center; padding: 9px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); font-size: 11px; font-weight: 700; cursor: pointer; color: var(--muted); }
+  .people-tab.active { color: var(--text); border-color: var(--accent); background: rgba(255,214,0,0.08); }
+
+  /* Заказ задания */
+  .order-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .order-hint b { color: var(--accent); }
 </style>
 </head>
 <body data-theme="dark">
@@ -606,7 +624,7 @@
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
 <div class="fab-cluster">
-  <button class="fab-btn" onclick="playSound('click');openScreen('rating')" title="Рейтинг">🏆</button>
+  <button class="fab-btn" onclick="playSound('click');openRatingModal()" title="Рейтинг">🏆</button>
   <button class="fab-btn" onclick="openSettings()" title="Настройки">⚙️<span class="admin-badge" id="gearAdminBadge" style="display:none;">0</span></button>
 </div>
 <input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
@@ -616,8 +634,8 @@
 <input type="file" id="camPhotoGal" accept="image/*" style="display:none">
 
 <div class="container">
-  <!-- 1. ПРОФИЛЬ -->
-  <div id="s-today" class="screen active">
+  <!-- 1. ПРОФИЛЬ БЛОГЕРА -->
+  <div id="s-today" class="screen">
     <div class="brand">TikiDon</div>
 
     <!-- КАРТОЧКА ПРОФИЛЯ -->
@@ -631,7 +649,24 @@
       </div>
       <div class="bp-bar"><div class="bp-bar-fill" id="bpBarFill" style="width:0%;"></div></div>
       <div class="sub" style="margin-top:6px;" id="bpXpText">0 / 100 XP до следующего уровня</div>
-      <div class="prof-fire" id="profFire">🔥 0 дн. · множитель ×1.0 XP</div>
+      <div class="prof-fire" id="profFire">🔥 0 дн.</div>
+
+      <!-- Статистика автора -->
+      <div class="prof-stats">
+        <div class="pstat"><b id="statFollowers">0</b><small>Подписчики</small></div>
+        <div class="pstat"><b id="statFollowing">0</b><small>Подписки</small></div>
+        <div class="pstat"><b id="statCrowns">0</b><small>👑 Короны</small></div>
+        <div class="pstat"><b id="statStars">0</b><small>⭐ Stars</small></div>
+      </div>
+      <div class="stars-row">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openStarsModal()">+ Пополнить Stars</button>
+      </div>
+    </div>
+
+    <!-- ТОП-3 СПОНСОРА -->
+    <div class="glass">
+      <div class="title" style="margin-bottom:8px;">👑 Топ-3 Спонсора</div>
+      <div id="sponsorsBox"><div class="sub" style="text-align:center;padding:8px;">Пока никто не подарил Корону</div></div>
     </div>
 
     <!-- ПОЛКА ТРОФЕЕВ -->
@@ -643,7 +678,7 @@
       <div class="shelf-row prof-shelf" id="profShelf"></div>
     </div>
 
-    <!-- КЕЙСЫ И БУСТЫ -->
+    <!-- КЕЙСЫ И ГАРДЕРОБ -->
     <div class="case-tiles">
       <button class="case-tile" onclick="openCasesModal()">
         <div class="ct-ico">🎁</div>
@@ -655,74 +690,66 @@
         <div class="ct-ico">⚡</div>
         <div class="ct-name">Бонус-кейсы</div>
         <div class="ct-count" id="tileBonus">0</div>
-        <div class="ct-sub" id="tileBoosts">Щит и бустеры</div>
+        <div class="ct-sub" id="tileBoosts">Щит огонька и бусты</div>
       </button>
     </div>
-  </div>
 
-  <!-- 2. ИГРЫ -->
-  <div id="s-games" class="screen">
-    <div class="brand">TikiDon</div>
-
-    <div class="game-card" onclick="openMatchGame()">
-      <div class="gc-ico">🎮</div>
-      <div class="gc-info">
-        <div class="gc-title">Три в ряд</div>
-        <div class="gc-desc">Соло-игра на очки и опыт: собирай 3+ фишки, лови каскады и комбо. 25 ходов на партию, +10 XP за каждые 100 очков.</div>
-        <div class="gc-meta">🏆 Рекорд: <b id="gcBest">0</b></div>
-      </div>
-      <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openMatchGame();">Играть</button>
-    </div>
-
-    <div class="game-card" style="cursor:default;">
-      <div class="gc-ico">🏰</div>
-      <div class="gc-info">
-        <div class="gc-title">Башня (Дуэль)</div>
-        <div class="gc-desc">PvP-гонка с другом на 5 этажей: тап, тайминг, память, реакция, финальный спринт. Победа: +120 XP и +1 Бонус-кейс.</div>
-        <div style="margin-top:8px;"><button class="btn btn-mission btn-sm" onclick="openTower()">⚔️ Вызвать друга</button></div>
-      </div>
-    </div>
-
-    <div id="incomingDuelBox"></div>
-    <div id="activeDuelBox"></div>
-  </div>
-
-  <!-- 3. ЛЕНТА -->
-  <div id="s-check" class="screen">
-    <div class="brand">TikiDon</div>
+    <!-- АРХИВ ПОДВИГОВ -->
     <div class="glass">
       <div class="row" style="margin-bottom:10px;">
-        <div class="title">🔥 Лента</div>
+        <div class="title">🗂️ Архив подвигов</div>
+        <span class="sub" id="archiveCount">0</span>
       </div>
-      <div class="chips" id="checkScopeChips">
-        <div class="chip" data-scope="friends" onclick="setCheckScope('friends',this)">Друзья</div>
-        <div class="chip" data-scope="mine" onclick="setCheckScope('mine',this)">Мои</div>
-        <div class="chip active" data-scope="all" onclick="setCheckScope('all',this)">Все</div>
-        <div class="chip" data-scope="history" onclick="setCheckScope('history',this)">История</div>
-      </div>
-      <div class="sub" style="margin-bottom:12px;">Единая лента: фото, видео и текстовые посты. Ставь 🔥😂👏 и комментируй: +5 XP за первую реакцию на пост друга.</div>
-      <div id="checkFeedAll"></div>
+      <div class="archive-grid" id="archiveGrid"></div>
     </div>
   </div>
 
-  <!-- 4. РЕЙТИНГ -->
-  <div id="s-rating" class="screen">
+
+  <!-- 2. СЦЕНА (живой стол лиги) -->
+  <div id="s-check" class="screen active">
     <div class="brand">TikiDon</div>
+
+    <!-- Верхняя панель стола -->
     <div class="glass">
-      <div class="title" style="margin-bottom:10px;">🏆 Рейтинг</div>
-      <div class="chips" id="ratingScopeChips">
-        <div class="chip active" data-scope="friends" onclick="setRatingScope('friends',this)">Среди друзей</div>
-        <div class="chip" data-scope="all" onclick="setRatingScope('all',this)">Среди всех</div>
+      <div class="stage-league">
+        <div>
+          <div class="stage-league-title" id="stageLeagueTitle">🪵 Новичок</div>
+          <div class="stage-league-sub">Стол Лиги · живые выступления</div>
+        </div>
+        <div class="sub" id="stageLeagueXp">0 XP</div>
       </div>
-      <div class="sub" id="ratingHint" style="margin-bottom:12px;">Лидеры по опыту Баттл Пасса</div>
-      <div class="podium" id="podium"></div>
-      <div id="lbList"></div>
+      <div class="stage-progress">
+        <div class="bp-bar"><div class="bp-bar-fill" id="stageBarFill" style="width:0%;"></div></div>
+        <div class="sub" style="margin-top:4px;" id="stageLeagueProgress">0 / 100 XP до следующего стола</div>
+      </div>
+      <div class="sub" style="margin-top:12px;margin-bottom:6px;">За столом сейчас:</div>
+      <div class="table-now" id="tableNow"></div>
     </div>
+
+    <!-- Центральная карточка выступления -->
+    <div class="glass stage-card">
+      <div class="stage-top">
+        <span class="stage-timer-label" id="stageTimerLabel">Выступление · 20 сек</span>
+        <button class="stage-next" onclick="stageNext()">Дальше 👉</button>
+      </div>
+      <div id="stageCard"></div>
+      <div class="stage-timerbar"><div class="stage-timerbar-fill" id="stageTimerBar"></div></div>
+    </div>
+
+    <!-- Панель действий -->
     <div class="glass">
-      <div class="title" style="margin-bottom:6px;">Лиги Баттл Пасса</div>
-      <div class="tier-grid" id="tiersBox"></div>
+      <div class="stage-actions">
+        <button class="stage-btn" id="stageSubBtn" onclick="stageToggleFollow()">➕ Подписаться<small id="stageSubCount">0 подписчиков</small></button>
+        <button class="stage-btn" onclick="stageReact('fire')">🔥<small>Реакция · +1 XP автору</small></button>
+        <button class="stage-btn" onclick="stageReact('laugh')">😂<small>Реакция · +1 XP автору</small></button>
+        <button class="stage-btn" onclick="stageReact('clap')">👏<small>Реакция · +1 XP автору</small></button>
+        <button class="stage-btn gold" onclick="giveCrown()">👑<small>Подарить Корону · 50 ⭐</small></button>
+        <button class="stage-btn gold" onclick="boostMyPost()">🚀<small>На Сцену вне очереди · 50 ⭐</small></button>
+      </div>
+      <div class="sub" style="margin-top:10px;">Реакции от реальных игроков приносят автору +1 XP. Боты-зрители создают атмосферу, но XP не дают.</div>
     </div>
   </div>
+
 
   <!-- 5. ЗАДАНИЕ ДРУГУ -->
   <div id="s-mission" class="screen">
@@ -738,56 +765,50 @@
       </div>
     </div>
 
+    <!-- ЗАКАЗЫ ОТ ПОДПИСЧИКОВ (платные задания) -->
+    <div class="glass">
+      <div class="row" style="margin-bottom:8px;">
+        <div class="title">💎 Заказы от подписчиков (+10 XP)</div>
+        <span class="sub" id="ordersCount">0</span>
+      </div>
+      <div class="sub" style="margin-bottom:10px;">Выполни платный заказ — получи +10 XP. Фото/видео ≤15 сек публикуется на Сцену.</div>
+      <div id="incomingMissionsBox"></div>
+      <button class="btn btn-mission" style="margin-top:10px;width:100%;" onclick="openOrderTaskModal()">🎯 Заказать задание игроку (50 ⭐)</button>
+    </div>
+
     <div class="glass">
       <div class="row" style="margin-bottom:12px;">
         <div class="title">📋 Задачи на сегодня</div>
         <span class="sub" id="progTxt">0 / 0</span>
       </div>
+      <div class="sub" style="margin-bottom:10px;">Обновляются в 00:00 по МСК. Выполнение публикует пост на 🔥 Сцену — реальные игроки приносят тебе XP за реакции и Короны.</div>
       <div id="todayList"></div>
-      <button class="btn btn-indigo" id="deedBtn" style="margin-top:8px;" onclick="openDeeds()">⚡ + Внезапный подвиг (до +150 XP)</button>
+      <button class="btn btn-indigo" id="deedBtn" style="margin-top:8px;" onclick="openDeeds()">⚡ + Внезапный подвиг (публикация на Сцену)</button>
     </div>
 
     <div class="glass">
-      <div class="title" style="margin-bottom:10px;">🎯 Создать задание другу</div>
-      <div class="sub" style="margin-bottom:8px;">Друг:</div>
-      <select id="missionFriendSelect"></select>
-      <div class="sub" style="margin-top:10px;">Что нужно сделать:</div>
-      <textarea id="missionText" placeholder="Опиши задачу. Фото или видео ≤15 сек"></textarea>
-      <div class="sub" style="margin-top:10px;">Срок:</div>
-      <div class="chips" id="missionDurationChips">
-        <div class="chip active" data-hours="24" onclick="setMissionHours(24,this)">24 ч.</div>
-        <div class="chip" data-hours="48" onclick="setMissionHours(48,this)">48 ч.</div>
-        <div class="chip" data-hours="72" onclick="setMissionHours(72,this)">72 ч.</div>
+      <div class="row" style="margin-bottom:10px;">
+        <div class="title">📤 Мои заказы (50 ⭐)</div>
       </div>
-      <div class="sub" style="margin-top:10px;">Награда (XP исполнителю):</div>
-      <div class="chips" id="missionRewardChips">
-        <div class="chip" data-reward="25" onclick="setMissionReward(25,this)">25 XP</div>
-        <div class="chip active" data-reward="50" onclick="setMissionReward(50,this)">50 XP</div>
-        <div class="chip" data-reward="100" onclick="setMissionReward(100,this)">100 XP</div>
-      </div>
-      <div class="sub" style="margin-top:10px; color:var(--accent);">Исполнитель получит XP с множителем огонька. Максимум 2 задания в день.</div>
-      <button class="btn btn-mission" style="margin-top:12px;" onclick="createMission()">🎯 Отправить задание</button>
-    </div>
-    <div class="glass">
-      <div class="title" style="margin-bottom:10px;">📥 Входящие задания</div>
-      <div id="incomingMissionsBox"></div>
-    </div>
-    <div class="glass">
-      <div class="title" style="margin-bottom:10px;">📤 Мои заказы</div>
       <div id="myMissionsBox"></div>
     </div>
   </div>
 
-  <!-- 7. ДРУЗЬЯ И ЧАТ -->
+  <!-- 4. ЛЮДИ (подписки, подписчики, чаты) -->
   <div id="s-friends" class="screen">
     <div class="brand">TikiDon</div>
     <div class="glass">
-      <div class="title" style="margin-bottom:10px;">👥 Поиск друзей</div>
-      <input type="text" id="friendSearchInput" placeholder="Поиск по имени/нику..." oninput="renderFriendSearch()">
-      <div id="friendSearchList" style="margin-top:10px;"></div>
+      <div class="title" style="margin-bottom:10px;">👥 Люди</div>
+      <div class="people-tabs">
+        <div class="people-tab" data-tab="followers" onclick="setPeopleTab('followers',this)">Мои подписчики</div>
+        <div class="people-tab" data-tab="following" onclick="setPeopleTab('following',this)">Я подписан</div>
+        <div class="people-tab active" data-tab="all" onclick="setPeopleTab('all',this)">Все игроки</div>
+      </div>
+      <input type="text" id="friendSearchInput" placeholder="Поиск по имени/нику..." oninput="renderPeople()">
+      <div id="peopleList" style="margin-top:10px;"></div>
     </div>
     <div class="glass">
-      <div class="title" style="margin-bottom:10px;">💬 Чаты с друзьями</div>
+      <div class="title" style="margin-bottom:10px;">💬 Чаты</div>
       <div id="chatList"></div>
     </div>
     <div class="glass">
@@ -795,37 +816,6 @@
     </div>
   </div>
 
-  <!-- 8. НАСТРОЙКИ -->
-  <div id="s-set" class="screen">
-    <div class="brand">TikiDon</div>
-    <div class="glass">
-      <div class="title" style="margin-bottom:10px;">Тема интерфейса</div>
-      <div class="chips">
-        <div class="chip active" id="t-dark" onclick="setTheme('dark')">Тёмная</div>
-        <div class="chip" id="t-light" onclick="setTheme('light')">Светлая</div>
-        <div class="chip" id="t-neon" onclick="setTheme('neon')">Неон</div>
-      </div>
-    </div>
-    <div class="glass">
-      <div class="title" style="margin-bottom:8px;">🔥 Огонёк</div>
-      <div class="sub" style="line-height:1.55;">
-        • Смена суток — в 00:00 по МСК.<br>
-        • +1 день засчитывается раз в сутки при любом действии.<br>
-        • Выходной замораживает на 1–2 суток. Не чаще 1 раза в 7 дней.
-      </div>
-    </div>
-    <div class="glass">
-      <div class="title" style="margin-bottom:8px;">⚔️ Дуэли и лента</div>
-      <div class="sub" style="line-height:1.55;">
-        • Видео ≤ 15 секунд и ≤ 15 МБ.<br>
-        • Отчёты засчитываются мгновенно и попадают в общую ленту.<br>
-        • Задания другу с наградой в XP: до 2 активных в день.
-      </div>
-    </div>
-    <div class="glass">
-      <button class="btn btn-ghost" onclick="resetAll()">Сбросить весь прогресс</button>
-    </div>
-  </div>
 </div>
 
 <!-- МОДАЛКИ -->
@@ -837,7 +827,7 @@
     </div>
     <div class="sub" id="textTaskTitle" style="margin-bottom:8px;"></div>
     <textarea id="textTaskInput" placeholder="Напиши свой ответ для ленты..."></textarea>
-    <button class="btn btn-primary" style="margin-top:8px;" onclick="submitTextTask()">Отправить в ленту (+20 XP)</button>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="submitTextTask()">Опубликовать на Сцену</button>
   </div>
 </div>
 
@@ -854,7 +844,7 @@
     </div>
     <div id="tmPreview" style="display:none;">
       <div id="tmPreviewBox" style="margin-bottom:10px;"></div>
-      <button class="btn btn-primary" style="width:100%;" id="tmSendBtn" onclick="tmSend()">📤 Отправить в ленту</button>
+      <button class="btn btn-primary" style="width:100%;" id="tmSendBtn" onclick="tmSend()">📤 Опубликовать на Сцену</button>
       <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="tmBackToPick()">← Выбрать другое</button>
     </div>
   </div>
@@ -865,10 +855,10 @@
     <div class="row" style="margin-bottom:8px;">
       <div class="title">⚡ Внезапный подвиг</div>
       <button class="btn btn-ghost btn-sm" onclick="closeDeeds()">✕</button>
-    </div>    <div class="sub" style="margin-bottom:10px;">Фото или видео ≤15 сек — XP начисляются мгновенно.</div>
+    </div>    <div class="sub" style="margin-bottom:10px;">Фото или видео ≤15 сек — публикация на 🔥 Сцену. XP приносят реакции и Короны реальных игроков.</div>
     <div class="chips" id="deedCats"></div>
     <div id="deedList" style="max-height:270px; overflow-y:auto;"></div>
-    <input type="text" id="custDeed" placeholder="Свой подвиг (+50 XP)..." style="margin-top:10px;">
+    <input type="text" id="custDeed" placeholder="Свой подвиг (публикация на Сцену)..." style="margin-top:10px;">
     <button class="btn btn-indigo" style="margin-top:8px;" onclick="pickDeedPhoto(document.getElementById('custDeed').value||'Добрый поступок',50)">📷 Снять и отправить</button>
   </div>
 </div>
@@ -905,18 +895,6 @@
   </div>
 </div>
 
-<div id="matchModal" class="modal">
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:8px;">
-      <div class="title">🎮 Три в ряд</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeMatchGame()">✕</button>
-    </div>
-    <div class="m-hud"><span>Очки: <b id="mScore">0</b></span><span>Ходы: <b id="mMoves">25</b></span><span>Рекорд: <b id="mBest">0</b></span></div>
-    <div class="m-grid" id="mGrid"></div>
-    <div class="m-overlay" id="mOverlay" style="display:none;"></div>
-    <button class="btn btn-ghost" style="margin-top:10px;" onclick="closeMatchGame()">Закрыть</button>
-  </div>
-</div>
 
 <div id="friendMenuModal" class="modal">
   <div class="modal-sheet">
@@ -928,65 +906,73 @@
   </div>
 </div>
 
-<div id="towerPickModal" class="modal">
+
+
+
+
+
+<div id="ratingModal" class="rating-modal" onclick="closeRatingModal()">
+  <div class="rating-sheet" onclick="event.stopPropagation()">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title">🏆 Рейтинг: Лиги и Короны</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeRatingModal()">✕</button>
+    </div>
+    <div class="sub" style="margin-bottom:10px;">Лидеры по XP и полученным Коронам. Нажми на игрока, чтобы открыть профиль и подписаться.</div>
+    <div id="ratingModalBody"></div>
+  </div>
+</div>
+
+<div id="starsModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:10px;">
-      <div class="title">🏰 Битва за Башню — вызов</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeTowerPick()">✕</button>
+      <div class="title">⭐ Магазин Stars</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeStarsModal()">✕</button>
     </div>
-    <div class="sub" style="margin-bottom:10px;">Гонка на 5 этажей: скоростной тап, тайминг, память, реакция и финальный спринт. Кто первым покорит Башню — получит +120 XP и +1 Бонус-кейс.</div>
-    <div class="sub" style="margin-bottom:4px;">Друг:</div>
-    <select id="towerFriendSelect"></select>
-    <button class="btn btn-mission" style="margin-top:12px;" onclick="sendTowerInvite()">⚔️ Отправить вызов</button>
+    <div class="sub" style="margin-bottom:10px;">Баланс: <b id="starsBalanceLabel">0</b> Stars. Stars тратятся на Короны (👑 50), продвижение на Сцене (🚀 50) и платные заказы (💎 50).</div>
+    <div class="case-tiles">
+      <button class="case-tile" onclick="buyStarsPack(100, 'Старт')">
+        <div class="ct-ico">⭐</div>
+        <div class="ct-name">100 Stars</div>
+        <div class="ct-sub">Пакет «Старт»</div>
+      </button>
+      <button class="case-tile" onclick="buyStarsPack(550, 'Продвинутый')">
+        <div class="ct-ico">✨</div>
+        <div class="ct-name">550 Stars</div>
+        <div class="ct-sub">Пакет «Продвинутый»</div>
+      </button>
+      <button class="case-tile" onclick="buyStarsPack(1200, 'Максимум')">
+        <div class="ct-ico">🌟</div>
+        <div class="ct-name">1200 Stars</div>
+        <div class="ct-sub">Пакет «Максимум»</div>
+      </button>
+      <button class="case-tile" onclick="buyStarsPack(5000, 'Легенда')">
+        <div class="ct-ico">💫</div>
+        <div class="ct-name">5000 Stars</div>
+        <div class="ct-sub">Пакет «Легенда»</div>
+      </button>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:12px;width:100%;" onclick="addStars(100)">🧪 Тест: начислить 100 Stars</button>
   </div>
 </div>
 
-<div id="towerModal" class="modal">
+<div id="orderTaskModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:10px;">
-      <div class="title">🏰 Битва за Башню (5 этажей)</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeTower()">✕</button>
+      <div class="title" id="orderTaskTitle">🎯 Заказать задание</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeOrderTaskModal()">✕</button>
     </div>
-    <div id="towerRace"></div>
-    <div id="towerChallenge"></div>
+    <div class="sub" style="margin-bottom:4px;" id="orderTaskTarget">Исполнитель:</div>
+    <select id="orderTaskSelect"></select>
+    <div class="sub" style="margin-top:10px;">Что нужно сделать:</div>
+    <textarea id="orderTaskText" placeholder="Опиши задание. Фото или видео ≤15 сек"></textarea>
+    <div class="sub order-hint" style="margin-top:10px;">Стоимость: <b>50 Stars</b> (списывается сразу). Исполнитель получит <b>+10 XP</b> за выполнение. Баланс: <b id="orderTaskBalance">0 ⭐</b>. Максимум 2 активных заказа в день.</div>
+    <button class="btn btn-mission" id="orderTaskSendBtn" style="margin-top:12px;width:100%;" onclick="createPaidTask()">💎 Отправить за 50 ⭐</button>
+    <div class="fb-note" id="orderTaskWarn" style="display:none;color:var(--danger);">Недостаточно Stars — пополни баланс в профиле (+ Пополнить Stars).</div>
   </div>
 </div>
 
-<div id="duelPickModal" class="modal">
-
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:10px;">
-      <div class="title">⚔️ Бросить вызов</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeDuelPick()">✕</button>
-    </div>
-    <input type="text" id="duelSearch" placeholder="Поиск..." oninput="renderDuelFriends()" style="margin-bottom:12px;">
-    <div id="duelFriendsList"></div>
-  </div>
-</div>
-
-<div id="duelDurationModal" class="modal">
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:10px;">
-      <div class="title">Длительность дуэли</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeDuelDuration()">✕</button>
-    </div>
-    <div class="sub" id="duelDurationOpponent" style="margin-bottom:14px;"></div>
-    <div class="duration-opt" data-days="3" onclick="pickDuration(3)"><div><div class="duration-title">3 дня</div><div class="duration-sub">Спринт</div></div><div class="duration-ico">⚡</div></div>
-    <div class="duration-opt" data-days="7" onclick="pickDuration(7)"><div><div class="duration-title">Неделя</div><div class="duration-sub">Оптимально</div></div><div class="duration-ico">📅</div></div>
-    <div class="duration-opt" data-days="14" onclick="pickDuration(14)"><div><div class="duration-title">2 недели</div><div class="duration-sub">Серьёзно</div></div><div class="duration-ico">💪</div></div>
-    <div class="duration-opt" data-days="30" onclick="pickDuration(30)"><div><div class="duration-title">Месяц</div><div class="duration-sub">Марафон</div></div><div class="duration-ico">🏆</div></div>
-    <button class="btn btn-duel" id="duelSendBtn" style="margin-top:12px;" onclick="sendDuelInvite()" disabled>Отправить вызов</button>
-  </div>
-</div>
-
-<div id="surrenderModal" class="modal">
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:10px;"><div class="title">🏳️ Сдаться?</div><button class="btn btn-ghost btn-sm" onclick="closeSurrender()">✕</button></div>
-    <div class="sub" style="margin-bottom:16px;">Сопернику будет засчитана досрочная победа.</div>
-    <button class="btn btn-danger" style="margin-bottom:8px;" onclick="confirmSurrender()">Да, сдаться</button>
-    <button class="btn btn-ghost" onclick="closeSurrender()">Отмена</button>
-  </div>
-</div>
+<!-- Полноэкранная анимация подарка Короны -->
+<div id="crownFx"><div class="crown-ico">👑</div><div class="crown-text" id="crownFxText">Корона подарена! +10 XP автору</div></div>
 
 <div id="fsModal" class="fullscreen-modal">
   <button class="fullscreen-close" onclick="closeFs()">✕</button>
@@ -1031,14 +1017,12 @@
         <div class="rules-arrow" id="rulesArrow">▼</div>
       </div>
       <div class="rules-body" id="rulesBody">
-        <div>• <b style="color:var(--text);">Баттл Пасс:</b> каждые 100 XP — новый уровень. Лиги: 🪵 Новичок (1–9), 🥉 Бронза (10–24), 🥈 Серебро (25–39), 🥇 Золото (40–59), 💎 Алмаз (60–79), 🔥 Титан (80–99), 👑 Легенда (100+). Каждый 10-й уровень — 🎁 Скин-кейс, каждый 5-й — ⚡ Бонус-кейс, каждые 3 дня огонька — +1 Бонус-кейс.</div>
-        <div>• <b style="color:var(--text);">Множитель опыта:</b> чем длиннее огонёк, тем больше XP — от ×1.0 до ×2.0 (при серии 14+ дней).</div>
-        <div>• <b style="color:var(--text);">Кейсы и Витрина:</b> открывай 🎁 Скин-кейсы (рамки, ники, трофеи: Обычный 50%, Редкий 30%, Мифический 15%, Аркана 5%) и ⚡ Бонус-кейсы (щит огонька, бустер ×1.5 XP на 12 ч, +50 XP или +1 Скин-кейс). Дубликат даёт +50 XP. Надевай косметику и выставляй до 3 трофеев на Полку — друзья увидят её в твоём профиле.</div>
-        <div>• <b style="color:var(--text);">Лента:</b> отчёты засчитываются мгновенно. Друзья ставят реакции 🔥😂👏 (+5 XP за первую реакцию на пост друга) и комментируют.</div>
-        <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию. Погасший огонёк можно восстановить за 100 XP в течение 24 часов.</div>
-        <div>• <b style="color:var(--text);">Выходной:</b> замораживает огонёк на 24 или 48 часов, не чаще 1 раза в 7 дней. В выходной подъём и задачи недоступны.</div>
-        <div>• <b style="color:var(--text);">Дуэли:</b> вызови друга на 3–30 дней, побеждает тот, кто наберёт больше XP за время дуэли. Сдаться можно в любой момент.</div>
-        <div>• <b style="color:var(--text);">Задания:</b> отправь другу задание с наградой в XP (25/50/100) — её получит исполнитель за сданный отчёт.</div>
+        <div>• <b style="color:var(--text);">🔥 Сцена:</b> главный экран — живой стол твоей Лиги. Посты игроков стола сменяются каждые 20 секунд; посты с 🚀 бустом (boosted_until) показываются вне очереди 15 минут.</div>
+        <div>• <b style="color:var(--text);">Честная экономика XP:</b> обычные задания (Видео/Фото/Текст) НЕ дают XP — они публикуют пост на Сцену. XP приносят только реальные игроки: реакция 🔥😂👏 = <b>+1 XP автору</b>, Корона = <b>+10 XP</b>, платный заказ = <b>+10 XP</b>.</div>
+        <div>• <b style="color:var(--text);">⭐ Stars:</b> валюта приложения. 👑 Корона — 50 ⭐ (автору +10 XP, ты попадёшь в его Топ спонсоров), 🚀 буст Сцены — 50 ⭐ (твой последний пост первым на 15 минут), 💎 заказ задания — 50 ⭐ (исполнителю +10 XP).</div>
+        <div>• <b style="color:var(--text);">Баттл Пасс:</b> каждые 100 XP — новый уровень и переход за следующий стол: 🪵 Новичок (1–9), 🥉 Бронза (10–24), 🥈 Серебро (25–39), 🥇 Золото (40–59), 💎 Алмаз (60–79), 🔥 Титан (80–99), 👑 Легенда (100+). Каждый 10-й уровень — 🎁 Скин-кейс, каждый 5-й — ⚡ Бонус-кейс.</div>
+        <div>• <b style="color:var(--text);">Кейсы и Гардероб:</b> 🎁 Скин-кейсы (рамки, ники, трофеи) и ⚡ Бонус-кейсы (щит огонька, буст Сцены, билет на Скин-кейс). Надевай косметику и выставляй до 3 трофеев на Полку — её видят зрители на Сцене.</div>
+        <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию (щит 🧊 спасает при пропуске 1 дня). Боты-зрители создают атмосферу, но XP от них не начисляется.</div>
       </div>
     </div>
 
@@ -1113,17 +1097,16 @@
   </div>
 </div>
 
-<!-- НИЖНЯЯ НАВИГАЦИЯ -->
+<!-- НИЖНЯЯ НАВИГАЦИЯ: 4 вкладки, центр — Сцена -->
 <div class="dock-wrap">
   <div class="dock">
-    <button class="nav-btn active" onclick="go('today',this)"><span class="nav-ico">👤</span>Профиль</button>
-    <button class="nav-btn" onclick="go('games',this)"><span class="nav-ico">🎮</span>Игры</button>
-    <button class="nav-btn nav-btn-accent" onclick="go('check',this)">
+    <button class="nav-btn" onclick="go('today',this)"><span class="nav-ico">👤</span>Профиль</button>
+    <button class="nav-btn nav-btn-accent active" onclick="go('check',this)">
       <span class="nav-ico">🔥</span>
-      <span>Лента</span>
+      <span>Сцена</span>
     </button>
-    <button class="nav-btn" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание</button>
-    <button class="nav-btn" onclick="go('friends',this)"><span class="nav-ico">👥</span>Друзья<span class="nav-badge" id="friendsNavBadge" style="display:none;">0</span></button>
+    <button class="nav-btn" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание<span class="nav-badge" id="missionNavBadge" style="display:none;">0</span></button>
+    <button class="nav-btn" onclick="go('friends',this)"><span class="nav-ico">👥</span>Люди<span class="nav-badge" id="friendsNavBadge" style="display:none;">0</span></button>
   </div>
 </div>
 
@@ -1245,6 +1228,30 @@
      emoji text not null default 'fire',
      created_at timestamptz not null default now()
    );
+   create table if not exists follows (
+     id uuid primary key default gen_random_uuid(),
+     follower_id text not null,
+     followee_id text not null,
+     created_at timestamptz not null default now()
+   );
+   create table if not exists gifts (
+     id uuid primary key default gen_random_uuid(),
+     sender_id text not null,
+     sender_name text,
+     receiver_id text not null,
+     post_id uuid,
+     gift_type text not null default 'crown',
+     xp_awarded integer not null default 0,
+     stars_spent integer not null default 0,
+     created_at timestamptz not null default now()
+   );
+
+   -- Новая экономика (добавьте колонки, если таблицы уже созданы):
+   -- alter table profiles add column if not exists stars_balance integer not null default 0;
+   -- alter table profiles add column if not exists crowns_count integer not null default 0;
+   -- alter table submissions add column if not exists boosted_until timestamptz;
+   -- alter table friend_tasks add column if not exists is_paid_challenge boolean not null default false;
+   -- alter table friend_tasks add column if not exists stars_spent integer not null default 0;
 
    -- Открытые политики (авторизация идёт через Telegram initData,
    -- поэтому для MVP доступ анонимный; для продакшена ограничьте его):
@@ -1256,6 +1263,10 @@
    alter table messages enable row level security;
    alter table friendships enable row level security;
    alter table reactions enable row level security;
+   alter table follows enable row level security;
+   alter table gifts enable row level security;
+   create policy "follows_all" on follows for all using (true) with check (true);
+   create policy "gifts_all" on gifts for all using (true) with check (true);
    create policy "profiles_all" on profiles for all using (true) with check (true);
    create policy "submissions_all" on submissions for all using (true) with check (true);
    create policy "comments_all" on comments for all using (true) with check (true);
@@ -1693,7 +1704,7 @@ let tgUser = null;
 })();
 
 /* ================= ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ ================= */
-let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, xp:0, level:1, cases_count:0, bonus_cases:0, fire_streak:0 };
+let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, xp:0, level:1, cases_count:0, bonus_cases:0, fire_streak:0, stars:0, crowns_count:0 };
 (function initMe(){
   if (tgUser && tgUser.id) {
     ME.id = String(tgUser.id);
@@ -1718,15 +1729,9 @@ function leagueFor(level){
   if (level >= 10)  return {t:'Бронза',  i:'🥉'};
   return {t:'Новичок', i:'🪵'};
 }
-/* Множитель опыта от длины огонька */
-function streakMultiplier(){
-  const s = (st && st.fire && st.fire.streak) || 0;
-  if (s >= 14) return 2.0;
-  if (s >= 7)  return 1.5;
-  if (s >= 3)  return 1.2;
-  return 1.0;
-}
-/* Начисление готового количества XP (уже с множителем) */
+/* Честная экономика: XP начисляется ТОЛЬКО за реакции реальных игроков (+1),
+   Короны (+10) и выполненные платные задания (+10). Множителей нет. */
+/* Начисление готового количества XP */
 async function applyXP(gained){
   gained = Math.max(0, Math.round(gained || 0));
   if (!gained) return 0;
@@ -1747,22 +1752,23 @@ async function applyXP(gained){
   }
   if (leveled) playSound('fire'); else playSound('success');
   if (sb) await dbq(sb.from('profiles').update({xp:ME.xp, level:ME.level, cases_count:ME.cases_count || 0, bonus_cases:ME.bonus_cases || 0}).eq('id',ME.id));
-  /* Дуэль: в зачёт дуэли идёт полученный XP */
-  await addDuelXP(gained);
   return gained;
 }
-/* Начисление XP за действие: base × множитель огонька (или flat) × бустер */
-function boosterActive(){ return (st.boosterUntil||0) > Date.now(); }
 function shieldActive(){ return (st.shieldUntil||0) > Date.now(); }
-function boostTimeLeft(){
-  const left=Math.max(0,(st.boosterUntil||0)-Date.now());
-  const hh=Math.floor(left/3600000), mm=Math.floor((left%3600000)/60000);
-  return hh+':'+String(mm).padStart(2,'0');
-}
 async function awardXP(base, flat){
-  const mult = flat ? 1 : streakMultiplier();
-  const boost = boosterActive() ? 1.5 : 1;
-  return applyXP(Math.round((base || 0) * mult * boost));
+  return applyXP(base || 0);
+}
+/* Начисление XP другому игроку (автору поста): +1 за реакцию, +10 за Корону */
+async function grantXPToPlayer(userId, amount){
+  if (!sb || !userId || userId===ME.id || !amount) return;
+  try {
+    const p = profileById(userId);
+    const base = p ? (p.xp||0) : 0;
+    const newXP = base + amount;
+    const newLvl = levelFromXP(newXP);
+    await dbq(sb.from('profiles').update({xp:newXP, level:newLvl}).eq('id',userId));
+    if (p){ p.xp=newXP; p.level=newLvl; }
+  } catch(e){ dbErr(e); }
 }
 
 /* ================= КЕЙСЫ, ВИТРИНА, ГАРДЕРОБ ================= */
@@ -1803,10 +1809,9 @@ const CASE_ITEMS = [
   {id:'t_trident',  type:'trophy', rarity:'arcana', name:'Трофей «🔱 Трезубец Посейдона»',  icon:'🔱'}
 ];
 const BONUS_REWARDS = [
-  {id:'shield',  icon:'🧊', label:'Щит огонька на 1 день'},
-  {id:'booster', icon:'⚡', label:'Бустер ×1.5 XP на 12 ч'},
-  {id:'xp50',    icon:'✨', label:'Пакет опыта +50 XP'},
-  {id:'case',    icon:'🎁', label:'Билет на Скин-кейс'}
+  {id:'shield',      icon:'🧊', label:'Щит огонька на 1 день'},
+  {id:'boost_scene', icon:'🚀', label:'Буст Сцены на 15 мин'},
+  {id:'case',        icon:'🎁', label:'Билет на Скин-кейс'}
 ];
 function itemById(id){ return CASE_ITEMS.find(x=>x.id===id) || null; }
 function frameClassFor(id){ return ({fr_steel:'fr-steel', fr_neon:'fr-neon', fr_plasma:'fr-plasma', fr_crown:'fr-crown'})[id] || ''; }
@@ -1832,8 +1837,7 @@ async function persistInventory(){
 }
 async function persistBoosts(){
   if (sb) await dbq(sb.from('profiles').update({
-    fire_shield_until: st.shieldUntil ? new Date(st.shieldUntil).toISOString() : null,
-    xp_booster_until: st.boosterUntil ? new Date(st.boosterUntil).toISOString() : null
+    fire_shield_until: st.shieldUntil ? new Date(st.shieldUntil).toISOString() : null
   }).eq('id',ME.id));
 }
 async function persistFireStreak(){
@@ -2005,16 +2009,11 @@ async function openBonusCase(){
       showRlResult('🧊 Щит огонька на 1 день — серия спасена при пропуске!', 'rl-common');
       toast('🧊 Щит огонька активен на 24 часа');
       render();
-    } else if (winner.id==='booster'){
-      st.boosterUntil=Date.now()+12*3600000;
-      save(); persistBoosts();
-      showRlResult('⚡ Бустер ×1.5 XP на 12 часов!', 'rl-rare');
-      toast('⚡ Бустер ×1.5 XP на 12 часов!');
+    } else if (winner.id==='boost_scene'){
+      showRlResult('🚀 Буст Сцены: твой последний пост — вне очереди на 15 минут!', 'rl-rare');
+      toast('🚀 Буст Сцены активирован!');
+      await boostLatestSubmission();
       render();
-    } else if (winner.id==='xp50'){
-      showRlResult('✨ Пакет опыта: +50 XP!', 'rl-mythic');
-      toast('✨ +50 XP!');
-      await applyXP(50);
     } else if (winner.id==='case'){
       ME.cases_count=(ME.cases_count||0)+1;
       save();
@@ -2035,7 +2034,7 @@ function shelfOf(uid){
 function openPlayerCard(uid){
   const isMe = uid===ME.id;
   const p = isMe
-    ? {id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url, xp:ME.xp||0, level:ME.level||1, fire_streak:st.fire.streak||0}
+    ? {id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url, xp:ME.xp||0, level:ME.level||1, fire_streak:st.fire.streak||0, crowns_count:ME.crowns_count||0}
     : profileById(uid);
   if (!p){ toast('Профиль не найден'); playSound('error'); return; }
   playSound('click');
@@ -2053,6 +2052,29 @@ function openPlayerCard(uid){
     if (it) shelfHtml+=`<div class="shelf-slot filled inv-r-${it.rarity}">${it.icon}<small>${escapeHtml(shortItemName(it))}</small></div>`;
     else shelfHtml+=`<div class="shelf-slot"><small>Пусто</small></div>`;
   }
+  const crowns=isMe ? (ME.crowns_count||0) : crownsCountFor(uid);
+  const followers=countFollowers(uid);
+  const followingStat=isMe ? countFollowing(ME.id) : countFollowing(uid);
+  const following=isFollowingUser(uid);
+  /* Топ-3 спонсора этого игрока */
+  const bySender={};
+  giftsCache.filter(g=>g.receiver_id===uid && g.gift_type==='crown').forEach(g=>{
+    bySender[g.sender_id]=(bySender[g.sender_id]||0)+1;
+  });
+  const top=Object.keys(bySender).sort((a,b)=>bySender[b]-bySender[a]).slice(0,3);
+  let sponsorsHtml='';
+  if (top.length){
+    sponsorsHtml=top.map((sid,i)=>{
+      const sp=profileById(sid);
+      const spName=sp?profileName(sp):'Игрок';
+      const spAv=sp&&sp.avatar_url?`<img src="${sp.avatar_url}" alt="">`:escapeHtml(spName[0]);
+      return `<div class="sponsor-row"><div class="sub" style="width:18px;font-weight:800;">${i+1}</div><div class="sponsor-av">${spAv}</div><div style="flex:1;min-width:0;"><div class="friend-name clickable-nick ${nickClassOf(sid)}" onclick="openPlayerCard('${sid}')">${escapeHtml(spName)}</div></div><div class="friend-go">👑 ${bySender[sid]}</div></div>`;
+    }).join('');
+  } else {
+    sponsorsHtml='<div class="sub" style="text-align:center;padding:6px;">Спонсоров пока нет</div>';
+  }
+  const subBtn=!isMe ? `<button class="btn ${following?'btn-ghost':'btn-primary'}" style="margin-top:12px;width:100%;" onclick="toggleFollowUser('${uid}')">${following?'✓ Вы подписаны':'➕ Подписаться'}</button>` : '';
+  const orderBtn=!isMe ? `<button class="btn btn-mission" style="margin-top:8px;width:100%;" onclick="closePlayerCard();openOrderTaskModal('${uid}')">🎯 Заказать задание (50 ⭐)</button>` : '';
   const box=document.getElementById('playerCardBody');
   if (box) box.innerHTML=`
     <div class="pc-head">
@@ -2067,6 +2089,15 @@ function openPlayerCard(uid){
       <div class="pc-stat">${p.xp||0} XP<small>Опыт</small></div>
       <div class="pc-stat">🔥 ${streak}<small>Огонёк</small></div>
     </div>
+    <div class="pc-stats">
+      <div class="pc-stat">${followers}<small>Подписчики</small></div>
+      <div class="pc-stat">${followingStat}<small>Подписки</small></div>
+      <div class="pc-stat">👑 ${crowns}<small>Короны</small></div>
+    </div>
+    ${subBtn}
+    ${orderBtn}
+    <div class="sub" style="margin-top:12px;">👑 Топ-3 Спонсора:</div>
+    ${sponsorsHtml}
     <div class="sub" style="margin-top:12px;">🏛️ Полка трофеев:</div>
     <div class="pc-shelf shelf-row">${shelfHtml}</div>
   `;
@@ -2074,470 +2105,6 @@ function openPlayerCard(uid){
 }
 function closePlayerCard(){ document.getElementById('playerModal').classList.remove('open'); }
 
-/* ================= ИГРА «ТРИ В РЯД» (соло, 7×7) ================= */
-const M_ICONS=['🔥','⚡','💎','👑','🚀','🍀'];
-const M_SIZE=7, M_MAX_MOVES=25;
-let mBoard=[], mScore=0, mMoves=0, mSel=null, mBusy=false, mOver=false, mSession=0, mTouch=null;
-function mNewBoard(){
-  mBoard=Array.from({length:M_SIZE},()=>Array.from({length:M_SIZE},()=>Math.floor(Math.random()*M_ICONS.length)));
-  let guard=0;
-  while (mFindMatches().size && guard++<300){
-    mFindMatches().forEach(k=>{ const p=k.split(','); mBoard[Number(p[0])][Number(p[1])]=Math.floor(Math.random()*M_ICONS.length); });
-  }
-}
-function mFindMatches(){
-  const found=new Set();
-  for (let r=0;r<M_SIZE;r++){
-    let run=1;
-    for (let c=1;c<=M_SIZE;c++){
-      const same=c<M_SIZE && mBoard[r][c]===mBoard[r][c-1];
-      if (same) run++;
-      else { if (run>=3) for (let k=c-run;k<c;k++) found.add(r+','+k); run=1; }
-    }
-  }
-  for (let c=0;c<M_SIZE;c++){
-    let run=1;
-    for (let r=1;r<=M_SIZE;r++){
-      const same=r<M_SIZE && mBoard[r][c]===mBoard[r-1][c];
-      if (same) run++;
-      else { if (run>=3) for (let k=r-run;k<r;k++) found.add(k+','+c); run=1; }
-    }
-  }
-  return found;
-}
-function mRender(){
-  const g=document.getElementById('mGrid');
-  if (!g) return;
-  g.innerHTML=mBoard.map((row,r)=>row.map((v,c)=>`<div class="m-cell${mSel&&mSel[0]===r&&mSel[1]===c?' sel':''}" data-r="${r}" data-c="${c}" onclick="mTap(${r},${c})">${M_ICONS[v]}</div>`).join('')).join('');
-  document.getElementById('mScore').textContent=mScore;
-  document.getElementById('mMoves').textContent=mMoves;
-  document.getElementById('mBest').textContent=Math.max(st.matchBest||0, mScore);
-}
-function mTap(r,c){
-  if (mBusy||mOver) return;
-  if (!mSel){ mSel=[r,c]; playSound('click'); mRender(); return; }
-  const sr=mSel[0], sc=mSel[1];
-  if (sr===r&&sc===c){ mSel=null; mRender(); return; }
-  if (Math.abs(sr-r)+Math.abs(sc-c)===1){ mSwapAttempt(sr,sc,r,c); return; }
-  mSel=[r,c]; playSound('click'); mRender();
-}
-function mSwapAttempt(sr,sc,r,c){
-  mSel=null;
-  mSwap(sr,sc,r,c);
-  if (!mFindMatches().size){
-    mSwap(sr,sc,r,c);
-    playSound('error');
-    mRender();
-    return;
-  }
-  mMoves--;
-  mRender();
-  mResolve(1);
-}
-function mSwap(r1,c1,r2,c2){ const t=mBoard[r1][c1]; mBoard[r1][c1]=mBoard[r2][c2]; mBoard[r2][c2]=t; }
-function mPopAndRefill(matches){
-  matches.forEach(k=>{ const p=k.split(','); mBoard[Number(p[0])][Number(p[1])]=-1; });
-  for (let c=0;c<M_SIZE;c++){
-    const col=[];
-    for (let r=M_SIZE-1;r>=0;r--) if (mBoard[r][c]>=0) col.push(mBoard[r][c]);
-    for (let r=M_SIZE-1;r>=0;r--) mBoard[r][c]=col.length?col.shift():Math.floor(Math.random()*M_ICONS.length);
-  }
-}
-function mResolve(combo){
-  if (mOver) return;
-  const sid=mSession;
-  const matches=mFindMatches();
-  if (!matches.size){
-    mBusy=false;
-    if (mMoves<=0) mFinish();
-    return;
-  }
-  mBusy=true;
-  if (combo>1) playSound('fire'); else playSound('success');
-  mScore+=matches.size*10*combo;
-  matches.forEach(k=>{
-    const p=k.split(',');
-    const cell=document.querySelector(`.m-cell[data-r="${p[0]}"][data-c="${p[1]}"]`);
-    if (cell) cell.classList.add('pop');
-  });
-  setTimeout(()=>{
-    if (sid!==mSession || mOver) return;
-    mPopAndRefill(matches);
-    mRender();
-    mResolve(combo+1);
-  }, 230);
-}
-function mFinish(){
-  mOver=true;
-  const prev=st.matchBest||0;
-  const isNew=mScore>prev;
-  st.matchBest=Math.max(prev,mScore);
-  save();
-  const baseXP=Math.floor(mScore/100)*10;
-  playSound('fire');
-  (async ()=>{
-    let gained=0;
-    if (baseXP>0) gained=await awardXP(baseXP);
-    const ov=document.getElementById('mOverlay');
-    if (ov){
-      ov.style.display='flex';
-      ov.innerHTML=`<div style="font-size:24px;">${isNew?'🏆 Новый рекорд!':'🎮 Партия окончена'}</div>
-        <div>Очки: <b>${mScore}</b></div>
-        <div class="sub">Личный рекорд: ${st.matchBest}</div>
-        ${gained>0?`<div style="color:var(--accent);">+${gained} XP (×огонёк и бустер)</div>`:'<div class="sub">Набери 100 очков = +10 XP</div>'}
-        <button class="btn btn-primary" style="margin-top:8px;" onclick="openMatchGame()">Играть снова</button>`;
-    }
-    renderBattlePass();
-  })();
-}
-function mTS(e){
-  const cell=e.target && e.target.closest ? e.target.closest('.m-cell') : null;
-  if (!cell) return;
-  mTouch={r:Number(cell.dataset.r), c:Number(cell.dataset.c), x:e.touches[0].clientX, y:e.touches[0].clientY};
-}
-function mTE(e){
-  if (!mTouch || mBusy || mOver) return;
-  const t=e.changedTouches[0];
-  const dx=t.clientX-mTouch.x, dy=t.clientY-mTouch.y;
-  const r=mTouch.r, c=mTouch.c;
-  mTouch=null;
-  if (Math.max(Math.abs(dx),Math.abs(dy))<24) return;
-  let nr=r, nc=c;
-  if (Math.abs(dx)>Math.abs(dy)) nc+=dx>0?1:-1; else nr+=dy>0?1:-1;
-  if (nr<0||nr>=M_SIZE||nc<0||nc>=M_SIZE) return;
-  mSwapAttempt(r,c,nr,nc);
-}
-function openMatchGame(){
-  playSound('click');
-  mSession++;
-  mNewBoard();
-  mScore=0; mMoves=M_MAX_MOVES; mSel=null; mBusy=false; mOver=false; mTouch=null;
-  const ov=document.getElementById('mOverlay');
-  if (ov) ov.style.display='none';
-  const g=document.getElementById('mGrid');
-  if (g){ g.ontouchstart=mTS; g.ontouchend=mTE; }
-  document.getElementById('matchModal').classList.add('open');
-  mRender();
-}
-function closeMatchGame(){
-  mOver=true;
-  document.getElementById('matchModal').classList.remove('open');
-}
-
-/* ================= БАШНЯ (PvP-дуэль, 5 этажей) ================= */
-const TOWER_FLOORS=5;
-let towerDuel=null, towerTimer=null, towerRAF=null, towerIv=null, towerTo=null, towerMountKey='';
-function stopTowerMinigame(){
-  if (towerRAF){ cancelAnimationFrame(towerRAF); towerRAF=null; }
-  if (towerIv){ clearInterval(towerIv); towerIv=null; }
-  if (towerTo){ clearTimeout(towerTo); towerTo=null; }
-}
-function openTower(){
-  playSound('click');
-  const a=duelsCache.active;
-  if (a && a.duel_type==='tower'){ openTowerDuel(); return; }
-  if (a){ toast('Уже идёт XP-дуэль — сначала заверши её'); playSound('error'); return; }
-  const f=(duelsCache.finished && duelsCache.finished.duel_type==='tower' && !st.dismissedDuels[duelsCache.finished.id]) ? duelsCache.finished : null;
-  if (f){ openTowerDuel(); return; }
-  renderTowerPick();
-  document.getElementById('towerPickModal').classList.add('open');
-}
-function closeTowerPick(){ document.getElementById('towerPickModal').classList.remove('open'); }
-function renderTowerPick(){
-  const sel=document.getElementById('towerFriendSelect');
-  if (!sel) return;
-  const prev=sel.value;
-  sel.innerHTML='';
-  profilesCache.filter(p=>p.id!==ME.id).forEach(p=>{
-    const o=document.createElement('option');
-    o.value=p.id;
-    o.textContent=`${profileName(p)}${p.username?' (@'+p.username+')':''}`;
-    sel.appendChild(o);
-  });
-  if (prev && profilesCache.some(p=>p.id===prev)) sel.value=prev;
-}
-async function sendTowerInviteTo(targetId){
-  if (!sb){ toast('База не подключена'); playSound('error'); return; }
-  if (!targetId){ toast('Выбери друга'); playSound('error'); return; }
-  const target=profileById(targetId);
-  const r=await dbq(sb.from('duels').insert({
-    challenger_id:ME.id, challenger_name:myDisplayName(),
-    opponent_id:targetId, opponent_name:target?profileName(target):'Друг',
-    days:7, status:'pending', challenger_score:0, opponent_score:0,
-    duel_type:'tower', title:'Битва за Башню (5 этажей)'
-  }));
-  if (r.error){ toast('Не удалось создать вызов'); playSound('error'); return; }
-  closeTowerPick();
-  toast(`Вызов на Башню отправлен ${target?profileName(target):'другу'}`);
-  playSound('fire');
-  await loadDuels(); render();
-}
-async function sendTowerInvite(){
-  const sel=document.getElementById('towerFriendSelect');
-  await sendTowerInviteTo(sel && sel.value);
-}
-function openTowerDuel(){
-  const a=duelsCache.active;
-  const f=(duelsCache.finished && !st.dismissedDuels[duelsCache.finished.id]) ? duelsCache.finished : null;
-  const d=(a && a.duel_type==='tower') ? a : ((f && f.duel_type==='tower') ? f : null);
-  if (!d){ toast('Нет активной дуэли на Башне'); playSound('error'); return; }
-  playSound('click');
-  towerDuel=d;
-  towerMountKey='';
-  document.getElementById('towerModal').classList.add('open');
-  renderTower();
-  if (towerTimer) clearInterval(towerTimer);
-  towerTimer=setInterval(async ()=>{
-    if (!towerDuel || !document.getElementById('towerModal').classList.contains('open')) return;
-    await loadDuels();
-    const na=duelsCache.active, nf=duelsCache.finished;
-    const cur=(na && na.duel_type==='tower') ? na : ((nf && nf.duel_type==='tower') ? nf : null);
-    if (cur && cur.id===towerDuel.id){ towerDuel=cur; renderTower(); }
-  }, 4000);
-}
-function closeTower(){
-  towerDuel=null; towerMountKey='';
-  if (towerTimer){ clearInterval(towerTimer); towerTimer=null; }
-  stopTowerMinigame();
-  document.getElementById('towerModal').classList.remove('open');
-  render();
-}
-function towerScores(d){
-  const iAmCh=d.challenger_id===ME.id;
-  return {
-    my: Number(iAmCh?(d.challenger_score||0):(d.opponent_score||0)),
-    opp: Number(iAmCh?(d.opponent_score||0):(d.challenger_score||0)),
-    oppName: iAmCh?(d.opponent_name||'Соперник'):(d.challenger_name||'Соперник'),
-    myKey: iAmCh?'challenger_score':'opponent_score'
-  };
-}
-function renderTower(){
-  if (!towerDuel) return;
-  const d=towerDuel;
-  const race=document.getElementById('towerRace');
-  const chBox=document.getElementById('towerChallenge');
-  if (!race) return;
-  const s=towerScores(d);
-  const over=d.status==='finished'||d.status==='surrendered';
-  if (over){
-    stopTowerMinigame();
-    if (chBox) chBox.innerHTML='';
-    const won=d.status==='surrendered' ? s.my>s.opp : s.my>=s.opp;
-    race.innerHTML=`
-      <div class="tower-race"><div class="tower-side"><div class="sub">Ты</div><b>${s.my}/${TOWER_FLOORS}</b></div><div class="tower-vs">⚔️</div><div class="tower-side"><div class="sub">${escapeHtml(s.oppName)}</div><b>${s.opp}/${TOWER_FLOORS}</b></div></div>
-      <div class="rl-result">${won?'🏆 Ты первым покорил Башню! +120 XP и +1 Бонус-кейс':'😔 Соперник покорил Башню первым. В следующий раз повезёт!'}</div>`;
-    return;
-  }
-  let floors='';
-  for (let i=TOWER_FLOORS;i>=1;i--){
-    floors+=`<div class="tower-floor ${i<=s.my?'done':''} ${i===s.my+1?'current':''}"><span>${['🚪','🪜','🪟','🗼','👑'][i-1]}</span> Этаж ${i}${i===s.my+1?' — твой ход!':''}</div>`;
-  }
-  race.innerHTML=`
-    <div class="tower-race"><div class="tower-side"><div class="sub">Ты</div><b>${s.my}/${TOWER_FLOORS}</b></div><div class="tower-vs">⚔️</div><div class="tower-side"><div class="sub">${escapeHtml(s.oppName)}</div><b>${s.opp}/${TOWER_FLOORS}</b></div></div>
-    <div class="tower-floors">${floors}</div>`;
-  if (chBox){
-    const key=d.id+':'+(s.my+1);
-    if (towerMountKey!==key || !chBox.firstElementChild){
-      towerMountKey=key;
-      mountTowerFloor(s.my+1);
-    }
-  }
-}
-function towerChallengeShell(title, sub, inner){
-  return `<div class="t-ch"><div class="t-title">${title}</div><div class="sub">${sub}</div>${inner}</div>`;
-}
-function mountTowerFloor(n){
-  const box=document.getElementById('towerChallenge');
-  if (!box) return;
-  stopTowerMinigame();
-  box.innerHTML='';
-  if (n===1) towerTap(box, 1, 25, 8);
-  else if (n===2) towerTiming(box);
-  else if (n===3) towerMemory(box);
-  else if (n===4) towerReaction(box);
-  else towerTap(box, 5, 40, 10);
-}
-function towerFloorDone(n){
-  stopTowerMinigame();
-  const d=towerDuel;
-  if (!d || d.status==='finished'){ renderTower(); return; }
-  playSound('success');
-  const s=towerScores(d);
-  const ns=Math.min(TOWER_FLOORS, s.my+1);
-  d[s.myKey]=ns;
-  if (sb) dbq(sb.from('duels').update({[s.myKey]:ns}).eq('id',d.id));
-  if (ns>=TOWER_FLOORS){ towerVictory(); return; }
-  toast(`🏰 Этаж ${n} пройден!`);
-  renderTower();
-}
-async function towerVictory(){
-  const d=towerDuel;
-  if (!d || d.status==='finished'){ renderTower(); return; }
-  await dbq(sb.from('duels').update({status:'finished'}).eq('id',d.id));
-  d.status='finished';
-  await applyXP(120);
-  ME.bonus_cases=(ME.bonus_cases||0)+1;
-  if (sb) dbq(sb.from('profiles').update({bonus_cases:ME.bonus_cases}).eq('id',ME.id));
-  save(); renderBattlePass();
-  playSound('fire');
-  toast('🏆 Башня покорена! +120 XP и +1 Бонус-кейс');
-  renderTower(); render();
-}
-/* Этаж 1 и 5: скоростной тап */
-function towerTap(box, floor, goal, secs){
-  let count=0, left=secs;
-  const draw=(msg)=>{
-    box.innerHTML=towerChallengeShell(`Этаж ${floor}: ${floor===5?'Финальный спринт 🦑':'Скоростной тап ⚡'}`, `Нажми ${goal} раз за ${secs} сек`, `
-      <div class="t-count">${count}/${goal}</div>
-      <div class="sub">${msg||`Осталось: ${left} сек`}</div>
-      <button class="btn btn-primary" id="tTapBtn" style="width:100%;padding:24px;font-size:20px;margin-top:10px;">🖱️ ТАП!</button>`);
-    document.getElementById('tTapBtn').onclick=()=>{
-      if (!towerIv){
-        towerIv=setInterval(()=>{
-          left--;
-          const m=box.querySelector('.sub');
-          if (m) m.textContent=`Осталось: ${left} сек`;
-          if (left<=0){
-            clearInterval(towerIv); towerIv=null;
-            playSound('error');
-            count=0; left=secs;
-            draw('Время вышло! Попробуй снова');
-          }
-        }, 1000);
-      }
-      count++;
-      playSound('click');
-      const cEl=box.querySelector('.t-count');
-      if (cEl) cEl.textContent=`${count}/${goal}`;
-      if (count>=goal){
-        clearInterval(towerIv); towerIv=null;
-        towerFloorDone(floor);
-      }
-    };
-  };
-  draw('Первое нажатие запустит таймер');
-}
-/* Этаж 2: тайминг */
-function towerTiming(box){
-  let ok=0, pos=0, dir=1, zoneStart=0.4, zoneW=0.2, last=0;
-  function draw(msg){
-    box.innerHTML=towerChallengeShell('Этаж 2: Тайминг 🎯', 'Останови бегунок в зелёной зоне — 3 раза', `
-      <div class="t-bar"><div class="t-zone" id="tZone"></div><div class="t-runner" id="tRun"></div></div>
-      <div class="t-count">${ok}/3</div>
-      <div class="sub">${msg||''}</div>
-      <button class="btn btn-primary" style="width:100%;margin-top:10px;" id="tStopBtn">🛑 Стоп</button>`);
-    document.getElementById('tZone').style.left=(zoneStart*100)+'%';
-    document.getElementById('tZone').style.width=(zoneW*100)+'%';
-    document.getElementById('tStopBtn').onclick=stop;
-  }
-  function loop(ts){
-    if (!last) last=ts;
-    const dt=Math.min(0.05,(ts-last)/1000); last=ts;
-    pos+=dir*dt*0.9;
-    if (pos>1){ pos=1; dir=-1; }
-    if (pos<0){ pos=0; dir=1; }
-    const r=document.getElementById('tRun');
-    if (r) r.style.left=(pos*100)+'%';
-    towerRAF=requestAnimationFrame(loop);
-  }
-  function stop(){
-    if (pos>=zoneStart && pos<=zoneStart+zoneW){
-      ok++;
-      playSound('success');
-      if (ok>=3){ towerFloorDone(2); return; }
-      zoneStart=0.15+Math.random()*0.6;
-      zoneW=0.13+Math.random()*0.08;
-      last=0;
-      draw('Есть! Следующий заход');
-    } else {
-      playSound('error');
-      last=0;
-      draw('Мимо! Попробуй ещё');
-    }
-  }
-  draw('Жми «Стоп» в зелёной зоне');
-  towerRAF=requestAnimationFrame(loop);
-}
-/* Этаж 3: память */
-function towerMemory(box){
-  const seq=[];
-  for (let i=0;i<5;i++){
-    let v;
-    do { v=Math.floor(Math.random()*9); } while (v===seq[seq.length-1]);
-    seq.push(v);
-  }
-  let playing=true, idx=0;
-  function draw(msg){
-    box.innerHTML=towerChallengeShell('Этаж 3: Память 🧠', 'Повтори последовательность из 5 плиток', `
-      <div class="sub" id="tMemMsg">${msg}</div>
-      <div class="t-mem">${Array.from({length:9},(_,i)=>`<div class="t-mem-tile" data-i="${i}"></div>`).join('')}</div>`);
-    box.querySelectorAll('.t-mem-tile').forEach(t=>{
-      t.onclick=()=>tap(Number(t.dataset.i));
-    });
-  }
-  function light(i, dur){
-    const t=box.querySelector(`.t-mem-tile[data-i="${i}"]`);
-    if (!t) return;
-    t.classList.add('lit');
-    playSound('click');
-    setTimeout(()=>t.classList.remove('lit'), dur);
-  }
-  function playback(fail){
-    playing=true; idx=0;
-    draw(fail?'Неверно! Смотри снова...':'Смотри внимательно...');
-    seq.forEach((v,k)=>setTimeout(()=>{ if (towerDuel) light(v,400); }, 600+k*550));
-    setTimeout(()=>{
-      if (!towerDuel) return;
-      playing=false;
-      const m=document.getElementById('tMemMsg');
-      if (m) m.textContent='Твой ход: повтори последовательность';
-    }, 600+seq.length*550);
-  }
-  function tap(i){
-    if (playing) return;
-    light(i,200);
-    if (seq[idx]===i){
-      idx++;
-      if (idx>=seq.length) towerFloorDone(3);
-    } else {
-      playSound('error');
-      playback(true);
-    }
-  }
-  playback(false);
-}
-/* Этаж 4: реакция */
-function towerReaction(box){
-  let armed=false, t0=0;
-  function draw(state,msg){
-    box.innerHTML=towerChallengeShell('Этаж 4: Реакция ⚡', 'Нажми на поле, как только оно станет зелёным (< 0.45 сек)', `
-      <div class="t-react ${state}" id="tReact">${msg}</div>`);
-    const r=document.getElementById('tReact');
-    r.onclick=()=>{
-      if (!armed) return;
-      const dt=(Date.now()-t0)/1000;
-      armed=false;
-      if (dt<0.45){ towerFloorDone(4); }
-      else {
-        playSound('error');
-        draw('idle',`Медленно: ${dt.toFixed(2)} сек. Готовься...`);
-        arm();
-      }
-    };
-  }
-  function arm(){
-    if (towerTo) clearTimeout(towerTo);
-    towerTo=setTimeout(()=>{
-      if (!towerDuel) return;
-      armed=true; t0=Date.now();
-      playSound('message');
-      const r=document.getElementById('tReact');
-      if (r){ r.classList.remove('idle'); r.classList.add('go'); r.textContent='ЖМИ!'; }
-    }, 800+Math.random()*2200);
-  }
-  draw('idle','Готовься...');
-  arm();
-}
 /* Списание XP (например, восстановление огонька) с пересчётом уровня */
 async function spendXP(amount){
   amount = Math.max(0, Math.round(amount || 0));
@@ -2545,7 +2112,6 @@ async function spendXP(amount){
   ME.xp = Math.max(0, (ME.xp || 0) - amount);
   ME.level = levelFromXP(ME.xp);
   if (sb) await dbq(sb.from('profiles').update({xp:ME.xp, level:ME.level}).eq('id',ME.id));
-  await addDuelXP(-amount);
   return amount;
 }
 
@@ -2573,7 +2139,6 @@ const CATS = [
   {id:14, c:'Текст', type:'text',  t:'Мысль или совет для друзей',                 h:'Запиши текстом', p:20},
   {id:15, c:'Текст', type:'text',  t:'План на завтра',                             h:'Запиши текстом', p:20}
 ];
-const TASK_XP_FRIEND = 15; /* базовый XP за задание от друга (награду выбирает отправитель: 25/50/100) */
 
 const DEEDS = [
   {c:'Люди',t:'Помог пожилому',h:'Фото помощи',p:100},
@@ -2621,10 +2186,8 @@ const DEFAULT_STATE = {
   fire: { streak:0, lastCheckinDate:null, pausedUntil:null, lastDayOffAt:null, deadAt:null, restoredAt:null },
   inv: { owned:[], frame:null, nick:null, shelf:[] },
   shieldUntil: 0,
-  boosterUntil: 0,
-  matchBest: 0,
   ratingScope: 'friends',
-  checkScope: 'all',
+  peopleTab: 'all',
   readAt: {},
   tasksDate: null,
   dismissedDuels: {}
@@ -2660,8 +2223,6 @@ function mergeState(saved) {
 
 let st = mergeState(JSON.parse(localStorage.getItem('ci_v7') || 'null'));
 let aDCat = 'Все', pending = null;
-let duelPick = { friend: null, days: null };
-let missionPick = { hours: 24, reward: 100, targetId: null };
 let activeChatUserId = null;
 let dbReady = false;
 
@@ -2670,11 +2231,13 @@ let profilesCache = [];
 let myFriendsCache = [];
 let subsCache = [];
 let commentsCache = {};
-let duelsCache = { pending:null, active:null, finished:null };
 let tasksCache = { incoming:[], mine:[] };
 let chatCache = {};
 let lastMsgCache = {};
 let reactionsCache = {};
+let followsCache = [];   /* {follower_id, followee_id} */
+let giftsCache = [];     /* подарки Корон */
+let orderTargetId = null;
 
 const save = () => localStorage.setItem('ci_v7', JSON.stringify(st));
 const toast = m => {
@@ -2695,10 +2258,9 @@ function fmtDateTime(ts){ const d=new Date(ts); return String(d.getDate()).padSt
 function fmtDur(sec){ const s=Math.max(0,Math.round(sec)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
 
-/* ================= ПРОФИЛИ И ДРУЗЬЯ (Supabase) ================= */
+/* ================= ПРОФИЛИ (Supabase) ================= */
 function profileById(id){ return profilesCache.find(p=>p.id===id) || null; }
 function profileName(p){ return (p && (p.first_name || p.username)) || 'Игрок'; }
-function isMyFriend(id){ return myFriendsCache.includes(id); }
 
 async function loadProfiles(){
   if (!sb) return;
@@ -2720,9 +2282,10 @@ async function loadProfiles(){
     if (dbShelf.length) st.inv.shelf = dbShelf.slice(0,3);
     const dbShield = mine.fire_shield_until ? new Date(mine.fire_shield_until).getTime() : 0;
     if (dbShield > (st.shieldUntil||0)) st.shieldUntil = dbShield;
-    const dbBooster = mine.xp_booster_until ? new Date(mine.xp_booster_until).getTime() : 0;
-    if (dbBooster > (st.boosterUntil||0)) st.boosterUntil = dbBooster;
     if (!ME.fire_streak && mine.fire_streak) ME.fire_streak = mine.fire_streak;
+    /* Новая экономика: Stars и Короны */
+    ME.stars = (mine.stars_balance !== undefined && mine.stars_balance !== null) ? mine.stars_balance : (ME.stars||0);
+    ME.crowns_count = mine.crowns_count || 0;
     save();
   }
 }
@@ -2731,25 +2294,6 @@ async function loadFriends(){
   if (!sb) return;
   const r = await dbq(sb.from('friendships').select('*').eq('user_id',ME.id));
   myFriendsCache = (r.data || []).map(x=>x.friend_id);
-}
-
-async function addFriend(userId){
-  if (!sb || userId===ME.id) return;
-  if (myFriendsCache.includes(userId)) { render(); return; }
-  const r = await dbq(sb.from('friendships').insert({user_id:ME.id, friend_id:userId, status:'accepted'}));
-  if (!r.error){
-    myFriendsCache.push(userId);
-    render();
-    const p = profileById(userId);
-    toast(`${p?profileName(p):'Друг'} добавлен в друзья`);
-  }
-}
-
-async function removeFriend(userId){
-  if (!sb) return;
-  await dbq(sb.from('friendships').delete().eq('user_id',ME.id).eq('friend_id',userId));
-  myFriendsCache = myFriendsCache.filter(x=>x!==userId);
-  render(); toast('Удалён из друзей');
 }
 
 /* ================= ОГОНЁК ================= */
@@ -2844,9 +2388,6 @@ function openScreen(id){
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
   const target=document.getElementById('s-'+id);
   if (target) target.classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
-  const todayBtn=document.querySelector('.dock .nav-btn');
-  if (todayBtn && (id==='plan'||id==='history')) todayBtn.classList.add('active');
   render();
 }
 
@@ -2877,217 +2418,6 @@ async function claimWake(){
   st.wClaim=true; fireRegisterAction(); save();
   await awardXP(10, true);
   render(); toast('+10 XP за подъём!'); playSound('success');
-}
-
-/* ================= XP В ДУЭЛЬ ================= */
-/* Зачёт XP в активную дуэль */
-async function addDuelXP(pts){
-  const d=duelsCache.active;
-  if (!d || !pts || !sb) return;
-  if (d.ends_at && new Date(d.ends_at).getTime() <= Date.now()) return;
-  try {
-    if (d.challenger_id===ME.id){
-      d.challenger_score=(d.challenger_score||0)+pts;
-      await dbq(sb.from('duels').update({challenger_score:d.challenger_score}).eq('id',d.id));
-    } else if (d.opponent_id===ME.id){
-      d.opponent_score=(d.opponent_score||0)+pts;
-      await dbq(sb.from('duels').update({opponent_score:d.opponent_score}).eq('id',d.id));
-    }
-  } catch(e){ dbErr(e); }
-}
-
-/* ================= ДУЭЛИ (Supabase: duels) ================= */
-async function loadDuels(){
-  if (!sb) return;
-  const r = await dbq(sb.from('duels').select('*').or(`challenger_id.eq.${ME.id},opponent_id.eq.${ME.id}`).order('created_at',{ascending:false}).limit(30));
-  const rows = r.data || [];
-  duelsCache.pending = rows.find(d=>d.status==='pending' && d.opponent_id===ME.id) || null;
-  duelsCache.active = rows.find(d=>d.status==='active') || null;
-  duelsCache.finished = rows.find(d=>d.status==='surrendered' || d.status==='finished') || null;
-}
-function openDuelPickFriend(){
-  duelPick.friend=null; duelPick.days=null;
-  document.getElementById('duelSearch').value='';
-  renderDuelFriends();
-  document.getElementById('duelPickModal').classList.add('open');
-}
-function closeDuelPick(){ document.getElementById('duelPickModal').classList.remove('open'); }
-function closeDuelDuration(){ document.getElementById('duelDurationModal').classList.remove('open'); }
-function renderDuelFriends(){
-  const list=document.getElementById('duelFriendsList');
-  if (!list) return;
-  const q=(document.getElementById('duelSearch').value||'').toLowerCase();
-  list.innerHTML='';
-  const filtered=profilesCache.filter(p=>p.id!==ME.id && ((p.first_name||'').toLowerCase().includes(q) || (p.username||'').toLowerCase().includes(q)));
-  if (!filtered.length){ list.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Никого не нашли. Пригласите друзей в TikiDon!</div>'; return; }
-  filtered.forEach(p=>{
-    const row=document.createElement('div');
-    row.className='friend-row';
-    row.onclick=()=>onPickFriend(p.id);
-    const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(profileName(p)[0]);
-    row.innerHTML=`
-      <div class="friend-av clickable-av ${frameClassOf(p.id)}" onclick="event.stopPropagation(); openPlayerCard('${p.id}')">${av}</div>
-      <div class="friend-info">
-        <div class="friend-name clickable-nick ${nickClassOf(p.id)}" onclick="event.stopPropagation(); openPlayerCard('${p.id}')">${escapeHtml(profileName(p))}</div>
-        <div class="friend-tag">${p.username?'@'+escapeHtml(p.username)+' · ':''}LVL ${p.level||levelFromXP(p.xp||0)} · ${p.xp||0} XP</div>
-      </div>
-      <div class="friend-go">Выбрать →</div>
-    `;
-    list.appendChild(row);
-  });
-}
-function onPickFriend(id){
-  const p=profileById(id); if (!p) return;
-  closeDuelPick();
-  const a=duelsCache.active;
-  if (a && (a.challenger_id===id || a.opponent_id===id)){ toast('Уже идёт дуэль'); return; }
-  duelPick.friend=p; duelPick.days=null;
-  document.getElementById('duelDurationOpponent').textContent=`Вызываешь ${profileName(p)}. На сколько?`;
-  document.querySelectorAll('.duration-opt').forEach(el=>el.classList.remove('active'));
-  document.getElementById('duelSendBtn').disabled=true;
-  document.getElementById('duelDurationModal').classList.add('open');
-}
-function pickDuration(days){
-  if (!duelPick.friend) return;
-  duelPick.days=days;
-  document.querySelectorAll('.duration-opt').forEach(el=>el.classList.toggle('active', Number(el.dataset.days)===days));
-  document.getElementById('duelSendBtn').disabled=false;
-}
-async function sendDuelInvite(){
-  if (!duelPick.friend||!duelPick.days){toast('Выбери длительность');return;}
-  if (!sb){ toast('База не подключена'); playSound('error'); return; }
-  const f=duelPick.friend, days=duelPick.days;
-  const btn=document.getElementById('duelSendBtn'); if (btn) btn.disabled=true;
-  const r=await dbq(sb.from('duels').insert({
-    challenger_id:ME.id, challenger_name:myDisplayName(),
-    opponent_id:f.id, opponent_name:profileName(f),
-    days:days, status:'pending', challenger_score:0, opponent_score:0
-  }));
-  if (btn) btn.disabled=false;
-  closeDuelDuration();
-  if (!r.error){
-    toast(`Вызов отправлен ${profileName(f)}`);
-    await loadDuels(); render();
-  }
-}
-async function acceptDuel(){
-  const d=duelsCache.pending; if (!d) return;
-  if (duelsCache.active){ toast('Уже есть дуэль'); return; }
-  const r=await dbq(sb.from('duels').update({status:'active', ends_at:new Date(Date.now()+d.days*86400000).toISOString()}).eq('id',d.id));
-  if (!r.error){ toast('Вызов принят!'); playSound('fire'); await loadDuels(); render(); }
-}
-async function declineDuel(){
-  const d=duelsCache.pending; if (!d) return;
-  await dbq(sb.from('duels').update({status:'declined'}).eq('id',d.id));
-  await loadDuels(); render(); toast('Отклонено'); playSound('error');
-}
-function openSurrender(){ document.getElementById('surrenderModal').classList.add('open'); }
-function closeSurrender(){ document.getElementById('surrenderModal').classList.remove('open'); }
-async function confirmSurrender(){
-  const d=duelsCache.active; if (!d){ closeSurrender(); return; }
-  await dbq(sb.from('duels').update({status:'surrendered'}).eq('id',d.id));
-  closeSurrender(); await loadDuels(); render(); toast('Вы сдались');
-}
-async function dismissFinishedDuel(){
-  const f=duelsCache.finished;
-  if (f){ st.dismissedDuels[f.id]=true; save(); }
-  const a=duelsCache.active;
-  if (a && a.ends_at && new Date(a.ends_at).getTime()<=Date.now()){
-    await dbq(sb.from('duels').update({status:'finished'}).eq('id',a.id));
-  }
-  await loadDuels(); render();
-}
-function renderIncomingDuel(){
-  const box=document.getElementById('incomingDuelBox');
-  if (!box) return;
-  const d=duelsCache.pending;
-  if (!d){box.innerHTML='';return;}
-  box.innerHTML=`
-    <div class="incoming-card">
-      <div class="incoming-title">⚔️ Входящий вызов</div>
-      <div class="incoming-sub"><b>${escapeHtml(d.challenger_name||'Игрок')}</b> ${d.duel_type==='tower'?'вызывает на Битву за Башню (5 этажей) 🏰':`бросает вызов на ${d.days} дн.`}</div>
-      <div class="incoming-actions">
-        <button class="btn btn-primary" onclick="acceptDuel()">Принять</button>
-        <button class="btn btn-ghost" onclick="declineDuel()">Отклонить</button>
-      </div>
-    </div>
-  `;
-}
-function renderActiveDuel(){
-  const box=document.getElementById('activeDuelBox');
-  if (!box) return;
-  const a=duelsCache.active;
-  const f=(duelsCache.finished && !st.dismissedDuels[duelsCache.finished.id]) ? duelsCache.finished : null;
-  if (!a && !f){ box.innerHTML=''; return; }
-  const now=Date.now();
-  let duel=null, iAmChallenger=true;
-  if (a){ duel=a; iAmChallenger=a.challenger_id===ME.id; }
-  else { duel=f; iAmChallenger=duel.challenger_id===ME.id; }
-  /* Дуэль-башня отображается отдельным виджетом */
-  if (duel.duel_type==='tower'){
-    const s=towerScores(duel);
-    const over=!a || duel.status==='finished' || duel.status==='surrendered';
-    const won=duel.status==='surrendered' ? !iAmChallenger : s.my>=s.opp;
-    box.innerHTML=`
-      <div class="duel-widget">
-        <div class="duel-head"><div class="duel-head-title">🏰 Битва за Башню</div><div class="duel-head-timer">${over?(won?'🏆 Победа!':'😔 Поражение'):'Идёт гонка'}</div></div>
-        <div class="duel-status ${(!over&&s.my>=s.opp)||over&&won?'lead':'behind'}">Ты: ${s.my}/${TOWER_FLOORS} · ${escapeHtml(s.oppName)}: ${s.opp}/${TOWER_FLOORS}</div>
-        <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="openTowerDuel()">🏰 ${over?'Смотреть итог':'Открыть башню'}</button>
-      </div>
-    `;
-    return;
-  }
-  const my=iAmChallenger?(duel.challenger_score||0):(duel.opponent_score||0);
-  const opp=iAmChallenger?(duel.opponent_score||0):(duel.challenger_score||0);
-  const oppName=iAmChallenger?(duel.opponent_name||'Соперник'):(duel.challenger_name||'Соперник');
-  const endsMs=duel.ends_at?new Date(duel.ends_at).getTime():0;
-  const over=!a || (endsMs && now>=endsMs);
-  if (over){
-    const won=duel.status==='surrendered' ? !iAmChallenger : my>=opp;
-    box.innerHTML=`
-      <div class="duel-widget">
-        <div class="duel-head"><div class="duel-head-title">⚔️ Дуэль завершена</div><div class="duel-head-timer">${won?'🏆 Победа!':'😔 Поражение'}</div></div>
-        <div class="duel-status ${won?'lead':'behind'}">${won?`Ты выиграл (+${Math.max(0,my-opp)} XP)`:`Соперник выиграл (+${Math.max(0,opp-my)} XP)`}</div>
-        <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="dismissFinishedDuel()">Закрыть</button>
-      </div>
-    `;
-    return;
-  }
-  const total=Math.max(my,opp,1);
-  const myPct=(my/total)*100;
-  const oppPct=(opp/total)*100;
-  const diff=my-opp;
-  let statusCls='equal', statusText='Ничья';
-  if (diff>0){statusCls='lead';statusText=`Ты впереди на ${diff} XP`;}
-  else if (diff<0){statusCls='behind';statusText=`Соперник впереди на ${-diff} XP`;}
-  const leftMs=endsMs-now;
-  const daysLeft=Math.floor(leftMs/86400000);
-  const hoursLeft=Math.floor((leftMs%86400000)/3600000);
-  const myPhoto=myPhotoUrl();
-  const myAvHtml = myPhoto ? `<img src="${myPhoto}" alt="">` : myAvatarLetter();
-  const oppProfile=profileById(iAmChallenger?duel.opponent_id:duel.challenger_id);
-  const oppAvHtml = oppProfile && oppProfile.avatar_url ? `<img src="${oppProfile.avatar_url}" alt="">` : escapeHtml(oppName[0]);
-  box.innerHTML=`
-    <div class="duel-widget">
-      <div class="duel-head"><div class="duel-head-title">⚔️ Дуэль с ${escapeHtml(oppName)}</div><div class="duel-head-timer">${daysLeft} дн. ${hoursLeft} ч.</div></div>
-      <div class="duel-status ${statusCls}">${statusText}</div>
-      <div class="duel-lane">
-        <div class="duel-av duel-av-a">${myAvHtml}</div>
-        <div class="duel-lane-body">
-          <div class="duel-lane-top"><span class="duel-lane-name">${escapeHtml(myDisplayName())}</span><span class="duel-lane-score a">${my} XP</span></div>
-          <div class="duel-bar"><div class="duel-bar-fill duel-bar-a" style="width:${myPct}%;"></div></div>
-        </div>
-      </div>
-      <div class="duel-lane">
-        <div class="duel-av duel-av-b">${oppAvHtml}</div>
-        <div class="duel-lane-body">
-          <div class="duel-lane-top"><span class="duel-lane-name">${escapeHtml(oppName)}</span><span class="duel-lane-score b">${opp} XP</span></div>
-          <div class="duel-bar"><div class="duel-bar-fill duel-bar-b" style="width:${oppPct}%;"></div></div>
-        </div>
-      </div>
-      <button class="btn btn-danger btn-sm duel-surrender" onclick="openSurrender()">🏳️ Сдаться</button>
-    </div>
-  `;
 }
 
 /* ================= ОТЧЁТЫ / ЛЕНТА (Supabase: submissions) ================= */
@@ -3212,13 +2542,11 @@ function closeFs() {
 function renderAuthorRow(v) {
   const p=profileById(v.user_id);
   const isMe=v.user_id===ME.id;
-  const isFriend=isMyFriend(v.user_id);
+  const following=isFollowingUser(v.user_id);
   const avHtml=(p && p.avatar_url) ? `<img src="${p.avatar_url}" alt="">` : escapeHtml((v.user_name||'?')[0]);
   let action='';
-  if (!isMe && !isFriend) {
-    action=`<div class="author-add"><button onclick="addFriend('${v.user_id}')">+ В друзья</button></div>`;
-  } else if (!isMe && isFriend) {
-    action=`<div class="author-add"><button class="added">В друзьях ✓</button></div>`;
+  if (!isMe) {
+    action=`<div class="author-add"><button class="${following?'added':''}" onclick="toggleFollowUser('${v.user_id}')">${following?'Вы подписаны ✓':'+ Подписаться'}</button></div>`;
   }
   const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить отчёт" style="margin-left:${action?'6px':'auto'};" onclick="adminDelete('submission','${v.id}')">🗑️</button>` : '';
   const safeId=String(v.user_id).replace(/'/g,"\\'");
@@ -3255,11 +2583,11 @@ async function toggleReaction(vid, emoji){
     if (!r.error && r.data){
       reactionsCache[vid] = (reactionsCache[vid] || []).concat([r.data]);
       playSound('click');
-      /* +5 XP за первую реакцию на пост друга */
+      /* Честная экономика: реакция от РЕАЛЬНОГО игрока приносит АВТОРУ +1 XP */
       const v = subsCache.find(x=>x.id === vid);
-      if (!hadAny && v && v.user_id !== ME.id){
-        await awardXP(5, true);
-        toast('+5 XP за реакцию на пост друга');
+      if (v && v.user_id !== ME.id){
+        await grantXPToPlayer(v.user_id, 1);
+        floatEmoji(emojiToChar(emoji), null, true);
       }
     } else {
       playSound('error');
@@ -3267,27 +2595,20 @@ async function toggleReaction(vid, emoji){
   }
   render();
 }
-function renderVerificationCard(v, compact) {
-  const isMe=v.user_id===ME.id;
-  const statusHtml=`<span class="result-badge ok">✅ Засчитано · +${v.points || 0} XP</span>`;
-  const fireN=reactionCountFor(v,'fire'), laughN=reactionCountFor(v,'laugh'), clapN=reactionCountFor(v,'clap');
-  const reactionsHtml=`<div class="vote-row">
-    <button class="vote-btn vote-believe" onclick="toggleReaction('${v.id}','fire')">🔥 ${fireN}</button>
-    <button class="vote-btn" onclick="toggleReaction('${v.id}','laugh')" style="border-color:var(--accent-2);color:var(--accent-2);">😂 ${laughN}</button>
-    <button class="vote-btn vote-disbelieve" onclick="toggleReaction('${v.id}','clap')" style="border-color:var(--accent);color:var(--accent);">👏 ${clapN}</button>
-  </div>`;
-  const isText=v.media_type==='text';
-  return `<div class="item" style="flex-direction:column;align-items:flex-start;">
-    ${renderAuthorRow(v)}
-    ${isText?'':`<div style="font-weight:700;font-size:13px;width:100%;">${escapeHtml(v.title||'')}</div>`}
-    ${isText?textPostHtml(v):mediaHtml(v)}
-    <div style="margin-top:4px;">${statusHtml}</div>
-    ${reactionsHtml}
-    ${renderCommentsBlock(v)}
-  </div>`;
-}
+function emojiToChar(e){ return e==='laugh' ? '😂' : e==='clap' ? '👏' : '🔥'; }
 
-/* Архив автора: одобренные отчёты за последние 30 дней */
+function inviteFriend() {
+  const link = 'https://t.me/TikiDonApp_bot/app';
+  if (tg && tg.openTelegramLink) {
+    try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Присоединяйся к TikiDon — трекер дисциплины!')); }
+    catch(e){ if (navigator.clipboard) navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(link);
+    toast('Ссылка-приглашение скопирована');
+  } else {
+    toast('Ссылка: ' + link);
+  }
+}
 async function openAuthorArchive(userId, userName) {
   const box=document.getElementById('fsModal');
   document.getElementById('fsTitle').textContent=`Архив: ${userName} (30 дней)`;
@@ -3306,7 +2627,7 @@ async function openAuthorArchive(userId, userName) {
   }
   content.innerHTML=rows.map(h=>`
     <div class="item" style="width:90vw;max-width:420px;flex-direction:column;align-items:flex-start;margin-bottom:8px;background:var(--surface);">
-      <div style="font-weight:700;font-size:13px;">${escapeHtml(h.title||'')} · +${h.points} XP</div>
+      <div style="font-weight:700;font-size:13px;">${escapeHtml(h.title||'')}${h.points?` · +${h.points} XP`:''}</div>
       <div class="sub">${fmtDateTime(new Date(h.created_at).getTime())}</div>
       ${h.media_url? (h.media_type==='video'?`<video class="feed-video" src="${h.media_url}" controls muted playsinline preload="metadata"></video>`:`<img src="${h.media_url}" class="feed-img" loading="lazy">`) : ''}
     </div>
@@ -3335,7 +2656,8 @@ function getUnreadCount(friendId){
   return msgRowsCache.filter(m=>m.from_id===friendId && m.to_id===ME.id && new Date(m.created_at).getTime()>lastSeen).length;
 }
 function getTotalUnread(){
-  return myFriendsCache.reduce((sum,fid)=>sum+getUnreadCount(fid),0);
+  const ids=Array.from(new Set([...myFriendsCache, ...followsCache.filter(f=>f.follower_id===ME.id).map(f=>f.followee_id), ...followsCache.filter(f=>f.followee_id===ME.id).map(f=>f.follower_id)]));
+  return ids.reduce((sum,fid)=>sum+getUnreadCount(fid),0);
 }
 function updateUnreadBadges(){
   const badge=document.getElementById('friendsNavBadge');
@@ -3418,7 +2740,9 @@ function renderChatList() {
   const box=document.getElementById('chatList');
   if (!box) return;
   box.innerHTML='';
-  const friends=myFriendsCache.map(profileById).filter(Boolean);
+  /* Чаты доступны со всеми, с кем есть подписка или дружба */
+  const chatIds=Array.from(new Set([...myFriendsCache, ...followsCache.filter(f=>f.follower_id===ME.id).map(f=>f.followee_id), ...followsCache.filter(f=>f.followee_id===ME.id).map(f=>f.follower_id)]));
+  const friends=chatIds.map(profileById).filter(Boolean);
   if (!friends.length) { box.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Добавь друзей, чтобы начать переписку</div>'; return; }
   friends.forEach(f=>{
     const last=lastMsgCache[f.id]||null;
@@ -3527,10 +2851,10 @@ function renderBattlePass(){
   const barEl=document.getElementById('bpBarFill');
   if (barEl) barEl.style.width=Math.min(100, inLvl)+'%';
   const txtEl=document.getElementById('bpXpText');
-  if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня · множитель огонька ×${streakMultiplier().toFixed(1)}${boosterActive()?' · ⚡ бустер ×1.5':''}`;
+  if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня`;
   /* Огонёк встроен в карточку профиля */
   const pf=document.getElementById('profFire');
-  if (pf) pf.textContent=`🔥 ${st.fire.streak||0} ${pluralDays(st.fire.streak||0)} · множитель ×${streakMultiplier().toFixed(1)} XP`;
+  if (pf) pf.textContent=`🔥 ${st.fire.streak||0} ${pluralDays(st.fire.streak||0)} подряд`;
   /* Полка трофеев в профиле */
   const psh=document.getElementById('profShelf');
   if (psh){
@@ -3550,27 +2874,69 @@ function renderBattlePass(){
   if (tb) tb.textContent=ME.bonus_cases || 0;
   const tbs=document.getElementById('tileBoosts');
   const tbc=document.getElementById('tileBonusCard');
-  if (tbc) tbc.classList.toggle('boost-on', shieldActive()||boosterActive());
+  if (tbc) tbc.classList.toggle('boost-on', shieldActive());
   if (tbs){
     if (shieldActive()) tbs.textContent='🧊 Щит огонька активен';
-    else if (boosterActive()){
-      const left=Math.max(0, st.boosterUntil-Date.now());
-      const hh=Math.floor(left/3600000), mm=Math.floor((left%3600000)/60000);
-      tbs.textContent=`⚡ Бустер ×1.5 · ${hh}:${String(mm).padStart(2,'0')}`;
-    } else tbs.textContent='Щит и бустеры';
+    else tbs.textContent='Щит огонька и бусты';
+  }
+  /* Статистика автора: подписчики/подписки/короны/stars */
+  const sf=document.getElementById('statFollowers');
+  if (sf) sf.textContent=countFollowers(ME.id);
+  const sfg=document.getElementById('statFollowing');
+  if (sfg) sfg.textContent=countFollowing(ME.id);
+  const sc=document.getElementById('statCrowns');
+  if (sc) sc.textContent=ME.crowns_count || 0;
+  const ss=document.getElementById('statStars');
+  if (ss) ss.textContent=ME.stars || 0;
+  /* Топ-3 спонсора: кто подарил больше всего Корон */
+  const sp=document.getElementById('sponsorsBox');
+  if (sp){
+    const bySender={};
+    giftsCache.filter(g=>g.receiver_id===ME.id && g.gift_type==='crown').forEach(g=>{
+      bySender[g.sender_id]=(bySender[g.sender_id]||0)+1;
+    });
+    const top=Object.keys(bySender).sort((a,b)=>bySender[b]-bySender[a]).slice(0,3);
+    if (!top.length){
+      sp.innerHTML='<div class="sub" style="text-align:center;padding:8px;">Пока никто не подарил Корону</div>';
+    } else {
+      sp.innerHTML=top.map((uid,i)=>{
+        const p=profileById(uid);
+        const name=p?profileName(p):'Игрок';
+        const av=p&&p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(name[0]);
+        return `<div class="sponsor-row"><div class="sub" style="width:18px;font-weight:800;">${i+1}</div><div class="sponsor-av">${av}</div><div style="flex:1;min-width:0;"><div class="friend-name clickable-nick ${nickClassOf(uid)}" onclick="openPlayerCard('${uid}')">${escapeHtml(name)}</div></div><div class="friend-go">👑 ${bySender[uid]}</div></div>`;
+      }).join('');
+    }
+  }
+  /* Архив подвигов: сетка моих постов */
+  const ag=document.getElementById('archiveGrid');
+  if (ag){
+    const list=myApprovedSubs();
+    const ac=document.getElementById('archiveCount');
+    if (ac) ac.textContent=String(list.length);
+    if (!list.length){
+      ag.innerHTML='<div class="sub" style="grid-column:1/-1;text-align:center;padding:10px;">Выполняй задания — посты появятся здесь</div>';
+    } else {
+      ag.innerHTML=list.slice(0,30).map(h=>{
+        const kind=h.kind==='deed'?'подвиг':(h.kind==='mission'?'заказ':'пост');
+        let inner='';
+        if (h.media_url){
+          inner = h.media_type==='video'
+            ? `<video src="${h.media_url}" muted playsinline preload="metadata" loading="lazy"></video>`
+            : `<img src="${h.media_url}" alt="" loading="lazy">`;
+        } else {
+          inner='<div class="arch-text">📝</div>';
+        }
+        const safeUrl=(h.media_url||'').replace(/'/g,"\\'");
+        const safeTitle=(h.title||'').replace(/'/g,"\\'");
+        return `<div class="archive-cell" onclick="openFullscreen('${safeUrl}','${h.media_type==='video'?'video':'image'}',${h.duration_sec||0},'${safeTitle}')">${inner}<span class="arch-kind">${kind}</span></div>`;
+      }).join('');
+    }
   }
 }
-/* Вкладка «Игры»: рекорд Три в ряд */
-function renderGames(){
-  const g=document.getElementById('gcBest');
-  if (g) g.textContent='Рекорд: '+(st.matchBest||0);
-}
-/* Главный хаб: профиль, огонёк, игры, дуэли */
+/* Профиль блогера: статистика, спонсоры, архив */
 function renderToday() {
   resetDailyTasks();
   renderBattlePass();
-  renderIncomingDuel();
-  renderActiveDuel();
 }
 /* Вкладка «Задание»: задачи на сегодня (видео/фото/текст) */
 function renderTasks() {
@@ -3586,12 +2952,12 @@ function renderTasks() {
     const el=document.createElement('div');
     el.className='item'+(t.d?' done':'');
     let btnHtml;
-    if (t.d) btnHtml='<span class="pts-pill">Сдано · +'+t.p+' XP</span>';
+    if (t.d) btnHtml='<span class="pts-pill">Опубликовано</span>';
     else if (paused) btnHtml=`<button class="btn btn-primary btn-sm" disabled>${btnLabel}</button>`;
     else if (taskType==='video') btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'video')">Снять</button>`;
     else if (taskType==='photo') btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'photo')">Фото</button>`;
     else btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTextTask(${i})">Написать</button>`;
-    el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Видео'?'🎥 ':t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · множитель ×${streakMultiplier().toFixed(1)}</div><span class="pts-pill">+${t.p} XP</span></div>${btnHtml}`;
+    el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Видео'?'🎥 ':t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · 🔥 Сцена: XP приносят реакции игроков</div></div>${btnHtml}`;
     list.appendChild(el);
   });
   const prog=document.getElementById('progTxt');
@@ -3600,7 +2966,14 @@ function renderTasks() {
   if (deedBtn) {
     deedBtn.disabled=paused;
     deedBtn.style.opacity=paused?'0.4':'';
-    deedBtn.textContent=paused?'⚡ Недоступно в выходной':'⚡ + Внезапный подвиг (до +150 XP)';
+    deedBtn.textContent=paused?'⚡ Недоступно в выходной':'⚡ + Внезапный подвиг (публикация на Сцену)';
+  }
+  /* Бейдж вкладки: доступные задачи + входящие платные заказы */
+  const badge=document.getElementById('missionNavBadge');
+  if (badge){
+    const total=(st.tasks.length-done)+(tasksCache.incoming||[]).length;
+    badge.textContent=total>99?'99+':String(total);
+    badge.style.display=total>0?'block':'none';
   }
 }
 
@@ -3659,7 +3032,7 @@ function tmHandleFile(inputEl){
       ? `<video src="${url}" controls muted playsinline style="width:100%;max-height:240px;border-radius:14px;background:#000;"></video>`
       : `<img src="${url}" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;" alt="">`;
     const xp = tmPending.mode==='video' ? 50 : 35;
-    document.getElementById('tmSendBtn').textContent=`📤 Отправить в ленту (+${xp} XP ×множитель)`;
+    document.getElementById('tmSendBtn').textContent='📤 Опубликовать на Сцену';
     document.getElementById('tmPick').style.display='none';
     document.getElementById('tmPreview').style.display='';
   };
@@ -3756,16 +3129,17 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   let metaTitle='', metaPoints=0, kind='task', taskId=null;
   if (meta.m==='t'){
     const t=st.tasks[meta.i];
-    /* Мгновенный зачёт: XP задания × множитель огонька */
+    /* Публикация на Сцену: XP НЕ начисляется — его приносят реакции и Короны реальных игроков */
     metaTitle=t?t.t:'Задача';
-    metaPoints=Math.round((t?t.p:0)*streakMultiplier());
+    metaPoints=0;
     kind='task';
   } else if (meta.m==='d'){
     metaTitle='Подвиг: '+meta.t;
-    metaPoints=Math.round((meta.p||0)*streakMultiplier());
+    metaPoints=0;
     kind='deed';
   } else if (meta.m==='mission'){
-    metaTitle='Задание от '+meta.fromName+': '+meta.text; metaPoints=meta.reward; kind='mission'; taskId=meta.taskId;
+    /* Платный заказ от подписчика: +10 XP исполнителю */
+    metaTitle='Заказ от '+meta.fromName+': '+meta.text; metaPoints=10; kind='mission'; taskId=meta.taskId;
   }
   /* Любой отчёт засчитывается мгновенно и попадает в общую ленту */
   const r=await dbq(sb.from('submissions').insert({
@@ -3784,19 +3158,22 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     const t=st.tasks[meta.i];
     if (t) t.d=true;
     fireRegisterAction();
-    toast(`Засчитано мгновенно: +${metaPoints} XP!`);
+    toast('Опубликовано на Сцену! Реакции игроков принесут XP');
   } else if (meta.m==='d'){
-    toast(`Подвиг засчитан: +${metaPoints} XP!`);
+    toast('Подвиг опубликован на Сцене!');
   } else if (meta.m==='mission'){
     await dbq(sb.from('friend_tasks').update({status:'done', media_url:mediaUrl, media_type:mediaType, submission_id:v.id}).eq('id',meta.id));
     await loadFriendTasks();
-    toast('Задание от друга выполнено!');
   }
   pending=null;
   if (inputEl) inputEl.value='';
   save();
-  /* Начисление опыта (единая точка: applyXP сам заносит XP в активную дуэль) */
-  await applyXP(metaPoints);
+  /* XP начисляется только за платные задания (+10); посты XP не дают */
+  if (metaPoints > 0){
+    await applyXP(metaPoints);
+    toast(`Заказ выполнен: +${metaPoints} XP!`);
+    playSound('fire');
+  }
   await loadSubmissions();
   render();
 }
@@ -3813,7 +3190,7 @@ function renderDeeds(){
   const dl=document.getElementById('deedList'); dl.innerHTML='';
   DEEDS.filter(x=>aDCat==='Все'||x.c===aDCat).forEach(d=>{
     const r=document.createElement('div'); r.className='item';
-    r.innerHTML=`<div style="flex:1;"><div class="item-title">${d.t}</div><div class="sub">📸 ${d.h}</div><span class="pts-pill">+${d.p} XP</span></div><button class="btn btn-primary btn-sm" onclick="pickDeedPhoto('${d.t.replace(/'/g,"\\'")}',${d.p})">📷</button>`;
+    r.innerHTML=`<div style="flex:1;"><div class="item-title">${d.t}</div><div class="sub">📸 ${d.h}</div><span class="pts-pill">🔥 Сцена</span></div><button class="btn btn-primary btn-sm" onclick="pickDeedPhoto('${d.t.replace(/'/g,"\\'")}',${d.p})">📷</button>`;
     dl.appendChild(r);
   });
 }
@@ -3825,7 +3202,7 @@ function openTextTask(i){
   const t=st.tasks[i];
   if (!t) return;
   pendingTextTask={i, t};
-  document.getElementById('textTaskTitle').textContent=t.t+' · +'+t.p+' XP (× множитель огонька)';
+  document.getElementById('textTaskTitle').textContent=t.t+' · публикация на Сцену (XP приносят реакции игроков)';
   document.getElementById('textTaskInput').value='';
   document.getElementById('textTaskModal').classList.add('open');
 }
@@ -3840,11 +3217,11 @@ async function submitTextTask(){
   if (!txt || txt.length<5){ toast('Минимум 5 символов'); return; }
   if (!sb){ toast('База не подключена'); playSound('error'); return; }
   const t=pendingTextTask.t;
-  const gained=Math.round((t.p||0)*streakMultiplier());
+  /* Публикация на Сцену без XP — XP приносят реакции и Короны */
   const r=await dbq(sb.from('submissions').insert({
     user_id:ME.id, user_name:myDisplayName(),
     title:t.t+': '+txt.slice(0,200),
-    points:gained, media_url:null, media_type:'text', duration_sec:0,
+    points:0, media_url:null, media_type:'text', duration_sec:0,
     kind:'task', task_id:String(t.id), status:'approved'
   }).select().single());
   if (r.error || !r.data){
@@ -3859,140 +3236,438 @@ async function submitTextTask(){
   closeTextTask();
   inp.value='';
   save();
-  toast('Отправлено в ленту!');
-  await applyXP(gained);
+  toast('Опубликовано на Сцену! Реакции игроков принесут XP');
   await loadSubmissions();
   render();
 }
 
-/* ================= ПРОВЕРКА (живая лента из submissions) ================= */
-function setCheckScope(scope, el) {
-  st.checkScope=scope;
-  document.querySelectorAll('#checkScopeChips .chip').forEach(x=>x.classList.remove('active'));
-  if (el) el.classList.add('active');
-  save(); renderCheckTab();
-}
-function renderCheckTab(){
-  const el=document.getElementById('checkFeedAll');
-  if (!el) return;
-  el.innerHTML='';
-  document.querySelectorAll('#checkScopeChips .chip').forEach(x=>{
-    x.classList.toggle('active', x.dataset.scope===(st.checkScope||'all'));
-  });
-  /* История: мои отчёты за 30 дней (перенесена из отдельной вкладки) */
-  if (st.checkScope==='history'){
-    renderHistoryInto(el);
-    return;
-  }
-  /* Единая лента: друзья / мои / все */
-  let list=subsCache.slice();
-  if (st.checkScope==='friends') {
-    list=list.filter(v=>isMyFriend(v.user_id));
-  } else if (st.checkScope==='mine') {
-    list=list.filter(v=>v.user_id===ME.id);
-  }
-  if (!list.length) {
-    el.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Лента пуста. Сдай первое задание!</div>';
-    return;
-  }
-  list.forEach(v=>{
-    const d=document.createElement('div');
-    d.innerHTML=renderVerificationCard(v, false);
-    el.appendChild(d.firstElementChild);
-  });
-}
-/* История отчётов (30 дней) — внутри вкладки «Лента» */
-function renderHistoryInto(box){
-  const list=myApprovedSubs();
-  if (!list.length){ box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Пока пусто — сдай первое задание</div>'; return; }
-  list.forEach(h=>{
-    const el=document.createElement('div');
-    el.className='history-item';
-    el.onclick=()=>{
-      if (h.media_url) openFullscreen(h.media_url, h.media_type, h.duration_sec, h.title);
-    };
-    let media='';
-    if (h.media_url) {
-      if (h.media_type==='video') {
-        const badge=h.duration_sec?`<span class="duration-badge">${fmtDur(h.duration_sec)}</span>`:'';
-        media=`<div class="media-wrap" style="width:64px;flex-shrink:0;"><video src="${h.media_url}" class="history-media" muted playsinline preload="metadata" style="width:64px;height:64px;"></video>${badge}</div>`;
-      } else {
-        media=`<img src="${h.media_url}" class="history-media" alt="" loading="lazy">`;
-      }
-    } else {
-      media=`<div class="history-media" style="display:flex;align-items:center;justify-content:center;font-size:22px;">📝</div>`;
-    }
-    const kindLabel=h.kind==='deed'?'подвиг':(h.kind==='mission'?'задание':'отчёт');
-    el.innerHTML=`${media}<div class="history-body"><div class="history-title">${escapeHtml(h.title||'')}</div><div class="history-meta">${fmtDateTime(new Date(h.created_at).getTime())} · ${kindLabel}</div><div class="history-points">+${h.points} XP</div></div>`;
-    box.appendChild(el);
-  });
-}
+/* ================= СЦЕНА (Живой Стол Лиги) ================= */
+const BOT_NAMES=['Тайлер','Мия','Рекс','Луна','Джокер','Ася','Брут','Ника','Гоша','Вега'];
+const BOT_AVATARS=['🤖','🦁','🐼','🦊','🐨','🐯','🦉','🐙','🐸','🦄'];
+let stageList=[], stageIdx=0, stageTimerIv=null, stageLeft=20, botReactionIv=null;
+const STAGE_ROTATE_SEC=20;
 
-/* ================= РЕЙТИНГ (сортировка по XP Баттл Пасса) ================= */
-function setRatingScope(s, el){
-  st.ratingScope=s;
-  document.querySelectorAll('#ratingScopeChips .chip').forEach(x=>x.classList.remove('active'));
-  if (el) el.classList.add('active'); save(); renderRating();
+function stageLeagues(){
+  return [
+    {min:1,  t:'Новичок', i:'🪵'},
+    {min:10, t:'Бронза',  i:'🥉'},
+    {min:25, t:'Серебро', i:'🥈'},
+    {min:40, t:'Золото',  i:'🥇'},
+    {min:60, t:'Алмаз',   i:'💎'},
+    {min:80, t:'Титан',   i:'🔥'},
+    {min:100,t:'Легенда', i:'👑'}
+  ];
 }
-function renderRating(){
-  document.querySelectorAll('#ratingScopeChips .chip').forEach(x=>{
-    x.classList.toggle('active', x.dataset.scope===(st.ratingScope||'friends'));
-  });
-  const scope=st.ratingScope||'friends';
-  let pool;
-  if (scope==='friends'){
-    pool=myFriendsCache.map(profileById).filter(Boolean);
+function myLeagueLevel(){ return ME.level || levelFromXP(ME.xp||0) || 1; }
+function stageLeagueBounds(){
+  const lvl=myLeagueLevel();
+  const L=stageLeagues();
+  let cur=L[0], next=null;
+  L.forEach((r,i)=>{ if (lvl>=r.min) { cur=r; next=L[i+1]||null; } });
+  return {cur, next};
+}
+/* Очередь Сцены: посты игроков моей лиги; boosted_until > now — первыми */
+function buildStageList(){
+  const {cur}=stageLeagueBounds();
+  const myLvl=myLeagueLevel();
+  const leagueIds=profilesCache.filter(p=>{
+    const lv=p.level || levelFromXP(p.xp||0);
+    let lo=cur.min, hi=Infinity;
+    const L=stageLeagues(); const idx=L.findIndex(x=>x.t===cur.t);
+    if (idx>-1 && L[idx+1]) hi=L[idx+1].min-1;
+    return lv>=lo && lv<=hi;
+  }).map(p=>p.id);
+  const now=Date.now();
+  stageList=subsCache
+    .filter(v=>leagueIds.includes(v.user_id) && v.status==='approved')
+    .sort((a,b)=>{
+      const ab=(a.boosted_until && new Date(a.boosted_until).getTime()>now)?1:0;
+      const bb=(b.boosted_until && new Date(b.boosted_until).getTime()>now)?1:0;
+      if (ab!==bb) return bb-ab;
+      return new Date(b.created_at).getTime()-new Date(a.created_at).getTime();
+    });
+  if (stageIdx>=stageList.length) stageIdx=0;
+}
+function renderScene(){
+  buildStageList();
+  const {cur,next}=stageLeagueBounds();
+  const lt=document.getElementById('stageLeagueTitle');
+  if (lt) lt.textContent=`${cur.i} ${cur.t}`;
+  const lx=document.getElementById('stageLeagueXp');
+  if (lx) lx.textContent=`${ME.xp||0} XP · LVL ${myLeagueLevel()}`;
+  const fill=document.getElementById('stageBarFill');
+  const prog=document.getElementById('stageLeagueProgress');
+  if (next){
+    const span=(next.min-cur.min)*XP_PER_LEVEL;
+    const have=(myLeagueLevel()-cur.min)*XP_PER_LEVEL + (ME.xp % XP_PER_LEVEL);
+    if (fill) fill.style.width=Math.min(100, Math.round(have/span*100))+'%';
+    if (prog) prog.textContent=`${Math.min(have,span)} / ${span} XP до стола «${next.i} ${next.t}»`;
   } else {
-    pool=profilesCache.filter(p=>p.id!==ME.id);
+    if (fill) fill.style.width='100%';
+    if (prog) prog.textContent='Высший стол — ты на вершине!';
   }
-  pool=pool.map(p=>({id:p.id, name:profileName(p), avatar_url:p.avatar_url, xp:p.xp||0, lvl:p.level||levelFromXP(p.xp||0), me:false}));
+  renderTableNow();
+  renderStageCard();
+  startStageTimer();
+}
+/* Блок «За столом сейчас»: реальные игроки лиги + боты-зрители до 8 мест */
+function renderTableNow(){
+  const box=document.getElementById('tableNow');
+  if (!box) return;
+  const {cur}=stageLeagueBounds();
+  const myLvl=myLeagueLevel();
+  const L=stageLeagues(); const idx=L.findIndex(x=>x.t===cur.t);
+  const hi=L[idx+1]?L[idx+1].min-1:Infinity;
+  const real=profilesCache.filter(p=>{
+    const lv=p.level || levelFromXP(p.xp||0);
+    return lv>=cur.min && lv<=hi;
+  }).slice(0,6);
+  let html='';
+  /* Я — первый за столом */
+  const meAv=ME.avatar_url?`<img src="${ME.avatar_url}" alt="">`:escapeHtml(myAvatarLetter());
+  html+=`<div class="table-av online clickable-av ${frameClassOf(ME.id)}" onclick="openPlayerCard('${ME.id}')" title="Вы">${meAv}</div>`;
+  real.filter(p=>p.id!==ME.id).forEach(p=>{
+    const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(profileName(p)[0]);
+    html+=`<div class="table-av online clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')" title="${escapeHtml(profileName(p))}">${av}</div>`;
+  });
+  /* Боты-зрители: заполняем стол минимум до 6 участников */
+  const need=Math.max(0, 6-1-Math.max(0, real.length-1));
+  for (let i=0;i<need && i<8;i++){
+    html+=`<div class="table-av bot" title="Зритель">${BOT_AVATARS[(i+st.fire.streak)%BOT_AVATARS.length]}</div>`;
+  }
+  html+=`<span class="table-count">${1+Math.max(0,real.length-1)+need} за столом</span>`;
+  box.innerHTML=html;
+}
+/* Центральная карточка выступления */
+function renderStageCard(){
+  const box=document.getElementById('stageCard');
+  if (!box) return;
+  if (!stageList.length){
+    box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Стол пока тихий... Выполни задание во вкладке 🎯 Задание — и выйди на Сцену первым!</div>';
+    const subBtn=document.getElementById('stageSubBtn');
+    if (subBtn) subBtn.style.display='none';
+    return;
+  }
+  const v=stageList[stageIdx];
+  const p=profileById(v.user_id);
+  const isMe=v.user_id===ME.id;
+  const name=p?profileName(p):(v.user_name||'Игрок');
+  const av=p&&p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(name[0]);
+  const now=Date.now();
+  const boosted=v.boosted_until && new Date(v.boosted_until).getTime()>now;
+  const shelf=shelfOf(v.user_id).slice(0,3);
+  let shelfHtml='';
+  for (let i=0;i<3;i++){
+    const it=shelf[i]?itemById(shelf[i]):null;
+    shelfHtml+=it?`<div class="shelf-slot filled inv-r-${it.rarity}">${it.icon}</div>`:'<div class="shelf-slot"></div>';
+  }
+  let media='';
+  if (v.media_url){
+    if (v.media_type==='video'){
+      media=`<div class="stage-media"><video src="${v.media_url}" controls muted playsinline preload="metadata"></video></div>`;
+    } else {
+      media=`<div class="stage-media" onclick="openFullscreen('${v.media_url.replace(/'/g,"\\'")}','image',0,'${(v.title||'').replace(/'/g,"\\'")}')"><img src="${v.media_url}" alt=""></div>`;
+    }
+  } else {
+    media=textPostHtml(v);
+  }
+  const fireN=reactionCountFor(v,'fire'), laughN=reactionCountFor(v,'laugh'), clapN=reactionCountFor(v,'clap');
+  const subCount=countFollowers(v.user_id);
+  const isFollowing=isFollowingUser(v.user_id);
+  box.innerHTML=`
+    ${boosted?'<div style="margin-bottom:8px;"><span class="stage-boosted">🚀 НА СЦЕНЕ ВНЕ ОЧЕРЕДИ</span></div>':''}
+    <div class="stage-head">
+      <div class="stage-av clickable-av ${frameClassOf(v.user_id)}" onclick="openPlayerCard('${v.user_id}')">${av}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="stage-nick clickable-nick ${nickClassOf(v.user_id)}" onclick="openPlayerCard('${v.user_id}')">${escapeHtml(name)}${isMe?' <span class="sub">(ты)</span>':''}</div>
+        <div class="stage-task">🎯 ${escapeHtml(v.title||'Выступление')}</div>
+        <div class="stage-shelf">${shelfHtml}</div>
+      </div>
+    </div>
+    ${media}
+    <div class="sub" style="margin-top:8px;">🔥 ${fireN} · 😂 ${laughN} · 👏 ${clapN} · реакция = +1 XP автору</div>
+  `;
+  const subBtn=document.getElementById('stageSubBtn');
+  if (subBtn){
+    subBtn.style.display='';
+    if (isMe){ subBtn.style.display='none'; }
+    else {
+      subBtn.innerHTML = isFollowing
+        ? `✓ Вы подписаны<small>${subCount} подписчиков</small>`
+        : `➕ Подписаться<small>${subCount} подписчиков</small>`;
+      subBtn.classList.toggle('subscribed', isFollowing);
+    }
+  }
+}
+function startStageTimer(){
+  if (stageTimerIv) { clearInterval(stageTimerIv); stageTimerIv=null; }
+  stageLeft=STAGE_ROTATE_SEC;
+  const label=document.getElementById('stageTimerLabel');
+  const bar=document.getElementById('stageTimerBar');
+  if (label) label.textContent='Выступление · 20 сек';
+  if (bar) bar.style.width='100%';
+  stageTimerIv=setInterval(()=>{
+    if (!document.getElementById('s-check') || !document.getElementById('s-check').classList.contains('active')){
+      clearInterval(stageTimerIv); stageTimerIv=null; return;
+    }
+    stageLeft--;
+    if (bar) bar.style.width=Math.max(0, stageLeft/STAGE_ROTATE_SEC*100)+'%';
+    if (label) label.textContent=`Выступление · ${stageLeft} сек`;
+    if (stageLeft<=0){ stageNext(); }
+  }, 1000);
+  /* Боты-зрители: живая активность без XP */
+  if (botReactionIv) { clearInterval(botReactionIv); botReactionIv=null; }
+  botReactionIv=setInterval(()=>{
+    if (!stageList.length) return;
+    if (Math.random()<0.55){
+      const emojis=['🔥','👏','😂'];
+      const e=emojis[Math.floor(Math.random()*emojis.length)];
+      const botIdx=Math.floor(Math.random()*BOT_NAMES.length);
+      floatEmoji(e, 30+Math.floor(Math.random()*40), false, BOT_NAMES[botIdx]);
+      /* Виртуальный счётчик (боты не пишут в БД и не дают XP) */
+      const v=stageList[stageIdx];
+      if (v){
+        const key=e==='🔥'?'fire':e==='😂'?'laugh':'clap';
+        reactionsCache[v.id]=(reactionsCache[v.id]||[]).concat([{id:'bot_'+Date.now()+'_'+Math.random(), user_id:'bot_'+botIdx, emoji:key}]);
+        const card=document.querySelector('.stage-card .sub');
+        if (card && stageList.length){
+          const f=(reactionsCache[v.id]||[]).filter(r=>r.emoji==='fire').length;
+          const l=(reactionsCache[v.id]||[]).filter(r=>r.emoji==='laugh').length;
+          const c=(reactionsCache[v.id]||[]).filter(r=>r.emoji==='clap').length;
+          card.textContent=`🔥 ${f} · 😂 ${l} · 👏 ${c} · реакция = +1 XP автору`;
+        }
+      }
+    }
+  }, 6000);
+}
+function stageNext(){
+  if (!stageList.length) return;
+  stageIdx=(stageIdx+1)%stageList.length;
+  playSound('click');
+  renderStageCard();
+  startStageTimer();
+}
+/* Реакция со Сцены: +1 XP автору от реального игрока + летящие смайлы */
+async function stageReact(emoji){
+  const v=stageList[stageIdx];
+  if (!v) return;
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  if (v.user_id===ME.id){ toast('Это твой пост — реагируют зрители'); return; }
+  const existing=myReactionIdFor(v, emoji);
+  if (existing){
+    await dbq(sb.from('reactions').delete().eq('id',existing));
+    reactionsCache[v.id]=(reactionsCache[v.id]||[]).filter(x=>x.id!==existing);
+    playSound('click');
+  } else {
+    const r=await dbq(sb.from('reactions').insert({submission_id:v.id, user_id:ME.id, emoji}).select().single());
+    if (!r.error && r.data){
+      reactionsCache[v.id]=(reactionsCache[v.id]||[]).concat([r.data]);
+      playSound('click');
+      floatEmoji(emojiToChar(emoji), null, true);
+      await grantXPToPlayer(v.user_id, 1);
+      toast('Реакция отправлена: автору +1 XP');
+    } else playSound('error');
+  }
+  renderStageCard();
+}
+/* Подписка через таблицу follows */
+function countFollowers(uid){
+  return followsCache.filter(f=>f.followee_id===uid).length;
+}
+function countFollowing(uid){
+  return followsCache.filter(f=>f.follower_id===uid).length;
+}
+function isFollowingUser(uid){
+  return followsCache.some(f=>f.follower_id===ME.id && f.followee_id===uid);
+}
+async function toggleFollowUser(uid){
+  if (!sb || uid===ME.id) return;
+  if (!profilesCache.some(p=>p.id===uid)){ toast('Профиль не найден'); return; }
+  const ex=followsCache.find(f=>f.follower_id===ME.id && f.followee_id===uid);
+  if (ex){
+    await dbq(sb.from('follows').delete().eq('id',ex.id));
+    followsCache=followsCache.filter(f=>f.id!==ex.id);
+    toast('Вы отписались');
+  } else {
+    const r=await dbq(sb.from('follows').insert({follower_id:ME.id, followee_id:uid}).select().single());
+    if (!r.error && r.data){ followsCache.push(r.data); playSound('success'); toast('Вы подписались!'); }
+  }
+  render();
+}
+function stageToggleFollow(){
+  const v=stageList[stageIdx];
+  if (v) toggleFollowUser(v.user_id);
+}
+/* Летящие смайлы (базовый слой); fromScene=true — от центра карточки */
+function floatEmoji(ch, leftPct, fromScene, who){
+  const el=document.createElement('div');
+  el.className='float-emoji';
+  el.textContent=ch;
+  const left = leftPct!=null ? leftPct : (fromScene?50:20+Math.floor(Math.random()*60));
+  el.style.left=left+'vw';
+  if (who) el.title=who;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1700);
+}
+/* ================= ПОДАРОК «КОРОНА» (50 Stars → +10 XP автору) ================= */
+async function giveCrown(){
+  const v=stageList[stageIdx];
+  if (!v){ toast('Нет поста на Сцене'); return; }
+  if (v.user_id===ME.id){ toast('Себе Корону не подарить 🙂'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  if ((ME.stars||0) < 50){
+    toast('Нужно 50 ⭐ — пополни баланс в профиле');
+    playSound('error');
+    openStarsModal();
+    return;
+  }
+  await spendStars(50);
+  const p=profileById(v.user_id);
+  await dbq(sb.from('gifts').insert({
+    sender_id:ME.id, sender_name:myDisplayName(),
+    receiver_id:v.user_id, post_id:v.id,
+    gift_type:'crown', xp_awarded:10, stars_spent:50
+  }));
+  /* Получатель: +1 Корона и +10 XP */
+  const recv=profileById(v.user_id);
+  if (recv){
+    recv.crowns_count=(recv.crowns_count||0)+1;
+    await dbq(sb.from('profiles').update({crowns_count:recv.crowns_count}).eq('id',recv.id));
+  }
+  await grantXPToPlayer(v.user_id, 10);
+  await loadGifts();
+  showCrownFx(`Корона подарена ${p?profileName(p):'игроку'}! +10 XP`);
+  playSound('fire');
+  render();
+}
+function showCrownFx(text){
+  const fx=document.getElementById('crownFx');
+  const t=document.getElementById('crownFxText');
+  if (!fx) return;
+  if (t) t.textContent=text||'Корона подарена! +10 XP автору';
+  fx.classList.remove('open');
+  void fx.offsetWidth;
+  fx.classList.add('open');
+  setTimeout(()=>fx.classList.remove('open'), 2300);
+}
+/* ================= STARS: баланс, магазин, списание ================= */
+async function loadGifts(){
+  if (!sb) return;
+  const r=await dbq(sb.from('gifts').select('*').order('created_at',{ascending:false}).limit(200));
+  giftsCache=r.data||[];
+}
+async function spendStars(amount){
+  amount=Math.round(amount||0);
+  if (amount<=0) return false;
+  if ((ME.stars||0) < amount){ toast('Недостаточно Stars'); playSound('error'); return false; }
+  ME.stars=(ME.stars||0)-amount;
+  if (sb) await dbq(sb.from('profiles').update({stars_balance:ME.stars}).eq('id',ME.id));
+  save(); renderBattlePass();
+  return true;
+}
+async function addStars(amount){
+  amount=Math.round(amount||0);
+  if (amount<=0) return;
+  ME.stars=(ME.stars||0)+amount;
+  if (sb) await dbq(sb.from('profiles').update({stars_balance:ME.stars}).eq('id',ME.id));
+  save(); renderBattlePass();
+  toast(`+${amount} ⭐ Stars!`);
+  playSound('success');
+}
+function openStarsModal(){
+  playSound('click');
+  const b=document.getElementById('starsBalanceLabel');
+  if (b) b.textContent=String(ME.stars||0);
+  document.getElementById('starsModal').classList.add('open');
+}
+function closeStarsModal(){ document.getElementById('starsModal').classList.remove('open'); }
+function buyStarsPack(amount, label){
+  playSound('fire');
+  addStars(amount);
+  toast(`Пакет «${label}» зачислен: +${amount} ⭐`);
+  const b=document.getElementById('starsBalanceLabel');
+  if (b) b.textContent=String(ME.stars||0);
+}
+/* 🚀 Буст Сцены: мой последний пост — в начало очереди на 15 минут (boosted_until) */
+async function boostLatestSubmission(){
+  const mine=subsCache.filter(v=>v.user_id===ME.id && v.status==='approved')
+    .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+  if (!mine.length){ toast('Сначала опубликуй пост на Сцене'); return null; }
+  const until=new Date(Date.now()+15*60000).toISOString();
+  if (sb) await dbq(sb.from('submissions').update({boosted_until:until}).eq('id',mine[0].id));
+  mine[0].boosted_until=until;
+  return mine[0];
+}
+async function boostMyPost(){
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  if (!(await spendStars(50))) return;
+  const v=await boostLatestSubmission();
+  if (v){
+    playSound('fire');
+    toast('🚀 Твой пост выйдет на Сцене первым на 15 минут!');
+    await loadSubmissions();
+    render();
+  } else {
+    /* Возврат Stars, если бустить нечего */
+    await addStars(50);
+  }
+}
+/* ================= РЕЙТИНГ (модалка: Лиги + Короны) ================= */
+function crownsCountFor(uid){
+  return giftsCache.filter(g=>g.gift_type==='crown' && g.receiver_id===uid).length;
+}
+function openRatingModal(){
+  playSound('click');
+  renderRatingModal();
+  document.getElementById('ratingModal').classList.add('open');
+}
+function closeRatingModal(){ document.getElementById('ratingModal').classList.remove('open'); }
+function renderRatingModal(){
+  const box=document.getElementById('ratingModalBody');
+  if (!box) return;
+  const pool=profilesCache.map(p=>({id:p.id, name:profileName(p), avatar_url:p.avatar_url, xp:p.xp||0, lvl:p.level||levelFromXP(p.xp||0), me:p.id===ME.id}));
   pool.push({id:ME.id, name:myDisplayName(), avatar_url:ME.avatar_url, xp:ME.xp||0, lvl:ME.level||levelFromXP(ME.xp||0), me:true});
-  const list=pool.sort((a,b)=>b.xp-a.xp);
-  const idx=list.findIndex(x=>x.me);
-  const hintEl=document.getElementById('ratingHint');
-  if (hintEl) {
-    if (idx===0) hintEl.textContent='Вы лидируете по опыту!';
-    else hintEl.textContent=`До 1 места не хватает ${list[0].xp-list[idx].xp+1} XP`;
-  }
-  const pod=document.getElementById('podium'); pod.innerHTML='';
+  const list=pool.sort((a,b)=> (b.xp-a.xp) || (crownsCountFor(b.id)-crownsCountFor(a.id)));
+  const lgFor=lvl=>leagueFor(lvl);
+  /* Подиум */
+  let html='<div class="podium">';
   [1,0,2].forEach(i=>{
     const p=list[i]; if (!p) return;
-    const pl=i+1;
-    const lg=leagueFor(p.lvl);
-    const myStreak=(st && st.fire && st.fire.streak) || 0;
-    const fireTxt=p.me && myStreak>0 ? ` · 🔥 ${myStreak}` : '';
-    const d=document.createElement('div'); d.className=`pod pod-${pl}`;
+    const pl=i+1, lg=lgFor(p.lvl);
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`:escapeHtml(p.name[0]);
-    d.innerHTML=`<div class="pod-av clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">${av}</div><div class="clickable-nick ${nickClassOf(p.id)}" style="font-size:12px;font-weight:700;margin-bottom:4px;cursor:pointer;" onclick="openPlayerCard('${p.id}')">#${pl} · ${pl===1?'👑 ':''}${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div><div style="font-weight:800;font-size:15px;">${p.xp} XP</div></div>`;
-    pod.appendChild(d);
+    html+=`<div class="pod pod-${pl}"><div class="pod-av clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">${av}</div><div class="clickable-nick ${nickClassOf(p.id)}" style="font-size:12px;font-weight:700;margin-bottom:4px;cursor:pointer;" onclick="openPlayerCard('${p.id}')">#${pl} · ${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">${lg.i} ${lg.t}</div><div style="font-weight:800;font-size:15px;">${p.xp} XP</div><div class="sub">👑 ${crownsCountFor(p.id)}</div></div></div>`;
   });
-  const lb=document.getElementById('lbList'); lb.innerHTML='';
-  const myStreak=(st && st.fire && st.fire.streak) || 0;
+  html+='</div>';
+  /* Полный список */
   list.forEach((p,i)=>{
     if (i<3) return;
-    const lg=leagueFor(p.lvl);
-    const d=document.createElement('div'); d.className='friend-row';
+    const lg=lgFor(p.lvl);
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(p.name[0]);
-    const fireTxt=p.me && myStreak>0 ? ` · 🔥 ${myStreak} ${pluralDays(myStreak)}` : '';
-    d.innerHTML=`<div class="friend-av clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">${av}</div><div class="friend-info"><div class="friend-name clickable-nick ${nickClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">#${i+1} · ${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="friend-tag">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div></div><div class="friend-go">${p.xp} XP</div>`;
-    lb.appendChild(d);
+    const following=isFollowingUser(p.id);
+    html+=`<div class="friend-row">
+      <div class="friend-av clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">${av}</div>
+      <div class="friend-info" onclick="openPlayerCard('${p.id}')">
+        <div class="friend-name clickable-nick ${nickClassOf(p.id)}">#${i+1} · ${escapeHtml(p.name)}${p.me?' (вы)':''}</div>
+        <div class="friend-tag">${lg.i} ${lg.t} · ${p.xp} XP · 👑 ${crownsCountFor(p.id)}</div>
+      </div>
+      ${p.me?'':`<button class="btn ${following?'btn-ghost':'btn-primary'} btn-sm" onclick="toggleFollowUser('${p.id}')">${following?'✓':'＋'}</button>`}
+    </div>`;
   });
-  const tb=document.getElementById('tiersBox'); tb.innerHTML='';
-  const curLvl=ME.level||levelFromXP(ME.xp||0);
-  const BP_LEAGUES=[
-    {min:1,t:'Новичок',i:'🪵'},{min:10,t:'Бронза',i:'🥉'},{min:25,t:'Серебро',i:'🥈'},
-    {min:40,t:'Золото',i:'🥇'},{min:60,t:'Алмаз',i:'💎'},{min:80,t:'Титан',i:'🔥'},{min:100,t:'Легенда TikiDon',i:'👑'}
-  ];
-  BP_LEAGUES.forEach((r,ri)=>{
-    const next=BP_LEAGUES[ri+1]?BP_LEAGUES[ri+1].min:Infinity;
+  /* Лиги */
+  const curLvl=myLeagueLevel();
+  html+='<div class="sub" style="margin:14px 0 8px;">Столы Лиг:</div><div class="tier-grid">';
+  stageLeagues().forEach((r,ri)=>{
+    const next=stageLeagues()[ri+1]?stageLeagues()[ri+1].min:Infinity;
     const on=curLvl>=r.min && curLvl<next;
-    const d=document.createElement('div'); d.className='tier-card'+(on?' on':'');
-    d.innerHTML=`<div style="font-size:14px;font-weight:700;">${r.i} ${r.t}</div><div class="sub">LVL ${r.min}+</div>`;
-    tb.appendChild(d);
+    html+=`<div class="tier-card${on?' on':''}"><div style="font-size:14px;font-weight:700;">${r.i} ${r.t}</div><div class="sub">LVL ${r.min}+</div></div>`;
   });
+  html+='</div>';
+  box.innerHTML=html;
 }
 
-/* ================= ЗАДАНИЯ ДРУГУ (Supabase: friend_tasks) ================= */
+/* ================= ПЛАТНЫЕ ЗАКАЗЫ (Supabase: friend_tasks, 50 Stars → +10 XP) ================= */
+const PAID_TASK_COST = 50;
+const PAID_TASK_XP = 10;
 async function loadFriendTasks(){
   if (!sb) return;
   const r=await dbq(sb.from('friend_tasks').select('*').or(`from_id.eq.${ME.id},to_id.eq.${ME.id}`).order('created_at',{ascending:false}).limit(50));
@@ -4000,71 +3675,87 @@ async function loadFriendTasks(){
   tasksCache.incoming=rows.filter(t=>t.to_id===ME.id && ['pending','active','submitted'].includes(t.status));
   tasksCache.mine=rows.filter(t=>t.from_id===ME.id).slice(0,20);
 }
-function setMissionHours(h, el){
-  missionPick.hours=h;
-  document.querySelectorAll('#missionDurationChips .chip').forEach(x=>x.classList.remove('active'));
-  if (el) el.classList.add('active');
+function openOrderTaskModal(targetId){
+  playSound('click');
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  orderTargetId=targetId||null;
+  const sel=document.getElementById('orderTaskSelect');
+  if (sel){
+    const prev=orderTargetId;
+    sel.innerHTML='';
+    profilesCache.filter(p=>p.id!==ME.id).forEach(p=>{
+      const o=document.createElement('option');
+      o.value=p.id;
+      o.textContent=`${profileName(p)}${p.username?' (@'+p.username+')':''}`;
+      sel.appendChild(o);
+    });
+    if (prev && profilesCache.some(p=>p.id===prev)) sel.value=prev;
+    sel.onchange=()=>{ orderTargetId=sel.value; updateOrderTaskUI(); };
+  }
+  const ta=document.getElementById('orderTaskText');
+  if (ta) ta.value='';
+  updateOrderTaskUI();
+  document.getElementById('orderTaskModal').classList.add('open');
 }
-function setMissionReward(r, el){
-  missionPick.reward=r;
-  document.querySelectorAll('#missionRewardChips .chip').forEach(x=>x.classList.remove('active'));
-  if (el) el.classList.add('active');
+function updateOrderTaskUI(){
+  const bal=document.getElementById('orderTaskBalance');
+  if (bal) bal.textContent=`${ME.stars||0} ⭐`;
+  const warn=document.getElementById('orderTaskWarn');
+  const send=document.getElementById('orderTaskSendBtn');
+  const ok=(ME.stars||0)>=PAID_TASK_COST;
+  if (warn) warn.style.display=ok?'none':'block';
+  if (send) send.disabled=!ok;
 }
-function renderMissionFriendSelect(){
-  const sel=document.getElementById('missionFriendSelect');
-  if (!sel) return;
-  const prev=sel.value;
-  sel.innerHTML='';
-  profilesCache.filter(p=>p.id!==ME.id).forEach(p=>{
-    const o=document.createElement('option');
-    o.value=p.id;
-    o.textContent=`${profileName(p)}${p.username?' (@'+p.username+')':''}`;
-    sel.appendChild(o);
-  });
-  if (prev && profilesCache.some(p=>p.id===prev)) sel.value=prev;
-  if (sel.options.length) missionPick.targetId=sel.value;
-  sel.onchange=()=>{missionPick.targetId=sel.value;};
-}
-async function createMission(){
-  if (fireIsPaused()){toast('Недоступно в выходной');return;}
-  if (!sb){toast('База не подключена');playSound('error');return;}
-  const targetId=document.getElementById('missionFriendSelect').value;
-  const text=(document.getElementById('missionText').value||'').trim();
-  if (!targetId){toast('Выбери друга');return;}
-  if (!text){toast('Опиши задание');return;}
-  /* Максимум 2 активных задания от одного игрока в день */
+function closeOrderTaskModal(){ document.getElementById('orderTaskModal').classList.remove('open'); }
+async function createPaidTask(){
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  const sel=document.getElementById('orderTaskSelect');
+  const targetId=orderTargetId||(sel&&sel.value);
+  const text=(document.getElementById('orderTaskText').value||'').trim();
+  if (!targetId){ toast('Выбери игрока'); return; }
+  if (!text){ toast('Опиши задание'); return; }
+  if ((ME.stars||0) < PAID_TASK_COST){
+    toast('Недостаточно Stars — пополни баланс'); playSound('error');
+    updateOrderTaskUI(); return;
+  }
+  /* Максимум 2 активных заказа в день */
   const dayStart=parseKey(mskTodayKey()).getTime();
   const createdToday=(tasksCache.mine||[]).filter(t=>t.status!=='done' && new Date(t.created_at).getTime()>=dayStart).length;
-  if (createdToday>=2){ toast('Максимум 2 активных задания в день'); playSound('error'); return; }
+  if (createdToday>=2){ toast('Максимум 2 активных заказа в день'); playSound('error'); return; }
+  /* Списание Stars отправителя */
+  if (!(await spendStars(PAID_TASK_COST))) return;
   const target=profileById(targetId);
   const r=await dbq(sb.from('friend_tasks').insert({
-    from_id:ME.id, from_name:myDisplayName(), to_id:targetId, to_name:target?profileName(target):'Друг',
-    body:text, hours:missionPick.hours, reward:missionPick.reward, status:'pending',
-    expires_at:new Date(Date.now()+missionPick.hours*3600000).toISOString()
+    from_id:ME.id, from_name:myDisplayName(), to_id:targetId, to_name:target?profileName(target):'Игрок',
+    body:text, hours:24, reward:PAID_TASK_XP, status:'pending',
+    is_paid_challenge:true, stars_spent:PAID_TASK_COST,
+    expires_at:new Date(Date.now()+24*3600000).toISOString()
   }));
-  if (r.error){ toast('Не удалось создать задание'); playSound('error'); return; }
-  document.getElementById('missionText').value='';
+  if (r.error){ toast('Не удалось создать заказ'); playSound('error'); await addStars(PAID_TASK_COST); return; }
+  closeOrderTaskModal();
   await loadFriendTasks();
-  render(); toast(`Задание отправлено ${target?profileName(target):'другу'} · награда ${missionPick.reward} XP`);
+  render();
+  playSound('success');
+  toast(`Заказ отправлен ${target?profileName(target):'игроку'} · −50 ⭐, награда +10 XP`);
 }
 async function acceptMission(id){
   if (!sb) return;
   await dbq(sb.from('friend_tasks').update({status:'active'}).eq('id',id));
-  await loadFriendTasks(); render(); toast('Задание принято');
+  await loadFriendTasks(); render(); toast('Заказ принят: выполни и получи +10 XP');
 }
 async function declineMission(id){
   if (!sb) return;
   const t=tasksCache.incoming.find(x=>x.id===id);
   if (!t) return;
   await dbq(sb.from('friend_tasks').update({status:'declined'}).eq('id',id));
-  await loadFriendTasks(); render(); toast('Задание отклонено'); playSound('error');
+  await loadFriendTasks(); render(); toast('Заказ отклонён'); playSound('error');
 }
 function submitMission(mid){
   if (fireIsPaused()){toast('Недоступно');return;}
   const m=tasksCache.incoming.find(x=>x.id===mid);
   if (!m) return;
-  if (m.status!=='active'){ toast('Сначала прими задание'); return; }
-  pending={m:'mission', id:m.id, fromName:m.from_name||'друга', text:m.body||'', reward:m.reward, taskId:m.id};
+  if (m.status!=='active'){ toast('Сначала прими заказ'); return; }
+  pending={m:'mission', id:m.id, fromName:m.from_name||'подписчика', text:m.body||'', taskId:m.id};
   document.getElementById('cam').click();
 }
 async function resolveExpiredTasks(){
@@ -4078,26 +3769,27 @@ async function resolveExpiredTasks(){
   if (rows.length){ await loadFriendTasks(); render(); }
 }
 function renderMissions(){
-  renderMissionFriendSelect();
   const inc=document.getElementById('incomingMissionsBox');
   if (inc) {
     inc.innerHTML='';
-    const list=tasksCache.incoming||[];
-    if (!list.length) inc.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Пока нет входящих заданий</div>';
+    const list=(tasksCache.incoming||[]).filter(m=>m.is_paid_challenge);
+    const cnt=document.getElementById('ordersCount');
+    if (cnt) cnt.textContent=String(list.length);
+    if (!list.length) inc.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Пока нет входящих заказов</div>';
     list.forEach(m=>{
       const d=document.createElement('div'); d.className='mission-card';
       let statusHtml='';
-      if (m.status==='pending') statusHtml='<span class="mission-status pending">Новое</span>';
-      else if (m.status==='active') statusHtml='<span class="mission-status active">Активно</span>';
+      if (m.status==='pending') statusHtml='<span class="mission-status pending">Новое · +10 XP</span>';
+      else if (m.status==='active') statusHtml='<span class="mission-status active">Активно · +10 XP</span>';
       else if (m.status==='submitted') statusHtml='<span class="mission-status pending">На проверке</span>';
       let actions='';
       if (m.status==='pending') {
         actions=`<div class="mission-actions"><button class="btn btn-primary" onclick="acceptMission('${m.id}')">Принять</button><button class="btn btn-ghost" onclick="declineMission('${m.id}')">Отказаться</button></div>`;
       } else if (m.status==='active') {
-        actions=`<div class="mission-actions"><button class="btn btn-primary" onclick="submitMission('${m.id}')">📷 Сдать отчёт</button></div>`;
+        actions=`<div class="mission-actions"><button class="btn btn-primary" onclick="submitMission('${m.id}')">📷 Выполнить (+10 XP)</button></div>`;
       }
-      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить задание" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
-      d.innerHTML=`<div class="mission-head"><div class="mission-title">От ${escapeHtml(m.from_name||'друга')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">+${m.reward} XP</div>${adminDel}</div></div>
+      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить заказ" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
+      d.innerHTML=`<div class="mission-head"><div class="mission-title">💎 От ${escapeHtml(m.from_name||'подписчика')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">+10 XP</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}${actions}`;
       inc.appendChild(d);
@@ -4106,18 +3798,18 @@ function renderMissions(){
   const my=document.getElementById('myMissionsBox');
   if (my) {
     my.innerHTML='';
-    const list=tasksCache.mine||[];
-    if (!list.length) my.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Пока нет заказов</div>';
+    const list=(tasksCache.mine||[]).filter(m=>m.is_paid_challenge);
+    if (!list.length) my.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Заказов пока нет. Закажи задание игроку за 50 ⭐ — он получит +10 XP за выполнение.</div>';
     list.forEach(m=>{
       const d=document.createElement('div'); d.className='mission-card';
       let statusHtml='';
       if (m.status==='pending') statusHtml='<span class="mission-status pending">Ожидает принятия</span>';
       else if (m.status==='active') statusHtml='<span class="mission-status active">Принято</span>';
-      else if (m.status==='submitted') statusHtml='<span class="mission-status pending">На проверке</span>';
+      else if (m.status==='submitted') statusHtml='<span class="mission-status pending">Выполняется</span>';
       else if (m.status==='done') statusHtml='<span class="mission-status done">Выполнено</span>';
-      else statusHtml='<span class="mission-status fail">Провалено</span>';
-      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить задание" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
-      d.innerHTML=`<div class="mission-head"><div class="mission-title">${escapeHtml(m.to_name||'Друг')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">${m.reward} XP</div>${adminDel}</div></div>
+      else statusHtml='<span class="mission-status fail">Истёк</span>';
+      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить заказ" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
+      d.innerHTML=`<div class="mission-head"><div class="mission-title">${escapeHtml(m.to_name||'Игрок')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">−50 ⭐</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}`;
       my.appendChild(d);
@@ -4125,7 +3817,7 @@ function renderMissions(){
   }
 }
 
-/* ================= МЕНЮ ДРУГА (⋮) ================= */
+/* ================= МЕНЮ ИГРОКА (⋮): чат / профиль / заказ ================= */
 let fmUserId=null;
 function openFriendMenu(id){
   const p=profileById(id);
@@ -4146,7 +3838,7 @@ function renderFriendMenuMain(){
   body.innerHTML=`
     <button class="fm-btn" onclick="fmAction('chat')">💬 Написать сообщение</button>
     <button class="fm-btn" onclick="fmAction('profile')">👤 Посмотреть профиль</button>
-    <button class="fm-btn" onclick="fmAction('challenge')">⚔️ Бросить вызов</button>
+    <button class="fm-btn" onclick="fmAction('order')">🎯 Заказать задание (50 ⭐)</button>
   `;
 }
 function fmAction(a){
@@ -4154,65 +3846,67 @@ function fmAction(a){
   if (!id) return;
   if (a==='chat'){ closeFriendMenu(); openChat(id); }
   else if (a==='profile'){ closeFriendMenu(); openPlayerCard(id); }
-  else if (a==='challenge'){
-    const body=document.getElementById('friendMenuBody');
-    if (body) body.innerHTML=`
-      <button class="fm-btn" onclick="fmChallenge('tower')">🏰 Битва за Башню</button>
-      <button class="fm-btn" onclick="fmChallenge('xp')">⚔️ XP-дуэль</button>
-      <button class="fm-btn" onclick="renderFriendMenuMain()">← Назад</button>
-    `;
-  }
-}
-function fmChallenge(kind){
-  const id=fmUserId;
-  if (!id) return;
-  closeFriendMenu();
-  if (kind==='tower') sendTowerInviteTo(id);
-  else onPickFriend(id);
+  else if (a==='order'){ closeFriendMenu(); openOrderTaskModal(id); }
 }
 
-/* ================= ДРУЗЬЯ: ПОИСК И ПРИГЛАШЕНИЕ ================= */
-function renderFriendSearch() {
-  const box=document.getElementById('friendSearchList');
+/* ================= ЛЮДИ: подписчики / подписки / все игроки ================= */
+function setPeopleTab(t, el){
+  st.peopleTab=t;
+  document.querySelectorAll('.people-tab').forEach(x=>x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  save(); renderPeople();
+}
+function renderPeople(){
+  document.querySelectorAll('.people-tab').forEach(x=>{
+    x.classList.toggle('active', x.dataset.tab===(st.peopleTab||'all'));
+  });
+  const box=document.getElementById('peopleList');
   if (!box) return;
   const q=(document.getElementById('friendSearchInput').value||'').toLowerCase();
+  const tab=st.peopleTab||'all';
+  let list=[];
+  if (tab==='followers'){
+    list=followsCache.filter(f=>f.followee_id===ME.id).map(f=>profileById(f.follower_id)).filter(Boolean);
+  } else if (tab==='following'){
+    list=followsCache.filter(f=>f.follower_id===ME.id).map(f=>profileById(f.followee_id)).filter(Boolean);
+  } else {
+    list=profilesCache.filter(p=>p.id!==ME.id);
+  }
+  if (q) list=list.filter(u=>((u.first_name||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q)));
   box.innerHTML='';
-  const filtered=profilesCache.filter(u=>u.id!==ME.id && ((u.first_name||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q)));
-  if (!filtered.length) { box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Никого не нашли. Пригласите друзей!</div>'; return; }
-  filtered.forEach(u=>{
-    const isFriend=isMyFriend(u.id);
-    const unreadCount=isFriend?getUnreadCount(u.id):0;
+  if (!list.length){
+    box.innerHTML= tab==='all'
+      ? '<div class="sub" style="text-align:center;padding:20px;">Никого не нашли. Пригласите друзей!</div>'
+      : '<div class="sub" style="text-align:center;padding:20px;">Пока пусто</div>';
+    return;
+  }
+  list.forEach(u=>{
+    const unreadCount=getUnreadCount(u.id);
     const row=document.createElement('div');
     row.className='friend-row';
     const av=u.avatar_url?`<img src="${u.avatar_url}" alt="">`:escapeHtml((u.first_name||'?')[0]);
     const unreadBadge=unreadCount>0?`<span class="badge-count">${unreadCount>99?'99+':unreadCount}</span>`:'';
-    const menuBtn=isFriend?`<button class="btn btn-ghost btn-sm" onclick="openFriendMenu('${u.id}')" title="Меню">⋮</button>`:'';
+    const following=isFollowingUser(u.id);
     row.innerHTML=`
       <div class="friend-av clickable-av ${frameClassOf(u.id)}" onclick="openPlayerCard('${u.id}')">${av}</div>
-      <div class="friend-info">
-        <div class="friend-name clickable-nick ${nickClassOf(u.id)}" onclick="openPlayerCard('${u.id}')">${escapeHtml(profileName(u))}</div>
-        <div class="friend-tag">${u.username?'@'+escapeHtml(u.username)+' · ':''}LVL ${u.level||levelFromXP(u.xp||0)} · ${u.xp||0} XP</div>
+      <div class="friend-info" onclick="openPlayerCard('${u.id}')">
+        <div class="friend-name clickable-nick ${nickClassOf(u.id)}">${escapeHtml(profileName(u))}</div>
+        <div class="friend-tag">${u.username?'@'+escapeHtml(u.username)+' · ':''}LVL ${u.level||levelFromXP(u.xp||0)} · ${u.xp||0} XP · 👑 ${crownsCountFor(u.id)}</div>
       </div>
       ${unreadBadge}
-      ${menuBtn}
-      <button class="${isFriend?'btn btn-ghost':'btn btn-primary'} btn-sm" onclick="${isFriend?`removeFriend('${u.id}')`:`addFriend('${u.id}')`}">${isFriend?'В друзьях ✓':'+ Добавить'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="openFriendMenu('${u.id}')" title="Меню">⋮</button>
+      <button class="btn ${following?'btn-ghost':'btn-primary'} btn-sm" onclick="toggleFollowUser('${u.id}')">${following?'✓ Подписан':'＋ Подписаться'}</button>
     `;
     box.appendChild(row);
   });
 }
-function inviteFriend() {
-  const link = 'https://t.me/TikiDonApp_bot/app';
-  if (tg && tg.openTelegramLink) {
-    try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('Присоединяйся к TikiDon — трекер дисциплины!')); }
-    catch(e){ if (navigator.clipboard) navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
-  } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(link);
-    toast('Ссылка-приглашение скопирована');
-  } else {
-    toast('Ссылка: ' + link);
-  }
-}
 
+/* ================= ПОДПИСКИ: загрузка из follows ================= */
+async function loadFollows(){
+  if (!sb) return;
+  const r=await dbq(sb.from('follows').select('*').or(`follower_id.eq.${ME.id},followee_id.eq.${ME.id}`).limit(500));
+  followsCache=r.data||[];
+}
 /* ================= СБРОС / РЕНДЕР ================= */
 function resetAll(){
   if (!confirm('Сбросить весь прогресс?')) return;
@@ -4225,14 +3919,13 @@ function render(){
   checkWake();
   renderToday();
   renderTasks();
-  renderCheckTab();
-  renderRating();
+  renderScene();
   renderMissions();
-  renderFriendSearch();
+  renderPeople();
   renderChatList();
-  renderGames();
   updateUnreadBadges();
   updateAdminBadges();
+  if (document.getElementById('ratingModal').classList.contains('open')) renderRatingModal();
 }
 
 /* ================= ОНЛАЙН-ОБНОВЛЕНИЕ ================= */
@@ -4253,7 +3946,7 @@ function startPolling(){
   }, 4000);
   /* Общие данные: каждые 20 секунд */
   setInterval(async ()=>{
-    await Promise.all([loadProfiles(), loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks()]);
+    await Promise.all([loadProfiles(), loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks()]);
     render();
   }, 20000);
   /* Просроченные задания помечаются expired: каждые 30 секунд */
@@ -4280,7 +3973,9 @@ function startPolling(){
         await loadChatPreviews(); renderChatList(); updateUnreadBadges();
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'submissions'}, async ()=>{ await loadSubmissions(); render(); })
-      .on('postgres_changes',{event:'*',schema:'public',table:'duels'}, async ()=>{ await loadDuels(); render(); })
+      .on('postgres_changes',{event:'*',schema:'public',table:'reactions'}, async ()=>{ await loadSubmissions(); render(); })
+      .on('postgres_changes',{event:'*',schema:'public',table:'follows'}, async ()=>{ await loadFollows(); render(); })
+      .on('postgres_changes',{event:'*',schema:'public',table:'gifts'}, async ()=>{ await loadGifts(); render(); })
       .on('postgres_changes',{event:'*',schema:'public',table:'friend_tasks'}, async ()=>{ await loadFriendTasks(); render(); })
       .subscribe();
   } catch(e){}
@@ -4297,12 +3992,12 @@ render();
     /* Авторизация: Telegram-пользователь или demo_user в браузере */
     await dbq(sb.from('profiles').upsert({id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url}, {onConflict:'id'}));
     await loadProfiles();
-    await Promise.all([loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks(), loadChatPreviews()]);
+    await Promise.all([loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks(), loadChatPreviews()]);
     if (IS_ADMIN) await loadAdminFeedback();
     dbReady=true;
     render();
     startPolling();
-    /* Догоняем истёкшие задания друзей */
+    /* Догоняем истёкшие заказы */
     await resolveExpiredTasks();
   } catch(e){ dbErr(e); }
 })();
