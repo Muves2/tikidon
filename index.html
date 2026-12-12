@@ -141,7 +141,6 @@
   .modal.open { display: flex; }
   .modal-sheet { background: var(--bg); border-top: 1px solid var(--border); width: 100%; max-width: 460px; border-radius: 28px 28px 0 0; padding: 20px; max-height: 86vh; overflow-y: auto; }
   .feed-img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 14px; margin-top: 8px; }
-  .feed-video { width: 100%; max-height: 220px; border-radius: 14px; margin-top: 8px; background: #000; }
   .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--btn-text); padding: 10px 18px; border-radius: 99px; font-weight: 700; font-size: 13px; z-index: 200; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.4); max-width: 90vw; text-align:center; }
   .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .tier-card { padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
@@ -189,7 +188,6 @@
   .mission-actions .btn { padding: 8px 12px; font-size: 12px; width: auto; }
 
   .media-wrap { position: relative; width: 100%; cursor: zoom-in; }
-  .duration-badge { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.75); color: var(--accent); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--accent); }
   .comments-block { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
   .comment-row { display: flex; gap: 8px; margin-bottom: 8px; }
   .comment-av { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--btn-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0; overflow: hidden; }
@@ -483,7 +481,7 @@
   }
   /* Вьювер публикации (архив, реакции, комментарии) */
   .pv-media { width: 100%; max-height: 58vh; display: flex; align-items: center; justify-content: center; background: #000; border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
-  .pv-media video, .pv-media img { max-width: 100%; max-height: 58vh; object-fit: contain; display: block; }
+  .pv-media img { max-width: 100%; max-height: 58vh; object-fit: contain; display: block; }
 
   /* Крупная карточка профиля */
   .prof-card { padding: 18px 16px; }
@@ -556,7 +554,7 @@
   .stage-shelf .shelf-slot { height: 52px; font-size: 20px; min-width: 52px; width: 52px; flex: 0 0 52px; }
   .stage-shelf .shelf-slot small { display: none; }
   .stage-media { border-radius: 14px; overflow: hidden; background: #000; }
-  .stage-media img, .stage-media video { width: 100%; max-height: 320px; object-fit: cover; display: block; }
+  .stage-media img { width: 100%; max-height: 320px; object-fit: cover; display: block; }
   .stage-timerbar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
   .stage-timerbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 100%; }
   .stage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -626,7 +624,7 @@
   /* Архив подвигов (сетка) */
   .archive-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .archive-cell { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); cursor: pointer; }
-  .archive-cell img, .archive-cell video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .archive-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .archive-cell .arch-text { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 22px; padding: 4px; text-align: center; }
   .archive-cell .arch-kind { position: absolute; left: 4px; top: 4px; font-size: 9px; background: rgba(0,0,0,0.6); color: #fff; border-radius: 6px; padding: 1px 5px; }
 
@@ -649,11 +647,8 @@
 
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
-<!-- Фото: без capture — свободный выбор «Камера или Галерея» на Android и iPhone -->
+<!-- Фото-задания: свободный выбор «Камера или Галерея» (accept="image/*") -->
 <input type="file" id="cam" accept="image/*" style="display:none">
-<input type="file" id="camPhotoRec" accept="image/*" style="display:none">
-<input type="file" id="camPhotoGal" accept="image/*" style="display:none">
-<!-- Видео-задания сдаются кружком в чате с ботом @TikiDonApp_bot (без file-инпутов) -->
 
 <div class="container">
   <!-- 1. ПРОФИЛЬ БЛОГЕРА -->
@@ -797,7 +792,7 @@
         <div class="title">💎 Заказы от подписчиков (+10 XP)</div>
         <span class="sub" id="ordersCount">0</span>
       </div>
-      <div class="sub" style="margin-bottom:10px;">Выполни платный заказ — получи +10 XP. Фото/видео ≤15 сек публикуется на Сцену.</div>
+      <div class="sub" style="margin-bottom:10px;">Выполни платный заказ — получи +10 XP. Фото публикуется на 🔥 Сцену и в 🗂️ Архив подвигов.</div>
       <div id="incomingMissionsBox"></div>
       <button class="btn btn-mission" style="margin-top:10px;width:100%;" onclick="openOrderTaskModal()">🎯 Заказать задание игроку (50 ⭐)</button>
     </div>
@@ -807,7 +802,7 @@
         <div class="title">📋 Задачи на сегодня</div>
         <span class="sub" id="progTxt">0 / 0</span>
       </div>
-      <div class="sub" style="margin-bottom:10px;">Обновляются в 00:00 по МСК. Выполнение публикует пост на 🔥 Сцену — реальные игроки приносят тебе XP за реакции и Короны.</div>
+      <div class="sub" style="margin-bottom:10px;">Обновляются в 00:00 по МСК. Фото- и текстовые задания публикуются на 🔥 Сцену и в 🗂️ Архив подвигов — реальные игроки приносят тебе XP за реакции и Короны.</div>
       <div id="todayList"></div>
       <button class="btn btn-indigo" id="deedBtn" style="margin-top:8px;" onclick="openDeeds()">⚡ + Внезапный подвиг (публикация на Сцену)</button>
     </div>
@@ -860,47 +855,12 @@
   </div>
 </div>
 
-<div id="taskMediaModal" class="modal">
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:8px;">
-      <div class="title" id="tmTitle">🎥 Видео-задание</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeTaskMedia()">✕</button>
-    </div>
-    <div id="tmPick">
-      <div class="sub" id="tmTaskLabel" style="margin-bottom:10px;"></div>
-      <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" id="tmRecBtn" onclick="tmPick(true)">📹 Записать видео</button>
-      <button class="btn btn-ghost" style="width:100%;" id="tmGalBtn" onclick="tmPick(false)">🎞️ Выбрать из галереи</button>
-    </div>
-    <div id="tmPreview" style="display:none;">
-      <div id="tmPreviewBox" style="margin-bottom:10px;"></div>
-      <button class="btn btn-primary" style="width:100%;" id="tmSendBtn" onclick="tmSend()">📤 Опубликовать на Сцену</button>
-      <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="tmBackToPick()">← Выбрать другое</button>
-    </div>
-  </div>
-</div>
-
-<div id="circleHintModal" class="modal">
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:8px;">
-      <div class="title">🎥 Кружок в чате с ботом</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeCircleHint()">✕</button>
-    </div>
-    <div class="sub" style="margin-bottom:12px;line-height:1.5;">
-      🎥 Запиши кружок в чате с ботом! Мы запомнили задание «<b id="chTaskLabel" style="color:var(--text);"></b>».
-      Перейди в чат с ботом, нажми на значок микрофона/камеры справа снизу и отправь кружок —
-      он сразу появится на Сцене.
-    </div>
-    <button class="btn btn-primary" style="width:100%;" onclick="goBotChat()">Перейти в чат с ботом</button>
-    <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="closeCircleHint()">Отмена</button>
-  </div>
-</div>
-
 <div id="deedModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:8px;">
       <div class="title">⚡ Внезапный подвиг</div>
       <button class="btn btn-ghost btn-sm" onclick="closeDeeds()">✕</button>
-    </div>    <div class="sub" style="margin-bottom:10px;">Фото или видео ≤15 сек — публикация на 🔥 Сцену. XP приносят реакции и Короны реальных игроков.</div>
+    </div>    <div class="sub" style="margin-bottom:10px;">Фото — публикация на 🔥 Сцену и в 🗂️ Архив подвигов. XP приносят реакции и Короны реальных игроков.</div>
     <div class="chips" id="deedCats"></div>
     <div id="deedList" style="max-height:270px; overflow-y:auto;"></div>
     <input type="text" id="custDeed" placeholder="Свой подвиг (публикация на Сцену)..." style="margin-top:10px;">
@@ -1020,6 +980,30 @@
   </div>
 </div>
 
+<div id="reportModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title">⚠️ Пожаловаться на публикацию</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeReportModal()">✕</button>
+    </div>
+    <div class="sub" style="margin-bottom:10px;" id="reportTargetLabel"></div>
+    <div class="sub" style="margin-bottom:8px;">Выбери причину жалобы — она уйдёт модераторам:</div>
+    <button class="fm-btn" onclick="pickReportReason('18+ / Неприемлемый контент')">🔞 18+ / Неприемлемый контент</button>
+    <button class="fm-btn" onclick="pickReportReason('Спам / Реклама')">📢 Спам / Реклама</button>
+    <button class="fm-btn" onclick="pickReportReason('Оскорбления')">🤬 Оскорбления</button>
+    <button class="fm-btn" onclick="pickReportReason('Фейк / Не по заданию')">🎭 Фейк / Не по заданию</button>
+  </div>
+</div>
+
+<!-- Экран блокировки (бан) -->
+<div id="banScreen" style="display:none; position:fixed; inset:0; z-index:9999; background:var(--bg); align-items:center; justify-content:center; padding:24px; text-align:center;">
+  <div>
+    <div style="font-size:64px; margin-bottom:14px;">⛔</div>
+    <div style="font-size:18px; font-weight:800; margin-bottom:10px;">Ваш аккаунт заблокирован за нарушение правил</div>
+    <div class="sub" id="banReasonText"></div>
+  </div>
+</div>
+
 <div id="giftModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:10px;">
@@ -1043,7 +1027,7 @@
     <div class="sub" style="margin-bottom:4px;" id="orderTaskTarget">Исполнитель:</div>
     <select id="orderTaskSelect"></select>
     <div class="sub" style="margin-top:10px;">Что нужно сделать:</div>
-    <textarea id="orderTaskText" placeholder="Опиши задание. Фото или видео ≤15 сек"></textarea>
+    <textarea id="orderTaskText" placeholder="Опиши задание. Исполнитель пришлёт фото"></textarea>
     <div class="sub order-hint" style="margin-top:10px;">Стоимость: <b>50 Stars</b> (списывается сразу). Исполнитель получит <b>+10 XP</b> за выполнение. Баланс: <b id="orderTaskBalance">0 ⭐</b>. Максимум 2 активных заказа в день.</div>
     <button class="btn btn-mission" id="orderTaskSendBtn" style="margin-top:12px;width:100%;" onclick="createPaidTask()">💎 Отправить за 50 ⭐</button>
     <div class="fb-note" id="orderTaskWarn" style="display:none;color:var(--danger);">Недостаточно Stars — пополни баланс в профиле (+ Пополнить Stars).</div>
@@ -1096,8 +1080,8 @@
         <div class="rules-arrow" id="rulesArrow">▼</div>
       </div>
       <div class="rules-body" id="rulesBody">
-        <div>• <b style="color:var(--text);">🔥 Сцена:</b> главный экран — живой стол твоей Лиги. Посты игроков стола сменяются каждые 20 секунд; посты с 🚀 бустом (boosted_until) показываются вне очереди 1 минуту.</div>
-        <div>• <b style="color:var(--text);">Честная экономика XP:</b> обычные задания (Видео/Фото/Текст) НЕ дают XP — они публикуют пост на Сцену. XP приносят только реальные игроки: реакция 🔥😂👏 = <b>+1 XP автору</b>, Корона = <b>+10 XP</b>, платный заказ = <b>+10 XP</b>.</div>
+        <div>• <b style="color:var(--text);">🔥 Сцена:</b> главный экран — живой стол твоей Лиги. Посты игроков стола сменяются каждые 20 секунд; посты с 🚀 бустом (boosted_until) показываются вне очереди 1 минуту. Анти-флуд: от каждого игрока на Сцене крутится только ОДИН активный пост — самый свежий или продвинутый; остальные остаются в Архиве. Посты по 💎 заказам подписчиков показываются с пометкой «Выполнено по заказу подписчика».</div>
+        <div>• <b style="color:var(--text);">Честная экономика XP:</b> обычные задания (Фото/Текст) НЕ дают XP — они публикуют пост на Сцену и в Архив. XP приносят только реальные игроки: реакция 🔥😂👏 = <b>+1 XP автору</b>, Корона = <b>+10 XP</b>, платный заказ = <b>+10 XP</b>.</div>
         <div>• <b style="color:var(--text);">⭐ Stars:</b> валюта приложения. 👑 Корона — 50 ⭐ (автору +10 XP, ты попадёшь в его Топ спонсоров), 🚀 буст Сцены — 50 ⭐ (твой последний пост первым на 1 минуту; бусты копятся в запасе, не более 5 активаций в день), 💎 заказ задания — 50 ⭐ (исполнителю +10 XP).</div>
         <div>• <b style="color:var(--text);">Баттл Пасс:</b> каждые 100 XP — новый уровень и переход за следующий стол: 🪵 Новичок (1–9), 🥉 Бронза (10–24), 🥈 Серебро (25–39), 🥇 Золото (40–59), 💎 Алмаз (60–79), 🔥 Титан (80–99), 👑 Легенда (100+). Каждый 10-й уровень — 🎁 Скин-кейс, каждый 5-й — ⚡ Бонус-кейс.</div>
         <div>• <b style="color:var(--text);">Кейсы и Гардероб:</b> 🎁 Скин-кейсы (рамки, ники, трофеи) и ⚡ Бонус-кейсы (щит огонька, буст Сцены, билет на Скин-кейс). Надевай косметику и выставляй до 3 трофеев на Полку — её видят зрители на Сцене.</div>
@@ -1132,9 +1116,11 @@
     </div>
     <div class="mod-tabs">
       <div class="mod-tab active" data-tab="feedback" onclick="setModTab('feedback')">🛟 Обращения</div>
-      <div class="mod-tab" data-tab="points" onclick="setModTab('points')">⚡ Выдача наград</div>
+      <div class="mod-tab" data-tab="reports" onclick="setModTab('reports')">🚨 Жалобы (<span id="modReportsCount">0</span>)</div>
+      <div class="mod-tab" data-tab="points" onclick="setModTab('points')">⚡ Награды</div>
     </div>
     <div id="modFeedbackPane"></div>
+    <div id="modReportsPane" style="display:none;"></div>
     <div id="modPointsPane" style="display:none;">
       <div class="settings-block">
         <div class="settings-block-title">Игрок</div>
@@ -1243,8 +1229,6 @@
    -- alter table profiles add column if not exists streak_shields integer not null default 0;
    -- Миграция со старой колонки (опционально):
    -- update profiles set streak = fire_streak where streak = 0 and fire_streak > 0;
-   -- Кружок в боте: название видео-задания, ожидающее отправки кружком в чат с ботом
-   -- alter table profiles add column if not exists pending_task_title text;
    create table if not exists submissions (
      id uuid primary key default gen_random_uuid(),
      user_id text not null,
@@ -1346,6 +1330,21 @@
      created_at timestamptz not null default now()
    );
 
+   -- Жалобы на посты (система модерации):
+   create table if not exists reports (
+     id uuid primary key default gen_random_uuid(),
+     post_id uuid not null,
+     post_author_id text not null,
+     post_author_name text,
+     post_preview text,
+     reporter_id text not null,
+     reason text not null default '',
+     status text not null default 'open',
+     created_at timestamptz not null default now()
+   );
+   -- Одна жалоба от игрока на пост (уникальность пары):
+   -- create unique index if not exists reports_post_reporter_uniq on reports (post_id, reporter_id);
+
    -- Новая экономика (добавьте колонки, если таблицы уже созданы):
    -- alter table profiles add column if not exists stars_balance integer not null default 0;
    -- alter table profiles add column if not exists crowns_count integer not null default 0;
@@ -1360,6 +1359,10 @@
    -- alter table profiles add column if not exists scene_boosts_count integer not null default 0;
    -- alter table profiles add column if not exists scene_boosts_used_today integer not null default 0;
    -- alter table profiles add column if not exists scene_boost_date text;
+   -- Модерация: показ на Сцене, бан и причина бана:
+   -- alter table submissions add column if not exists show_on_stage boolean not null default true;
+   -- alter table profiles add column if not exists is_banned boolean not null default false;
+   -- alter table profiles add column if not exists ban_reason text;
 
    -- Открытые политики (авторизация идёт через Telegram initData,
    -- поэтому для MVP доступ анонимный; для продакшена ограничьте его):
@@ -1373,6 +1376,7 @@
    alter table reactions enable row level security;
    alter table follows enable row level security;
    alter table gifts enable row level security;
+   alter table reports enable row level security;
    create policy "follows_all" on follows for all using (true) with check (true);
    create policy "gifts_all" on gifts for all using (true) with check (true);
    create policy "profiles_all" on profiles for all using (true) with check (true);
@@ -1383,6 +1387,7 @@
    create policy "messages_all" on messages for all using (true) with check (true);
    create policy "reactions_all" on reactions for all using (true) with check (true);
    create policy "friendships_all" on friendships for all using (true) with check (true);
+   create policy "reports_all" on reports for all using (true) with check (true);
 
    -- Публичный бакет для фото/видео:
    insert into storage.buckets (id, name, public) values ('media','media',true)
@@ -1509,7 +1514,7 @@ function syncSettingsUI(){
     x.classList.toggle('active', x.dataset.theme === (st.theme || 'dark'));
   });
   const ab = document.getElementById('adminBlock');
-  if (ab) ab.style.display = IS_ADMIN ? 'block' : 'none';
+  if (ab) ab.style.display = IS_MOD ? 'block' : 'none';
 }
 /* ===== МЕНЮ «НАСТРОЙКИ» ===== */
 function openSettings(){
@@ -1556,7 +1561,7 @@ let adminSeenTs = 0;
 try { adminSeenTs = Number(localStorage.getItem('tikidon_admin_seen_ts') || 0) || 0; } catch(e){ adminSeenTs = 0; }
 
 async function loadAdminFeedback(){
-  if (!sb || !IS_ADMIN) return;
+  if (!sb || !IS_MOD) return;
   const r = await dbq(sb.from('messages').select('*').or(`to_id.eq.${DEV_ID},from_id.eq.${DEV_ID}`).order('created_at',{ascending:false}).limit(300));
   adminFeedbackCache = r.data || [];
   updateAdminBadges();
@@ -1572,14 +1577,18 @@ function markAdminFeedbackSeen(){
 function updateAdminBadges(){
   const n = getAdminUnreadFeedback();
   const gear = document.getElementById('gearAdminBadge');
-  if (gear){ gear.textContent = n > 99 ? '99+' : String(n); gear.style.display = n > 0 ? 'block' : 'none'; }
+  if (gear){ gear.textContent = n > 99 ? '99+' : String(n); gear.style.display = (n > 0 && IS_MOD) ? 'block' : 'none'; }
   const panel = document.getElementById('modAdminBadge');
   if (panel){ panel.textContent = n > 99 ? '99+' : String(n); panel.style.display = n > 0 ? 'inline-block' : 'none'; }
+  /* Счётчик новых жалоб на посты */
+  const rc = document.getElementById('modReportsCount');
+  if (rc) rc.textContent = String(reportsCache.length);
 }
 function openModPanel(){
-  if (!IS_ADMIN) return;
+  if (!IS_MOD) return;
   playSound('click');
   setModTab('feedback');
+  loadReports().then(()=>{ renderModReports(); updateAdminBadges(); }).catch(()=>{});
   const m = document.getElementById('modModal');
   if (m) m.classList.add('open');
   markAdminFeedbackSeen();
@@ -1593,16 +1602,19 @@ function setModTab(t){
   modTab = t;
   document.querySelectorAll('.mod-tab').forEach(x=>x.classList.toggle('active', x.dataset.tab === t));
   const fp = document.getElementById('modFeedbackPane');
+  const rp = document.getElementById('modReportsPane');
   const pp = document.getElementById('modPointsPane');
   if (fp) fp.style.display = t === 'feedback' ? 'block' : 'none';
+  if (rp) rp.style.display = t === 'reports' ? 'block' : 'none';
   if (pp) pp.style.display = t === 'points' ? 'block' : 'none';
   if (t === 'feedback') renderModFeedback();
+  else if (t === 'reports'){ loadReports().then(()=>renderModReports()).catch(()=>renderModReports()); }
   else renderModPoints();
 }
 /* Вкладка «Обращения»: диалоги игроков с поддержкой */
 function renderModFeedback(){
   const box = document.getElementById('modFeedbackPane');
-  if (!box || !IS_ADMIN) return;
+  if (!box || !IS_MOD) return;
   box.innerHTML = '';
   const groups = {};
   adminFeedbackCache.forEach(m=>{
@@ -1648,7 +1660,7 @@ function renderModFeedback(){
   });
 }
 async function modReply(pid){
-  if (!IS_ADMIN) return;
+  if (!IS_MOD) return;
   const inp = document.getElementById('mod-reply-' + pid);
   if (!inp) return;
   const txt = (inp.value || '').trim();
@@ -1670,7 +1682,7 @@ async function modReply(pid){
 }
 /* Вкладка «Выдача наград»: XP с пересчётом уровня + кейсы */
 function renderModPoints(){
-  if (!IS_ADMIN) return;
+  if (!IS_MOD) return;
   const sel = document.getElementById('modPlayerSelect');
   if (!sel) return;
   const prev = sel.value;
@@ -1686,7 +1698,7 @@ function renderModPoints(){
   if (prev && profilesCache.some(p=>p.id === prev)) sel.value = prev;
 }
 async function applyModPoints(){
-  if (!IS_ADMIN) return;
+  if (!IS_MOD) return;
   const sel = document.getElementById('modPlayerSelect');
   const inp = document.getElementById('modPointsInput');
   const pid = sel ? sel.value : '';
@@ -1711,14 +1723,14 @@ async function applyModPoints(){
   }
 }
 async function adminTestStars(amount){
-  if (!IS_ADMIN) return; /* тестовые Stars — только из Админ-панели */
+  if (!IS_MOD) return; /* тестовые Stars — только из Админ-панели */
   await addStars(amount);
   renderBattlePass();
   render();
 }
 /* Выдача/списание Stars выбранному игроку (только админ) */
 async function applyModStars(){
-  if (!IS_ADMIN) return;
+  if (!IS_MOD) return;
   const sel=document.getElementById('modPlayerSelect');
   const inp=document.getElementById('modStarsInput');
   const pid=sel?sel.value:'';
@@ -1744,7 +1756,7 @@ async function applyModStars(){
   }
 }
 async function grantModCase(kind){
-  if (!IS_ADMIN) return;
+  if (!IS_MOD) return;
   const sel = document.getElementById('modPlayerSelect');
   const pid = sel ? sel.value : '';
   if (!pid) { toast('Выберите игрока'); playSound('error'); return; }
@@ -1790,7 +1802,7 @@ async function deleteStorageFromUrl(url){
   try { await sb.storage.from(MEDIA_BUCKET).remove([path]); return true; } catch(e){ return false; }
 }
 async function adminDelete(kind, id){
-  if (!IS_ADMIN || !id) return;
+  if (!IS_MOD || !id) return;
   if (!confirm('Удалить эту запись и прикреплённые медиафайлы?')) return;
   if (!sb) { toast('База не подключена'); playSound('error'); return; }
   try {
@@ -1828,6 +1840,236 @@ async function adminDelete(kind, id){
     dbErr(e);
     playSound('error');
   }
+}
+
+/* ================= УПРАВЛЕНИЕ ПОСТАМИ: СЦЕНА / АРХИВ ================= */
+/* Автор убирает пост со Сцены (show_on_stage=false) — пост остаётся в Архиве */
+async function hideFromStage(id){
+  if (!sb || !id) return;
+  const r=await dbq(sb.from('submissions').update({show_on_stage:false}).eq('id',id));
+  if (r && r.error){ toast('Не удалось изменить пост'); playSound('error'); return; }
+  const v=subsCache.find(x=>x.id===id);
+  if (v) v.show_on_stage=false;
+  playSound('delete');
+  toast('🙈 Пост убран со Сцены и остался в Архиве');
+  await loadSubmissions();
+  render();
+}
+/* Автор возвращает пост на Сцену (show_on_stage=true) */
+async function restoreToStage(id){
+  if (!sb || !id) return;
+  const r=await dbq(sb.from('submissions').update({show_on_stage:true}).eq('id',id));
+  if (r && r.error){ toast('Не удалось изменить пост'); playSound('error'); return; }
+  const v=subsCache.find(x=>x.id===id);
+  if (v) v.show_on_stage=true;
+  playSound('success');
+  toast('📢 Пост вернулся на Сцену');
+  await loadSubmissions();
+  render();
+}
+/* Безвозвратное удаление: запись из submissions + файл из бакета media */
+async function hardDeleteSubmission(id){
+  if (!sb || !id) return false;
+  const v=subsCache.find(x=>x.id===id);
+  if (v && v.media_url) await deleteStorageFromUrl(v.media_url);
+  const r=await dbq(sb.from('submissions').delete().eq('id',id));
+  if (r && r.error){
+    toast('Не удалось удалить пост');
+    playSound('error');
+    return false;
+  }
+  subsCache=subsCache.filter(x=>x.id!==id);
+  delete commentsCache[id];
+  playSound('delete');
+  if (postViewId===id) closePostView();
+  await loadSubmissions();
+  render();
+  return true;
+}
+/* Автор удаляет свой пост навсегда */
+async function deleteMyPostForever(id){
+  if (!confirm('Удалить пост навсегда? Восстановить его будет невозможно.')) return;
+  const ok=await hardDeleteSubmission(id);
+  if (ok) toast('🗑 Пост удалён навсегда');
+}
+/* Модератор/админ удаляет чужой пост безвозвратно */
+async function modDeletePost(id){
+  if (!IS_MOD) return;
+  if (!confirm('Удалить пост модератором? Пост будет удалён безвозвратно.')) return;
+  const ok=await hardDeleteSubmission(id);
+  if (ok){
+    toast('🗑 Пост удалён модератором');
+    await loadReports();
+    renderModReports();
+  }
+}
+
+/* ================= ЖАЛОБЫ НА ПОСТЫ (Supabase: reports) ================= */
+let reportsCache=[];              /* открытые жалобы (status='open') — для админа/модов */
+let myReportedPostIds=new Set();  /* посты, на которые я уже жаловался (1 раз на пост) */
+async function loadReports(){
+  if (!sb || !IS_MOD) return;
+  const r=await dbq(sb.from('reports').select('*').eq('status','open').order('created_at',{ascending:false}).limit(200));
+  reportsCache=r.data||[];
+  updateAdminBadges();
+}
+async function loadMyReports(){
+  if (!sb) return;
+  const r=await dbq(sb.from('reports').select('post_id').eq('reporter_id',String(ME.id)).limit(500));
+  myReportedPostIds=new Set((r.data||[]).map(x=>String(x.post_id)));
+}
+let reportPostId=null;
+function openReportModal(postId){
+  const v=subsCache.find(x=>x.id===postId);
+  if (!v){ toast('Публикация не найдена'); return; }
+  if (myReportedPostIds.has(String(postId))){ toast('Вы уже отправляли жалобу на этот пост'); playSound('error'); return; }
+  reportPostId=postId;
+  playSound('click');
+  const lbl=document.getElementById('reportTargetLabel');
+  if (lbl) lbl.textContent='Пост: ' + String(v.title||'Публикация').slice(0,90);
+  const m=document.getElementById('reportModal');
+  if (m) m.classList.add('open');
+}
+function closeReportModal(){
+  reportPostId=null;
+  const m=document.getElementById('reportModal');
+  if (m) m.classList.remove('open');
+}
+async function pickReportReason(reason){
+  if (!reportPostId || !sb) return;
+  const v=subsCache.find(x=>x.id===reportPostId);
+  if (!v){ closeReportModal(); return; }
+  if (myReportedPostIds.has(String(reportPostId))){ toast('Жалоба уже отправлена'); closeReportModal(); return; }
+  const ins=await dbq(sb.from('reports').insert({
+    post_id:v.id,
+    post_author_id:String(v.user_id),
+    post_author_name:v.user_name||'Игрок',
+    post_preview:String(v.title||'').slice(0,200),
+    reporter_id:String(ME.id),
+    reason:reason,
+    status:'open'
+  }));
+  closeReportModal();
+  if (ins && ins.error){
+    if (String(ins.error.code)==='23505'){ toast('Вы уже отправляли жалобу на этот пост'); }
+    else { toast('Не удалось отправить жалобу'); playSound('error'); }
+    return;
+  }
+  myReportedPostIds.add(String(reportPostId));
+  toast('⚠️ Жалоба отправлена модераторам');
+  playSound('success');
+  render();
+}
+
+/* ================= ЖАЛОБЫ: ПАНЕЛЬ МОДЕРАЦИИ ================= */
+function renderModReports(){
+  if (!IS_MOD) return;
+  const box=document.getElementById('modReportsPane');
+  if (!box) return;
+  const cnt=document.getElementById('modReportsCount');
+  if (cnt) cnt.textContent=String(reportsCache.length);
+  box.innerHTML='';
+  if (!reportsCache.length){
+    box.innerHTML='<div class="settings-block"><div class="sub" style="text-align:center;">🚨 Открытых жалоб нет</div></div>';
+  } else {
+    reportsCache.forEach(rep=>{
+      const card=document.createElement('div');
+      card.className='settings-block';
+      card.innerHTML=`
+        <div class="settings-block-title">🚨 ${escapeHtml(rep.reason||'Жалоба')}</div>
+        <div class="sub" style="margin-bottom:6px;">Автор поста: <b style="color:var(--text);">${escapeHtml(rep.post_author_name||'Игрок')}</b> (ID: ${escapeHtml(String(rep.post_author_id||''))})</div>
+        <div class="text-post" style="margin:0 0 6px;"><div class="text-post-body">${escapeHtml(rep.post_preview||'')}</div></div>
+        <div class="sub" style="margin-bottom:8px;">${fmtDateTime(new Date(rep.created_at).getTime())}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="modDismissReport('${rep.id}')">✅ Отклонить</button>
+          <button class="btn btn-danger btn-sm" style="flex:1;" onclick="modDeleteReportedPost('${rep.id}')">🗑 Удалить пост</button>
+          <button class="btn btn-danger btn-sm" style="flex:1;" onclick="modDeleteAndBan('${rep.id}')">🔨 Удалить + бан</button>
+        </div>`;
+      box.appendChild(card);
+    });
+  }
+  /* Разбан игрока по ID (на случай ошибки) */
+  const unban=document.createElement('div');
+  unban.className='settings-block';
+  unban.innerHTML=`
+    <div class="settings-block-title">🔓 Разбан игрока по ID</div>
+    <input type="text" id="modUnbanInput" placeholder="ID игрока (например, 1403094482)">
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="modUnbanPlayer()">Снять бан</button>
+    <div class="fb-note">Снимает is_banned и очищает ban_reason в profiles.</div>`;
+  box.appendChild(unban);
+}
+async function closeReportById(id, status){
+  const r=await dbq(sb.from('reports').update({status}).eq('id',id));
+  if (r && r.error){ playSound('error'); return false; }
+  reportsCache=reportsCache.filter(x=>x.id!==id);
+  updateAdminBadges();
+  return true;
+}
+async function modDismissReport(id){
+  if (!IS_MOD) return;
+  const ok=await closeReportById(id,'dismissed');
+  if (ok){ toast('✅ Жалоба отклонена'); playSound('click'); renderModReports(); }
+}
+async function modDeleteReportedPost(id){
+  if (!IS_MOD) return;
+  const rep=reportsCache.find(x=>x.id===id);
+  if (!rep) return;
+  if (!confirm('Удалить пост автора «'+(rep.post_author_name||'Игрок')+'»?')) return;
+  await hardDeleteSubmission(rep.post_id);
+  const ok=await closeReportById(id,'resolved');
+  if (ok){ toast('🗑 Пост удалён, жалоба закрыта'); playSound('delete'); renderModReports(); }
+}
+async function modDeleteAndBan(id){
+  if (!IS_MOD) return;
+  const rep=reportsCache.find(x=>x.id===id);
+  if (!rep) return;
+  if (!confirm('Удалить пост и ЗАБАНИТЬ игрока «'+(rep.post_author_name||'Игрок')+'»?')) return;
+  await hardDeleteSubmission(rep.post_id);
+  const br=await dbq(sb.from('profiles').update({is_banned:true, ban_reason:rep.reason||'нарушение правил'}).eq('id',String(rep.post_author_id)));
+  if (br && br.error){
+    toast('Пост удалён, но забанить не удалось');
+    playSound('error');
+  } else {
+    const p=profileById(String(rep.post_author_id));
+    if (p){ p.is_banned=true; p.ban_reason=rep.reason||'нарушение правил'; }
+    toast('🔨 Пост удалён, игрок забанен');
+    playSound('fire');
+  }
+  const ok=await closeReportById(id,'resolved');
+  if (ok) renderModReports();
+  await loadProfiles();
+  render();
+}
+async function modUnbanPlayer(){
+  if (!IS_MOD) return;
+  const inp=document.getElementById('modUnbanInput');
+  const pid=(inp && inp.value || '').trim();
+  if (!pid){ toast('Введите ID игрока'); playSound('error'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  const r=await dbq(sb.from('profiles').update({is_banned:false, ban_reason:null}).eq('id',pid));
+  if (r && r.error){ toast('Не удалось снять бан (проверьте ID)'); playSound('error'); return; }
+  const p=profileById(pid);
+  if (p){ p.is_banned=false; p.ban_reason=null; }
+  if (String(pid)===String(ME.id)){ ME.is_banned=false; ME.ban_reason=null; hideBanScreen(); }
+  toast('🔓 Бан снят: '+pid);
+  playSound('success');
+  if (inp) inp.value='';
+  render();
+}
+
+/* ================= ЭКРАН БЛОКИРОВКИ (БАН) ================= */
+function showBanScreen(reason){
+  ME.is_banned=true;
+  ME.ban_reason=reason||null;
+  const el=document.getElementById('banScreen');
+  if (!el) return;
+  const txt=document.getElementById('banReasonText');
+  if (txt) txt.textContent='Причина: ' + (reason || 'нарушение правил');
+  el.style.display='flex';
+}
+function hideBanScreen(){
+  const el=document.getElementById('banScreen');
+  if (el) el.style.display='none';
 }
 
 /* ================= TELEGRAM WEBAPP SDK ================= */
@@ -2265,7 +2507,7 @@ function openPlayerCard(uid){
           let inner='';
           if (h.media_url){
             inner = h.media_type==='video'
-              ? `<video src="${h.media_url}" muted playsinline preload="metadata" loading="lazy"></video>`
+              ? '<div class="arch-text">🎥</div>'
               : `<img src="${h.media_url}" alt="" loading="lazy">`;
           } else {
             inner='<div class="arch-text">📝</div>';
@@ -2322,27 +2564,39 @@ async function spendXP(amount){
 
 /* ================= РЕЖИМ АДМИНИСТРАТОРА / МОДЕРАТОРА ================= */
 const ADMIN_IDS = ['1403094482'];
+const MOD_IDS = ['1403094482']; /* добавьте сюда Telegram ID модераторов */
 const IS_ADMIN = ADMIN_IDS.includes(String(ME && ME.id));
+const IS_MOD = IS_ADMIN || MOD_IDS.includes(String(ME && ME.id));
 
 /* ================= КОНСТАНТЫ ================= */
 
-/* Системные задания от разработчика: 3 категории по 5 ежедневных заданий */
+/* Системные задания от разработчика: 20 фото-заданий + 5 текстовых (сброс в 00:00 МСК) */
 const CATS = [
-  {id:1,  c:'Видео', type:'video', t:'Сними 10-секундный кружок своей обстановки', h:'Видео ≤15 сек',  p:50},
-  {id:2,  c:'Видео', type:'video', t:'20 отжиманий или приседаний на камеру',      h:'Видео ≤15 сек',  p:50},
-  {id:3,  c:'Видео', type:'video', t:'Покажи вид из окна прямо сейчас',            h:'Видео ≤15 сек',  p:50},
-  {id:4,  c:'Видео', type:'video', t:'Видео-привет в ленту друзей',                h:'Видео ≤15 сек',  p:50},
-  {id:5,  c:'Видео', type:'video', t:'Твой тренировочный или рабочий вайб',       h:'Видео ≤15 сек',  p:50},
-  {id:6,  c:'Фото',  type:'photo', t:'Фото твоего завтрака/ужина',                 h:'Фото',           p:35},
-  {id:7,  c:'Фото',  type:'photo', t:'Что сейчас на рабочем столе',                h:'Фото',           p:35},
-  {id:8,  c:'Фото',  type:'photo', t:'Селфи дня без фильтров',                     h:'Фото',           p:35},
-  {id:9,  c:'Фото',  type:'photo', t:'Фото с прогулки / улицы',                    h:'Фото',           p:35},
-  {id:10, c:'Фото',  type:'photo', t:'Книга, игра или экран прямо сейчас',         h:'Фото',           p:35},
-  {id:11, c:'Текст', type:'text',  t:'Главная цель на сегодня',                    h:'Запиши текстом', p:20},
-  {id:12, c:'Текст', type:'text',  t:'Итог дня в двух предложениях',               h:'Запиши текстом', p:20},
-  {id:13, c:'Текст', type:'text',  t:'За что ты сегодня красавчик',                h:'Запиши текстом', p:20},
-  {id:14, c:'Текст', type:'text',  t:'Мысль или совет для друзей',                 h:'Запиши текстом', p:20},
-  {id:15, c:'Текст', type:'text',  t:'План на завтра',                             h:'Запиши текстом', p:20}
+  {id:1,  c:'Фото',  type:'photo', t:'Фото твоего завтрака или ужина',                h:'Фото', p:35},
+  {id:2,  c:'Фото',  type:'photo', t:'Что сейчас на твоём рабочем столе',             h:'Фото', p:35},
+  {id:3,  c:'Фото',  type:'photo', t:'Селфи дня без фильтров',                        h:'Фото', p:35},
+  {id:4,  c:'Фото',  type:'photo', t:'Фото с прогулки или улицы',                     h:'Фото', p:35},
+  {id:5,  c:'Фото',  type:'photo', t:'Книга, игра или экран прямо сейчас',            h:'Фото', p:35},
+  {id:6,  c:'Фото',  type:'photo', t:'Твой рабочий или учебный вайб сегодня',         h:'Фото', p:35},
+  {id:7,  c:'Фото',  type:'photo', t:'Вид из окна прямо сейчас',                      h:'Фото', p:35},
+  {id:8,  c:'Фото',  type:'photo', t:'Фото после тренировки или зарядки',             h:'Фото', p:35},
+  {id:9,  c:'Фото',  type:'photo', t:'Твоё любимое место в городе',                   h:'Фото', p:35},
+  {id:10, c:'Фото',  type:'photo', t:'Фото питомца или любимого растения',            h:'Фото', p:35},
+  {id:11, c:'Фото',  type:'photo', t:'Что ты сегодня приготовил или заказал',         h:'Фото', p:35},
+  {id:12, c:'Фото',  type:'photo', t:'Твой инструмент дня: ноутбук, ручка, инструмент',h:'Фото', p:35},
+  {id:13, c:'Фото',  type:'photo', t:'Фото, которое описывает твоё настроение',       h:'Фото', p:35},
+  {id:14, c:'Фото',  type:'photo', t:'Самая красивая деталь твоего дня',              h:'Фото', p:35},
+  {id:15, c:'Фото',  type:'photo', t:'Твой транспорт сегодня: машина, метро, велосипед',h:'Фото', p:35},
+  {id:16, c:'Фото',  type:'photo', t:'Небо над тобой прямо сейчас',                   h:'Фото', p:35},
+  {id:17, c:'Фото',  type:'photo', t:'Твой стиль дня: одежда или аксессуары',         h:'Фото', p:35},
+  {id:18, c:'Фото',  type:'photo', t:'Уютный уголок дома, где ты отдыхаешь',          h:'Фото', p:35},
+  {id:19, c:'Фото',  type:'photo', t:'Что сейчас лежит в твоей сумке или рюкзаке',    h:'Фото', p:35},
+  {id:20, c:'Фото',  type:'photo', t:'Друзья, семья или команда рядом с тобой',       h:'Фото', p:35},
+  {id:21, c:'Текст', type:'text',  t:'Главная цель на сегодня',                       h:'Запиши текстом', p:20},
+  {id:22, c:'Текст', type:'text',  t:'Итог дня в двух предложениях',                  h:'Запиши текстом', p:20},
+  {id:23, c:'Текст', type:'text',  t:'За что ты сегодня красавчик',                   h:'Запиши текстом', p:20},
+  {id:24, c:'Текст', type:'text',  t:'Мысль или совет для друзей',                    h:'Запиши текстом', p:20},
+  {id:25, c:'Текст', type:'text',  t:'План на завтра',                                h:'Запиши текстом', p:20}
 ];
 
 const DEEDS = [
@@ -2361,8 +2615,7 @@ const DEEDS = [
 
 const RESTORE_COST = 100;
 const VERIFY_MS = 2 * 3600 * 1000;
-const MAX_VIDEO_SEC = 15;
-const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 const HISTORY_DAYS = 30;
 
 /* ================= СОСТОЯНИЕ (локальная часть) ================= */
@@ -2464,7 +2717,6 @@ function getMskDateStr(offsetDays=0){
 }
 function fmtTime(ts) { const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function fmtDateTime(ts){ const d=new Date(ts); return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+' '+fmtTime(ts); }
-function fmtDur(sec){ const s=Math.max(0,Math.round(sec)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
 
 /* ================= ПРОФИЛИ (Supabase) ================= */
@@ -2477,6 +2729,13 @@ async function loadProfiles(){
   profilesCache = r.data || [];
   const mine = profilesCache.find(p=>p.id===ME.id);
   if (mine) {
+    /* Проверка бана при входе: заблокированному игроку закрывается доступ ко всем экранам */
+    if (mine.is_banned){
+      showBanScreen(mine.ban_reason);
+      return;
+    }
+    ME.is_banned=false; ME.ban_reason=null;
+    hideBanScreen();
     ME.xp = mine.xp || 0;
     ME.level = mine.level || levelFromXP(ME.xp);
     ME.cases_count = mine.cases_count || 0;
@@ -2686,13 +2945,8 @@ function mediaHtml(v) {
   const url=v.media_url;
   if (!url) return '';
   if (v.media_type==='video') {
-    const badge = v.duration_sec
-      ? `<span class="duration-badge">${fmtDur(v.duration_sec)} / ${fmtDur(MAX_VIDEO_SEC)}</span>`
-      : `<span class="duration-badge">≤ ${fmtDur(MAX_VIDEO_SEC)}</span>`;
-    return `<div class="media-wrap" onclick="openFullscreen('${url.replace(/'/g,"\\'")}','video',${v.duration_sec||0},'${(v.title||'').replace(/'/g,"\\'")}')">
-      <video class="feed-video" src="${url}" muted playsinline preload="metadata" controls></video>
-      ${badge}
-    </div>`;
+    /* Видео и кружки больше не поддерживаются — старые записи показываем заглушкой */
+    return '<div class="sub" style="margin-top:8px;padding:12px;border-radius:14px;background:var(--surface-2);text-align:center;">🎥 Видео больше не поддерживается</div>';
   }
   return `<div class="media-wrap" onclick="openFullscreen('${url.replace(/'/g,"\\'")}','image',0,'${(v.title||'').replace(/'/g,"\\'")}')"><img src="${url}" class="feed-img" alt="" loading="lazy"></div>`;
 }
@@ -2702,7 +2956,7 @@ function renderCommentsBlock(v) {
   if (comments.length) {
     comments.forEach(c=>{
       const t=new Date(c.created_at).getTime();
-      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить комментарий" style="margin-left:auto;" onclick="adminDelete('comment','${c.id}')">🗑️</button>` : '';
+      const adminDel = IS_MOD ? `<button class="mod-del-btn" title="Удалить комментарий" style="margin-left:auto;" onclick="adminDelete('comment','${c.id}')">🗑️</button>` : '';
       html+=`<div class="comment-row">
         <div class="comment-av">${escapeHtml((c.author_name||'?')[0])}</div>
         <div class="comment-body">
@@ -2721,15 +2975,11 @@ function renderCommentsBlock(v) {
   return html;
 }
 
-function openFullscreen(url, type, duration, title) {
+function openFullscreen(url, type, title) {
   const modal=document.getElementById('fsModal');
   document.getElementById('fsTitle').textContent=title||'';
   const content=document.getElementById('fsContent');
-  if (type==='video') {
-    content.innerHTML=`<video class="fullscreen-media" src="${url}" controls autoplay playsinline style="max-width:95vw;max-height:80vh;"></video>`;
-  } else {
-    content.innerHTML=`<img class="fullscreen-media" src="${url}" alt="">`;
-  }
+  content.innerHTML=`<img class="fullscreen-media" src="${url}" alt="">`;
   modal.classList.add('open');
 }
 function closeFs() {
@@ -2764,7 +3014,7 @@ function renderPostView(){
   let media='';
   if (v.media_url){
     media = v.media_type==='video'
-      ? `<div class="pv-media"><video src="${v.media_url}" controls playsinline muted preload="metadata"></video></div>`
+      ? '<div class="sub" style="margin-bottom:10px;padding:12px;border-radius:14px;background:var(--surface-2);text-align:center;">🎥 Видео больше не поддерживается</div>'
       : `<div class="pv-media"><img src="${v.media_url}" alt=""></div>`;
   } else {
     media=textPostHtml(v);
@@ -2773,10 +3023,32 @@ function renderPostView(){
     const mine=!!myReactionIdFor(v, e);
     return `<button class="stage-react-btn${mine?' mine':''}" onclick="toggleReaction('${v.id}','${e}')">${emojiToChar(e)} <b>${reactionCountFor(v, e)}</b></button>`;
   }).join('');
+  /* Управление публикацией: автор — Сцена/удаление, чужой — жалоба, мод — удаление */
+  const isMine=String(v.user_id)===String(ME.id);
+  const onStage=v.show_on_stage!==false;
+  let controls='';
+  if (isMine){
+    controls=`
+      <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="${onStage?`hideFromStage('${v.id}')`:`restoreToStage('${v.id}')`}">${onStage?'🙈 Убрать со Сцены':'📢 Вернуть на Сцену'}</button>
+        <button class="btn btn-danger btn-sm" style="flex:1;" onclick="deleteMyPostForever('${v.id}')">🗑 Удалить навсегда</button>
+      </div>
+      ${onStage?'':'<div class="sub" style="margin-bottom:8px;">Пост скрыт со Сцены и хранится только в Архиве.</div>'}
+    `;
+  } else {
+    const alreadyReported=myReportedPostIds.has(String(v.id));
+    controls=`
+      <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" ${alreadyReported?'disabled':''} onclick="openReportModal('${v.id}')">${alreadyReported?'⚠️ Жалоба отправлена':'⚠️ Пожаловаться'}</button>
+        ${IS_MOD?`<button class="mod-del-btn" style="flex:1;padding:9px 8px;text-align:center;" onclick="modDeletePost('${v.id}')">🗑 Удалить (Мод)</button>`:''}
+      </div>
+    `;
+  }
   body.innerHTML=`
     <div class="sub" style="margin-bottom:6px;">${escapeHtml(name)} · ${fmtDateTime(new Date(v.created_at).getTime())}</div>
     <div style="font-weight:700;margin-bottom:10px;">${escapeHtml(v.title||'Публикация')}</div>
     ${media}
+    ${controls}
     <div class="stage-react-row" style="margin:10px 0;">${reacts}</div>
     ${renderCommentsBlock(v)}
   `;
@@ -2791,7 +3063,7 @@ function renderAuthorRow(v) {
   if (!isMe) {
     action=`<div class="author-add"><button class="${following?'added':''}" onclick="toggleFollowUser('${v.user_id}')">${following?'Вы подписаны ✓':'+ Подписаться'}</button></div>`;
   }
-  const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить отчёт" style="margin-left:${action?'6px':'auto'};" onclick="adminDelete('submission','${v.id}')">🗑️</button>` : '';
+  const adminDel = IS_MOD ? `<button class="mod-del-btn" title="Удалить отчёт" style="margin-left:${action?'6px':'auto'};" onclick="adminDelete('submission','${v.id}')">🗑️</button>` : '';
   const safeId=String(v.user_id).replace(/'/g,"\\'");
   const safeName=String(v.user_name||'').replace(/'/g,"\\'");
   const archiveLink=`<div class="archive-link" onclick="openAuthorArchive('${safeId}','${safeName}')">🔍 Посмотреть архив автора (30 дней)</div>`;
@@ -2883,7 +3155,8 @@ async function openAuthorArchive(userId, userName) {
     <div class="item" style="width:90vw;max-width:420px;flex-direction:column;align-items:flex-start;margin-bottom:8px;background:var(--surface);">
       <div style="font-weight:700;font-size:13px;">${escapeHtml(h.title||'')}${h.points?` · +${h.points} XP`:''}</div>
       <div class="sub">${fmtDateTime(new Date(h.created_at).getTime())}</div>
-      ${h.media_url? (h.media_type==='video'?`<video class="feed-video" src="${h.media_url}" controls muted playsinline preload="metadata"></video>`:`<img src="${h.media_url}" class="feed-img" loading="lazy">`) : ''}
+      ${h.media_url? (h.media_type==='video'?'<div class="sub">🎥 Видео больше не поддерживается</div>':`<img src="${h.media_url}" class="feed-img" loading="lazy">`) : ''}
+      ${IS_MOD?`<button class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="event.stopPropagation();modDeletePost('${h.id}')">🗑 Удалить (Мод)</button>`:''}
     </div>
   `).join('');
 }
@@ -3188,7 +3461,7 @@ function renderBattlePass(){
         let inner='';
         if (h.media_url){
           inner = h.media_type==='video'
-            ? `<video src="${h.media_url}" muted playsinline preload="metadata" loading="lazy"></video>`
+            ? '<div class="arch-text">🎥</div>'
             : `<img src="${h.media_url}" alt="" loading="lazy">`;
         } else {
           inner='<div class="arch-text">📝</div>';
@@ -3212,17 +3485,16 @@ function renderTasks() {
   let done=0;
   st.tasks.forEach((t,i)=>{
     if (t.d) done++;
-    const taskType=t.type || (t.c==='Видео'?'video':t.c==='Фото'?'photo':'text');
-    const btnLabel = taskType==='video' ? 'Кружок' : taskType==='photo' ? 'Фото' : 'Написать';
+    const taskType=t.type || (t.c==='Фото'?'photo':'text');
+    const btnLabel = taskType==='photo' ? '📷 Фото' : '✍️ Написать';
     const el=document.createElement('div');
     el.className='item'+(t.d?' done':'');
     let btnHtml;
     if (t.d) btnHtml='<span class="pts-pill">Опубликовано</span>';
     else if (paused) btnHtml=`<button class="btn btn-primary btn-sm" disabled>${btnLabel}</button>`;
-    else if (taskType==='video') btnHtml=`<button class="btn btn-primary btn-sm" onclick="startCircleTask(${i})">🎥 Кружок</button>`;
-    else if (taskType==='photo') btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'photo')">Фото</button>`;
-    else btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTextTask(${i})">Написать</button>`;
-    el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Видео'?'🎥 ':t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · 🔥 Сцена: XP приносят реакции игроков</div></div>${btnHtml}`;
+    else if (taskType==='photo') btnHtml=`<button class="btn btn-primary btn-sm" onclick="startPhotoTask(${i})">📷 Фото</button>`;
+    else btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTextTask(${i})">✍️ Написать</button>`;
+    el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · публикуется на 🔥 Сцену и в 🗂️ Архив: XP приносят реакции игроков</div></div>${btnHtml}`;
     list.appendChild(el);
   });
   const prog=document.getElementById('progTxt');
@@ -3246,162 +3518,33 @@ function renderTasks() {
 const takeTask=i=>{ if (fireIsPaused()){toast('Недоступно');return;} pending={m:'t',i}; document.getElementById('cam').click(); };
 const pickDeedPhoto=(t,p)=>{ if (fireIsPaused()){toast('Недоступно');return;} closeDeeds(); pending={m:'d',t,p}; document.getElementById('cam').click(); };
 
-/* ================= СДАЧА ЗАДАНИЙ: ОТДЕЛЬНЫЕ ИНСТРУМЕНТЫ ================= */
-/* ===== ВИДЕО-ЗАДАНИЯ: ЗАПИСЬ КРУЖКА В ЧАТЕ С БОТОМ ===== */
-const BOT_USERNAME='TikiDonApp_bot';
-async function startCircleTask(i){
+/* ================= СДАЧА ЗАДАНИЙ: ФОТО-ИНСТРУМЕНТ ================= */
+/* Фото-задание: кнопка «📷 Фото» — выбор из галереи или камеры (accept="image/*") */
+const startPhotoTask=(i)=>{
   if (fireIsPaused()){ toast('Недоступно'); return; }
   const t=st.tasks[i];
   if (!t) return;
   playSound('click');
-  /* 1) Запоминаем название задания в profiles.pending_task_title */
-  if (!sb){ toast('База не подключена — задание не сохранено'); playSound('error'); return; }
-  const r=await dbq(sb.from('profiles').update({ pending_task_title: t.t }).eq('id', String(ME.id)));
-  if (r && r.error){ toast('Не удалось сохранить задание'); playSound('error'); return; }
-  ME.pending_task_title=t.t;
-  /* 2) Модальное окно-подсказка с кнопками перехода в чат и отмены */
-  const lbl=document.getElementById('chTaskLabel');
-  if (lbl) lbl.textContent=t.t;
-  playSound('success');
-  document.getElementById('circleHintModal').classList.add('open');
-}
-function closeCircleHint(){
-  playSound('click');
-  document.getElementById('circleHintModal').classList.remove('open');
-}
-function goBotChat(){
-  playSound('click');
-  document.getElementById('circleHintModal').classList.remove('open');
-  /* tg.close() сворачивает WebApp — игрок сразу оказывается в диалоге с ботом */
-  if (tg && typeof tg.close==='function'){ try { tg.close(); } catch(e){} }
-  else { toast(`Открой чат с ботом @${BOT_USERNAME} и отправь кружок`); }
-}
-let tmPending=null; /* {i, task, mode:'video'|'photo', file, duration} */
-function openTaskMedia(i, mode){
-  if (fireIsPaused()){toast('Недоступно');return;}
-  const t=st.tasks[i];
-  if (!t) return;
-  tmPending={i, task:t, mode, file:null, duration:0};
-  document.getElementById('tmTitle').textContent = mode==='video' ? '🎥 Видео-задание' : '📸 Фото-задание';
-  document.getElementById('tmTaskLabel').textContent = t.t;
-  document.getElementById('tmRecBtn').textContent = mode==='video' ? '📹 Записать видео' : '📷 Сделать фото';
-  document.getElementById('tmGalBtn').textContent = mode==='video' ? '🎞️ Выбрать из галереи' : '🖼️ Выбрать из галереи';
-  tmShowPick();
-  document.getElementById('taskMediaModal').classList.add('open');
-}
-function closeTaskMedia(){
-  tmPending=null;
-  document.getElementById('taskMediaModal').classList.remove('open');
-}
-function tmShowPick(){
-  document.getElementById('tmPick').style.display='';
-  document.getElementById('tmPreview').style.display='none';
-}
-function tmBackToPick(){
-  if (tmPending) tmPending.file=null;
-  tmShowPick();
-}
-function tmPick(rec){
-  if (!tmPending) return;
-  /* Видео-задания сдаются кружком в боте — здесь только фото-инструменты */
-  const id = tmPending.mode==='video' ? null : (rec?'camPhotoRec':'camPhotoGal');
-  const inp = id ? document.getElementById(id) : null;
-  if (!inp){ toast('Видео-задания сдаются кружком в чате с ботом'); return; }
-  inp.value='';
-  inp.click();
-}
-function tmHandleFile(inputEl){
-  const f=inputEl.files && inputEl.files[0];
-  if (!f || !tmPending){ inputEl.value=''; return; }
-  if (!sb){ toast('База не подключена'); playSound('error'); inputEl.value=''; return; }
-  const isVideo = f.type && f.type.startsWith('video/');
-  if (tmPending.mode==='video' && !isVideo){ toast('Нужно видео — выбери видеофайл'); playSound('error'); inputEl.value=''; return; }
-  if (tmPending.mode==='photo' && isVideo){ toast('Нужно фото — выбери изображение'); playSound('error'); inputEl.value=''; return; }
-  if (f.size > MAX_VIDEO_BYTES){
-    toast('Файл слишком тяжёлый (максимум 15 МБ). Запиши более короткое видео');
-    playSound('error'); inputEl.value=''; return;
-  }
-  const showPreview=(dur)=>{
-    tmPending.file=f; tmPending.duration=dur||0;
-    const url=URL.createObjectURL(f);
-    document.getElementById('tmPreviewBox').innerHTML = isVideo
-      ? `<video src="${url}" controls muted playsinline style="width:100%;max-height:240px;border-radius:14px;background:#000;"></video>`
-      : `<img src="${url}" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;" alt="">`;
-    const xp = tmPending.mode==='video' ? 50 : 35;
-    document.getElementById('tmSendBtn').textContent='📤 Опубликовать на Сцену';
-    document.getElementById('tmPick').style.display='none';
-    document.getElementById('tmPreview').style.display='';
-  };
-  if (!isVideo){ showPreview(0); return; }
-  const url=URL.createObjectURL(f);
-  const tmp=document.createElement('video');
-  tmp.preload='metadata';
-  tmp.onloadedmetadata=function(){
-    const dur=tmp.duration;
-    URL.revokeObjectURL(url);
-    if (isFinite(dur) && dur > MAX_VIDEO_SEC + 0.5){
-      toast('Видео слишком длинное. Максимальная длительность — 15 секунд');
-      playSound('error'); inputEl.value=''; return;
-    }
-    showPreview(dur || 0);
-  };
-  tmp.onerror=function(){
-    URL.revokeObjectURL(url);
-    toast('Не удалось прочитать видео');
-    playSound('error'); inputEl.value='';
-  };
-  tmp.src=url;
-}
-['camPhotoRec','camPhotoGal'].forEach(id=>{
-  const el=document.getElementById(id);
-  if (el) el.addEventListener('change', e=>tmHandleFile(e.target));
-});
-function tmSend(){
-  if (!tmPending || !tmPending.file) return;
-  const i=tmPending.i, mode=tmPending.mode, file=tmPending.file, dur=tmPending.duration;
-  closeTaskMedia();
   pending={m:'t', i};
-  uploadAndSubmit(file, mode==='video'?'video':'image', dur, null);
-}
+  document.getElementById('cam').click();
+};
 
 document.getElementById('cam').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0];
   if (!f) { e.target.value=''; pending=null; return; }
   if (!pending) { e.target.value=''; return; }
   if (!sb) { toast('База не подключена'); playSound('error'); pending=null; e.target.value=''; return; }
-  const isVideo = f.type && f.type.startsWith('video/');
-  const mediaType = isVideo ? 'video' : 'image';
-
-  if (f.size > MAX_VIDEO_BYTES) {
-    toast('Файл слишком тяжёлый (максимум 15 МБ). Запиши более короткое видео');
+  if (f.type && !f.type.startsWith('image/')) {
+    toast('Нужно фото — выбери изображение');
     playSound('error');
     pending = null; e.target.value = ''; return;
   }
-
-  const proceed = (durationSec) => { uploadAndSubmit(f, mediaType, durationSec||0, e.target); };
-
-  if (!isVideo) { proceed(0); return; }
-
-  const url = URL.createObjectURL(f);
-  const tmp = document.createElement('video');
-  tmp.preload = 'metadata';
-  tmp.onloadedmetadata = function() {
-    const dur = tmp.duration;
-    URL.revokeObjectURL(url);
-    if (isFinite(dur) && dur > MAX_VIDEO_SEC + 0.5) {
-      toast('Видео слишком длинное. Максимальная длительность — 15 секунд');
-      playSound('error');
-      pending = null; e.target.value = ''; return;
-    }
-    proceed(dur || 0);
-  };
-  tmp.onerror = function() {
-    URL.revokeObjectURL(url);
-    toast('Не удалось прочитать видео');
-  playSound('error');
-    pending = null; e.target.value = '';
-  };
-  tmp.src = url;
+  if (f.size > MAX_PHOTO_BYTES) {
+    toast('Файл слишком тяжёлый (максимум 15 МБ)');
+    playSound('error');
+    pending = null; e.target.value = ''; return;
+  }
+  uploadAndSubmit(f, 'image', 0, e.target);
 });
 
 async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
@@ -3410,7 +3553,7 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   toast('⏫ Загрузка в облако...');
   let mediaUrl=null, upErr=null;
   try {
-    const ext=(file.name && file.name.indexOf('.')>-1) ? file.name.split('.').pop() : (mediaType==='video'?'mp4':'jpg');
+    const ext=(file.name && file.name.indexOf('.')>-1) ? file.name.split('.').pop() : 'jpg';
     const path=ME.id+'/'+Date.now()+'_'+Math.floor(Math.random()*1000000)+'.'+ext;
     const up=await sb.storage.from(MEDIA_BUCKET).upload(path, file, {contentType:file.type||'application/octet-stream', upsert:false});
     if (up.error) upErr=up.error;
@@ -3437,11 +3580,11 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     /* Платный заказ от подписчика: +10 XP исполнителю */
     metaTitle='Заказ от '+meta.fromName+': '+meta.text; metaPoints=10; kind='mission'; taskId=meta.taskId;
   }
-  /* Любой отчёт засчитывается мгновенно и попадает в общую ленту */
+  /* Любой отчёт засчитывается мгновенно и попадает в общую ленту (show_on_stage=true — занимает слот на Сцене) */
   const r=await dbq(sb.from('submissions').insert({
     user_id:ME.id, user_name:myDisplayName(), title:metaTitle, points:metaPoints,
     media_url:mediaUrl, media_type:mediaType, duration_sec:durationSec,
-    kind:kind, task_id:taskId, status:'approved'
+    kind:kind, task_id:taskId, status:'approved', show_on_stage:true
   }).select().single());
   if (r.error || !r.data){
     toast('Не удалось сохранить отчёт');
@@ -3450,6 +3593,8 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     return;
   }
   const v=r.data;
+  /* Анти-флуд Сцены: новый пост игрока занимает слот, старые автоматически остаются только в Архиве */
+  await dbq(sb.from('submissions').update({show_on_stage:false}).eq('user_id',String(ME.id)).eq('show_on_stage',true).neq('id',v.id));
   /* Любая публикация в submissions продлевает Огонёк (+1 день серии) */
   incrementDailyStreak();
   if (meta.m==='t'){
@@ -3519,13 +3664,15 @@ async function submitTextTask(){
     user_id:ME.id, user_name:myDisplayName(),
     title:t.t+': '+txt.slice(0,200),
     points:0, media_url:null, media_type:'text', duration_sec:0,
-    kind:'task', task_id:String(t.id), status:'approved'
+    kind:'task', task_id:String(t.id), status:'approved', show_on_stage:true
   }).select().single());
   if (r.error || !r.data){
     toast('Не удалось сохранить запись');
     playSound('error');
     return;
   }
+  /* Анти-флуд Сцены: новый пост занимает слот, старые остаются в Архиве */
+  await dbq(sb.from('submissions').update({show_on_stage:false}).eq('user_id',String(ME.id)).eq('show_on_stage',true).neq('id',r.data.id));
   const task=st.tasks[pendingTextTask.i];
   if (task) task.d=true;
   incrementDailyStreak();
@@ -3565,7 +3712,14 @@ function stageLeagueBounds(){
   L.forEach((r,i)=>{ if (lvl>=r.min) { cur=r; next=L[i+1]||null; } });
   return {cur, next};
 }
-/* Очередь Сцены: посты игроков моей лиги; boosted_until > now — первыми */
+/* Очередь Сцены: посты игроков моей лиги; boosted_until > now — первыми.
+   Анти-флуд: от каждого игрока на Сцене крутится только ОДИН активный пост
+   (show_on_stage=true) — самый свежий или продвинутый через boosted_until.
+   Остальные посты игрока остаются в его Архиве. */
+function isProfileBanned(uid){
+  const p=profileById(uid);
+  return !!(p && p.is_banned);
+}
 function buildStageList(){
   const {cur}=stageLeagueBounds();
   const myLvl=myLeagueLevel();
@@ -3577,8 +3731,24 @@ function buildStageList(){
     return lv>=lo && lv<=hi;
   }).map(p=>p.id);
   const now=Date.now();
-  stageList=subsCache
-    .filter(v=>leagueIds.includes(v.user_id) && v.status==='approved')
+  /* Анти-флуд: только посты, разрешённые к показу на Сцене, по одному на игрока */
+  const pool=subsCache.filter(v=>
+    leagueIds.includes(v.user_id) &&
+    v.status==='approved' &&
+    v.show_on_stage!==false &&
+    !isProfileBanned(v.user_id)
+  );
+  const byUser={};
+  pool.forEach(v=>{
+    const cur2=byUser[v.user_id];
+    if (!cur2){ byUser[v.user_id]=v; return; }
+    const vBoost=v.boosted_until && new Date(v.boosted_until).getTime()>now;
+    const cBoost=cur2.boosted_until && new Date(cur2.boosted_until).getTime()>now;
+    if ((vBoost && !cBoost) || (vBoost===cBoost && new Date(v.created_at).getTime()>new Date(cur2.created_at).getTime())){
+      byUser[v.user_id]=v;
+    }
+  });
+  stageList=Object.values(byUser)
     .sort((a,b)=>{
       const ab=(a.boosted_until && new Date(a.boosted_until).getTime()>now)?1:0;
       const bb=(b.boosted_until && new Date(b.boosted_until).getTime()>now)?1:0;
@@ -3669,18 +3839,41 @@ function renderStageCard(){
   let media='';
   if (v.media_url){
     if (v.media_type==='video'){
-      media=`<div class="stage-media"><video src="${v.media_url}" controls muted playsinline preload="metadata"></video></div>`;
+      /* Видео и кружки больше не поддерживаются — старые записи показываем заглушкой */
+      media='<div class="sub" style="margin-top:8px;padding:12px;border-radius:14px;background:var(--surface-2);text-align:center;">🎥 Видео больше не поддерживается</div>';
     } else {
-      media=`<div class="stage-media" onclick="openFullscreen('${v.media_url.replace(/'/g,"\\'")}','image',0,'${(v.title||'').replace(/'/g,"\\'")}')"><img src="${v.media_url}" alt=""></div>`;
+      media=`<div class="stage-media" onclick="openFullscreen('${v.media_url.replace(/'/g,"\\'")}','image','${(v.title||'').replace(/'/g,"\\'")}')"><img src="${v.media_url}" alt=""></div>`;
     }
   } else {
     media=textPostHtml(v);
+  }
+  /* Пометка «Выполнено по заказу подписчика» с ником заказчика */
+  let orderBadge='';
+  if (v.kind==='mission'){
+    let customer='';
+    const t=String(v.title||'');
+    if (t.indexOf('Заказ от ')===0 && t.indexOf(': ')>9) customer=t.slice(9, t.indexOf(': '));
+    orderBadge=`<div style="margin-bottom:8px;"><span class="stage-boosted" style="color:var(--accent);border-color:var(--accent);">💎 Выполнено по заказу подписчика${customer?' · '+escapeHtml(customer):''}</span></div>`;
+  }
+  /* Управление постом: автор — скрыть/вернуть, чужой — жалоба, мод — удаление */
+  let manageRow='';
+  if (isMe){
+    const onStage=v.show_on_stage!==false;
+    manageRow=`<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="${onStage?`hideFromStage('${v.id}')`:`restoreToStage('${v.id}')`}">${onStage?'🙈 Убрать со Сцены':'📢 Вернуть на Сцену'}</button>
+    </div>`;
+  } else {
+    manageRow=`<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openReportModal('${v.id}')">⚠️ Пожаловаться</button>
+      ${IS_MOD?`<button class="mod-del-btn" style="flex:1;padding:9px 8px;text-align:center;" onclick="modDeletePost('${v.id}')">🗑 Удалить (Мод)</button>`:''}
+    </div>`;
   }
   const fireN=reactionCountFor(v,'fire'), laughN=reactionCountFor(v,'laugh'), clapN=reactionCountFor(v,'clap');
   const subCount=countFollowers(v.user_id);
   const isFollowing=isFollowingUser(v.user_id);
   box.innerHTML=`
     ${boosted?'<div style="margin-bottom:8px;"><span class="stage-boosted">🚀 НА СЦЕНЕ ВНЕ ОЧЕРЕДИ</span></div>':''}
+    ${orderBadge}
     <div class="stage-head">
       <div class="stage-av clickable-av ${frameClassOf(v.user_id)}" onclick="openPlayerCard('${v.user_id}')">${av}</div>
       <div style="flex:1;min-width:0;">
@@ -3690,6 +3883,7 @@ function renderStageCard(){
       </div>
     </div>
     ${media}
+    ${manageRow}
     <div class="sub" style="margin-top:8px;">🔥 ${fireN} · 😂 ${laughN} · 👏 ${clapN} · реакция = +1 XP автору</div>
   `;
   const subBtn=document.getElementById('stageSubBtn');
@@ -4370,7 +4564,7 @@ function renderMissions(){
       } else if (m.status==='active') {
         actions=`<div class="mission-actions"><button class="btn btn-primary" onclick="submitMission('${m.id}')">📷 Выполнить (+10 XP)</button></div>`;
       }
-      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить заказ" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
+      const adminDel = IS_MOD ? `<button class="mod-del-btn" title="Удалить заказ" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
       d.innerHTML=`<div class="mission-head"><div class="mission-title">💎 От ${escapeHtml(m.from_name||'подписчика')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">+10 XP</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}${actions}`;
@@ -4390,7 +4584,7 @@ function renderMissions(){
       else if (m.status==='submitted') statusHtml='<span class="mission-status pending">Выполняется</span>';
       else if (m.status==='done') statusHtml='<span class="mission-status done">Выполнено</span>';
       else statusHtml='<span class="mission-status fail">Истёк</span>';
-      const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить заказ" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
+      const adminDel = IS_MOD ? `<button class="mod-del-btn" title="Удалить заказ" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
       d.innerHTML=`<div class="mission-head"><div class="mission-title">${escapeHtml(m.to_name||'Игрок')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">−50 ⭐</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}`;
@@ -4530,6 +4724,10 @@ function startPolling(){
   /* Общие данные: каждые 20 секунд */
   setInterval(async ()=>{
     await Promise.all([loadProfiles(), loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks()]);
+    /* Бан может быть выдан в любой момент — проверяем при каждой синхронизации */
+    if (ME.is_banned){ return; }
+    if (IS_MOD) await loadReports();
+    await loadMyReports();
     render();
   }, 20000);
   /* Просроченные задания помечаются expired: каждые 30 секунд */
@@ -4610,8 +4808,12 @@ async function payReferralBonus(refId){
       playSound('success');
     }
     await loadProfiles();
+    /* Проверка бана: заблокированному игроку не загружаем остальное и не запускаем приложение */
+    if (ME.is_banned){ return; }
+    await loadMyReports();
     await Promise.all([loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks(), loadChatPreviews()]);
     if (IS_ADMIN) await loadAdminFeedback();
+    if (IS_MOD) await loadReports();
     dbReady=true;
     render();
     startPolling();
