@@ -4571,5 +4571,160 @@ async function payReferralBonus(refId){
   } catch(e){ dbErr(e); }
 })();
 </script>
+  <!-- ================= БЕЗОПАСНЫЙ ЗВУКОВОЙ МОДУЛЬ TikiDon ================= -->
+<script>
+(function() {
+  let ctx = null;
+  let master = null;
+
+  function initAudio() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      ctx = new AudioCtx();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -12;
+      comp.ratio.value = 6;
+      master = ctx.createGain();
+      master.gain.value = 0.45;
+      master.connect(comp);
+      comp.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  ['touchstart', 'pointerdown', 'click'].forEach(ev =>
+    window.addEventListener(ev, initAudio, { once: true, passive: true })
+  );
+
+  function haptic(type) {
+    try {
+      const hf = window.Telegram?.WebApp?.HapticFeedback;
+      if (!hf) return;
+      if (['success', 'error', 'warning'].includes(type)) hf.notificationOccurred(type);
+      else if (type === 'tick') hf.selectionChanged();
+      else hf.impactOccurred(type || 'light');
+    } catch (_) {}
+  }
+
+  function tone(f1, f2, dur, type = 'sine', delay = 0, vol = 0.45) {
+    if (!ctx || !master) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f1, t);
+    if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  window.playTikiSound = function(name) {
+    // Проверяем все возможные ключи сохранения звука в localStorage
+    const isOff = localStorage.getItem('tikidon_sound') === 'off' ||
+                  localStorage.getItem('sound') === 'off' ||
+                  localStorage.getItem('muted') === 'true';
+    if (isOff) return;
+    initAudio();
+
+    switch (name) {
+      case 'click':
+        tone(520, 240, 0.04, 'sine', 0, 0.35);
+        haptic('light');
+        break;
+      case 'reaction':
+        tone(420, 880, 0.07, 'sine', 0, 0.45);
+        haptic('light');
+        break;
+      case 'tick':
+        tone(1150, 400, 0.02, 'triangle', 0, 0.35);
+        haptic('tick');
+        break;
+      case 'win':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f, 0.22, 'triangle', i * 0.07, 0.45));
+        haptic('success');
+        break;
+      case 'gift':
+        [987.77, 1318.51, 1567.98, 2093].forEach((f, i) => tone(f, f * 1.02, 0.18, 'sine', i * 0.06, 0.4));
+        haptic('success');
+        break;
+      case 'boost':
+        tone(180, 1400, 0.32, 'sawtooth', 0, 0.25);
+        tone(360, 1800, 0.32, 'sine', 0.04, 0.3);
+        haptic('heavy');
+        break;
+      case 'level':
+        [440, 554.37, 659.25, 880].forEach((f, i) => tone(f, f, 0.25, 'triangle', i * 0.08, 0.5));
+        haptic('success');
+        break;
+      case 'league':
+        tone(65.41, 65.41, 0.6, 'sawtooth', 0, 0.35);
+        [261.63, 329.63, 392.00, 523.25, 783.99].forEach((f, i) => tone(f, f, 0.35, 'triangle', i * 0.09, 0.5));
+        haptic('success');
+        break;
+    }
+  };
+
+  // 1. Авто-озвучка всех кнопок по их содержимому
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, .nav-item, .tab-btn, [role="button"]');
+    if (!btn) return;
+    const txt = (btn.innerText || '').trim();
+
+    if (txt.includes('🔥') || txt.includes('👏') || txt.includes('😂')) {
+      window.playTikiSound('reaction');
+    } else if (txt.includes('Корон') || txt.includes('Подар') || txt.includes('Коктейл') || txt.includes('Салют') || txt.includes('Респект')) {
+      window.playTikiSound('gift');
+    } else if (txt.includes('Активировать') || txt.includes('На Сцену') || txt.includes('Буст')) {
+      window.playTikiSound('boost');
+    } else if (txt.includes('Открыть') && (txt.includes('кейс') || txt.includes('Кейс'))) {
+      // Имитация щелчков рулетки на 2.5 секунды и победный аккорд в конце
+      let step = 0;
+      const maxSteps = 18;
+      function spinTick() {
+        if (step >= maxSteps) {
+          window.playTikiSound('win');
+          return;
+        }
+        window.playTikiSound('tick');
+        step++;
+        setTimeout(spinTick, 55 + step * 11);
+      }
+      spinTick();
+    } else {
+      window.playTikiSound('click');
+    }
+  }, true);
+
+  // 2. Авто-отслеживание повышения LVL и Лиги на экране
+  let lastLvl = null;
+  let lastLeague = null;
+  setInterval(() => {
+    const bodyText = document.body.innerText || '';
+    const lvlMatch = bodyText.match(/LVL\s*(\d+)/i);
+    if (lvlMatch) {
+      const curLvl = parseInt(lvlMatch[1], 10);
+      if (lastLvl !== null && curLvl > lastLvl) {
+        window.playTikiSound('level');
+      }
+      lastLvl = curLvl;
+    }
+    const leagues = ['Легенда', 'Титан', 'Алмаз', 'Золото', 'Серебро', 'Бронза', 'Новичок'];
+    const foundLeague = leagues.find(l => bodyText.includes('Стол «' + l) || bodyText.includes('Лига: ' + l));
+    if (foundLeague) {
+      if (lastLeague !== null && lastLeague !== foundLeague && leagues.indexOf(foundLeague) < leagues.indexOf(lastLeague)) {
+        window.playTikiSound('league');
+      }
+      lastLeague = foundLeague;
+    }
+  }, 1500);
+})();
+</script>
+<!-- ======================================================================= -->
 </body>
 </html>
