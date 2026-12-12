@@ -1221,9 +1221,12 @@
    -- alter table profiles add column if not exists equipped_frame text;
    -- alter table profiles add column if not exists equipped_nick text;
    -- alter table profiles add column if not exists shelf_items jsonb not null default '[]';
-   -- alter table profiles add column if not exists fire_shield_until timestamptz;
-   -- alter table profiles add column if not exists xp_booster_until timestamptz;
-   -- alter table profiles add column if not exists fire_streak integer not null default 0;
+   -- Огонёк (ежедневная серия): строго три колонки, все даты — YYYY-MM-DD по Europe/Moscow
+   -- alter table profiles add column if not exists streak integer not null default 0;
+   -- alter table profiles add column if not exists last_streak_date text;
+   -- alter table profiles add column if not exists streak_shields integer not null default 0;
+   -- Миграция со старой колонки (опционально):
+   -- update profiles set streak = fire_streak where streak = 0 and fire_streak > 0;
    create table if not exists submissions (
      id uuid primary key default gen_random_uuid(),
      user_id text not null,
@@ -1824,7 +1827,7 @@ let tgUser = null;
 })();
 
 /* ================= ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ ================= */
-let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, xp:0, level:1, cases_count:0, bonus_cases:0, fire_streak:0, stars:0, crowns_count:0 };
+let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, xp:0, level:1, cases_count:0, bonus_cases:0, streak:0, last_streak_date:null, streak_shields:0, stars:0, crowns_count:0 };
 (function initMe(){
   if (tgUser && tgUser.id) {
     ME.id = String(tgUser.id);
@@ -1874,7 +1877,7 @@ async function applyXP(gained){
   if (sb) await dbq(sb.from('profiles').update({xp:ME.xp, level:ME.level, cases_count:ME.cases_count || 0, bonus_cases:ME.bonus_cases || 0}).eq('id',ME.id));
   return gained;
 }
-function shieldActive(){ return (st.shieldUntil||0) > Date.now(); }
+function shieldActive(){ return (ME.streak_shields||0) > 0; }
 async function awardXP(base, flat){
   return applyXP(base || 0);
 }
@@ -1965,14 +1968,7 @@ async function persistInventory(){
   ensureInv();
   if (sb) await dbq(sb.from('profiles').update({owned_items:st.inv.owned, equipped_frame:st.inv.frame, equipped_nick:st.inv.nick, shelf_items:st.inv.shelf}).eq('id',ME.id));
 }
-async function persistBoosts(){
-  if (sb) await dbq(sb.from('profiles').update({
-    fire_shield_until: st.shieldUntil ? new Date(st.shieldUntil).toISOString() : null
-  }).eq('id',ME.id));
-}
-async function persistFireStreak(){
-  if (sb) await dbq(sb.from('profiles').update({fire_streak: st.fire.streak || 0}).eq('id',ME.id));
-}
+/* Щит огонька хранится счётчиком streak_shields (см. persistStreak) */
 function rollRarity(){
   const r=Math.random()*100;
   if (r<5)  return 'arcana';
@@ -2137,10 +2133,12 @@ async function openBonusCase(){
   rollTape(entries, winner.label, async ()=>{
     rlBusy=false;
     if (winner.id==='shield'){
-      st.shieldUntil=Date.now()+86400000;
-      save(); persistBoosts();
-      showRlResult('🧊 Щит огонька на 1 день — серия спасена при пропуске!', 'rl-common');
-      toast('🧊 Щит огонька активен на 24 часа');
+      /* 🧊 Щит огонька: +1 к profiles.streak_shields (спасает серию при пропуске ровно 1 дня) */
+      ME.streak_shields=(ME.streak_shields||0)+1;
+      save();
+      await persistStreak();
+      showRlResult(`🧊 Щит огонька +1 в запас (всего щитов: ${ME.streak_shields})!`, 'rl-common');
+      toast('🧊 Щит огонька в запасе! Спасёт серию при пропуске 1 дня');
       render();
     } else if (winner.id==='boost_scene'){
       /* Буст НЕ активируется сразу — попадает в инвентарь бустов */
@@ -2197,7 +2195,7 @@ function shelfOf(uid){
 function openPlayerCard(uid){
   const isMe = uid===ME.id;
   const p = isMe
-    ? {id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url, xp:ME.xp||0, level:ME.level||1, fire_streak:st.fire.streak||0, crowns_count:ME.crowns_count||0}
+    ? {id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url, xp:ME.xp||0, level:ME.level||1, streak:ME.streak||0, streak_shields:ME.streak_shields||0, crowns_count:ME.crowns_count||0}
     : profileById(uid);
   if (!p){ toast('Профиль не найден'); playSound('error'); return; }
   playSound('click');
@@ -2206,7 +2204,7 @@ function openPlayerCard(uid){
   const frame=isMe ? frameClassFor(st.inv.frame) : frameClassFor(p.equipped_frame);
   const nickCls=isMe ? nickClassFor(st.inv.nick) : nickClassFor(p.equipped_nick);
   const name=profileName(p);
-  const streak=isMe ? (st.fire.streak||0) : (p.fire_streak||0);
+  const streak=isMe ? (ME.streak||0) : (p.streak||0);
   const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(name[0]);
   const shelf=shelfOf(uid).slice(0,3);
   let shelfHtml='';
@@ -2368,9 +2366,8 @@ const DEFAULT_STATE = {
   tasks: defaultTasks(),
   tomType: 'Рабочий',
   tomSel: CATS.map(x => x.id),
-  fire: { streak:0, lastCheckinDate:null, pausedUntil:null, lastDayOffAt:null, deadAt:null, restoredAt:null },
+  fire: { pausedUntil:null, lastDayOffAt:null },
   inv: { owned:[], frame:null, nick:null, shelf:[] },
-  shieldUntil: 0,
   ratingScope: 'friends',
   peopleTab: 'all',
   readAt: {},
@@ -2438,6 +2435,15 @@ function mskKey(d) { const x=d||getMskDate(); return x.getFullYear()+'-'+String(
 function mskTodayKey() { return mskKey(getMskDate()); }
 function parseKey(k) { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d,0,0,0,0); }
 function daysBetweenKeys(a,b){ return Math.round((parseKey(b).getTime()-parseKey(a).getTime())/86400000); }
+/* ЕДИНАЯ функция дат огонька: строго Europe/Moscow через Intl (исключает сдвиг по UTC) */
+function getMskDateStr(offsetDays=0){
+  const todayStr=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const off=Number(offsetDays)||0;
+  if (!off) return todayStr;
+  const d=parseKey(todayStr);
+  d.setDate(d.getDate()+off);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 function fmtTime(ts) { const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function fmtDateTime(ts){ const d=new Date(ts); return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+' '+fmtTime(ts); }
 function fmtDur(sec){ const s=Math.max(0,Math.round(sec)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
@@ -2465,9 +2471,10 @@ async function loadProfiles(){
     if (mine.equipped_nick) st.inv.nick = mine.equipped_nick;
     const dbShelf = Array.isArray(mine.shelf_items) ? mine.shelf_items : [];
     if (dbShelf.length) st.inv.shelf = dbShelf.slice(0,3);
-    const dbShield = mine.fire_shield_until ? new Date(mine.fire_shield_until).getTime() : 0;
-    if (dbShield > (st.shieldUntil||0)) st.shieldUntil = dbShield;
-    if (!ME.fire_streak && mine.fire_streak) ME.fire_streak = mine.fire_streak;
+    /* Огонёк: streak, last_streak_date, streak_shields (даты строго YYYY-MM-DD по МСК) */
+    ME.streak = mine.streak || 0;
+    ME.last_streak_date = mine.last_streak_date || null;
+    ME.streak_shields = mine.streak_shields || 0;
     /* Новая экономика: Stars и Короны */
     ME.stars = (mine.stars_balance !== undefined && mine.stars_balance !== null) ? mine.stars_balance : (ME.stars||0);
     ME.crowns_count = mine.crowns_count || 0;
@@ -2487,65 +2494,77 @@ async function loadFriends(){
   myFriendsCache = (r.data || []).map(x=>x.friend_id);
 }
 
-/* ================= ОГОНЁК ================= */
+/* ================= ОГОНЁК (серия дней, всё строго по Europe/Moscow) ================= */
 function fireIsPaused(){ return !!(st.fire.pausedUntil && mskNowMs() < st.fire.pausedUntil); }
-function fireIsDead(){
-  const f=st.fire;
-  if (fireIsPaused()) return false;
-  if (!f.lastCheckinDate) return true;
-  const gap=daysBetweenKeys(f.lastCheckinDate, mskTodayKey());
-  if (gap>1) {
-    const yKey=mskKey(new Date(getMskDate().getTime()-86400000));
-    if (f.pausedUntil && parseKey(yKey).getTime() < f.pausedUntil) return false;
-    return true;
-  }
-  return false;
+/* Сохранение серии/щитов в profiles (колонки: streak, last_streak_date, streak_shields) */
+async function persistStreak(){
+  if (sb) await dbq(sb.from('profiles').update({
+    streak: ME.streak||0,
+    last_streak_date: ME.last_streak_date||null,
+    streak_shields: ME.streak_shields||0
+  }).eq('id',ME.id));
 }
-function fireRegisterAction(){
-  if (fireIsPaused()) return;
-  const f=st.fire, today=mskTodayKey();
-  if (f.lastCheckinDate===today) return;
-  if (!f.lastCheckinDate) f.streak=1;
-  else {
-    const gap=daysBetweenKeys(f.lastCheckinDate, today);
-    if (gap===1) f.streak=(f.streak||0)+1;
-    else if (gap>1) f.streak=1;
-  }
-  f.lastCheckinDate=today; f.deadAt=null; save();
-  /* Синхронизация длины огонька в профиль (для карточки игрока) */
-  ME.fire_streak=f.streak||0;
-  persistFireStreak();
-  /* Награда Баттл Пасса: каждые 3 дня огонька — +1 Бонус-кейс */
-  if ((f.streak || 0) > 0 && (f.streak % 3) === 0){
-    ME.bonus_cases = (ME.bonus_cases || 0) + 1;
-    toast(`🔥 Серия ${f.streak} дней! +1 Бонус-кейс с привилегиями!`);
-    playSound('success');
-    if (sb) dbq(sb.from('profiles').update({bonus_cases:ME.bonus_cases}).eq('id',ME.id));
-  }
-}
-function fireCheckOnOpen(){
-  const f=st.fire;
-  if (fireIsPaused()) return;
-  if (f.pausedUntil && mskNowMs() >= f.pausedUntil) f.pausedUntil=null;
-  if (!f.lastCheckinDate) return;
-  const today=mskTodayKey();
-  const gap=daysBetweenKeys(f.lastCheckinDate, today);
-  if (gap===0) return;
-  const yKey=mskKey(new Date(getMskDate().getTime()-86400000));
-  const covered = f.pausedUntil && parseKey(yKey).getTime() < f.pausedUntil;
-  if (covered) return;
-  /* 🧊 Щит огонька: спасает серию при пропуске ровно 1 дня */
-  if (gap===1 && (st.shieldUntil||0) > Date.now()){
-    st.shieldUntil=0;
-    f.lastCheckinDate=yKey;
-    save(); persistBoosts();
-    toast('🧊 Щит огонька спас серию!');
-    playSound('success');
+/* Проверка сгорания/Щита при входе в приложение */
+let streakCheckRunFor=null;
+function checkStreakOnLoad(){
+  const today=getMskDateStr();
+  if (streakCheckRunFor===today) return; /* один прогон за сессию на день */
+  streakCheckRunFor=today;
+  const last=ME.last_streak_date;
+  if (!last) return;                       /* серия ещё не начата */
+  if (last===today) return;                /* сегодня уже засчитано */
+  const yesterday=getMskDateStr(-1);
+  if (last===yesterday) return;            /* вчера засчитано — сегодня можно продлить */
+  const beforeYesterday=getMskDateStr(-2);
+  if (last===beforeYesterday){
+    /* Пропущен ровно 1 день (вчера) */
+    if ((ME.streak_shields||0)>0 && (ME.streak||0)>0){
+      /* 🧊 Щит спасает серию: списываем 1 щит, last_streak_date = вчера */
+      ME.streak_shields=(ME.streak_shields||0)-1;
+      ME.last_streak_date=yesterday;
+      persistStreak();
+      toast(`🧊 Сработал Щит огонька! Твоя серия из ${ME.streak} дн. спасена (осталось щитов: ${ME.streak_shields})`);
+      playSound('success');
+    } else {
+      ME.streak=0; ME.last_streak_date=null;
+      persistStreak();
+      toast('💨 Огонёк погас из-за пропуска дня');
+      playSound('error');
+    }
+    render();
     return;
   }
-  f.streak=0;
-  if (!f.deadAt) f.deadAt=mskNowMs();
-  save();
+  /* Пропущено 2 и более дней — серия сгорает (щит спасает только 1 день) */
+  ME.streak=0; ME.last_streak_date=null;
+  persistStreak();
+  toast('💨 Огонёк погас из-за пропуска дня');
+  playSound('error');
+  render();
+}
+/* Продление Огонька (+1 день). Главный триггер — публикация задания в submissions */
+function incrementDailyStreak(){
+  const today=getMskDateStr();
+  const last=ME.last_streak_date;
+  if (last===today) return; /* за сегодня огонёк уже зажжён */
+  const yesterday=getMskDateStr(-1);
+  if (last===yesterday){
+    ME.streak=(ME.streak||0)+1;
+  } else {
+    /* last_streak_date пустой или старше вчерашнего — серия начинается заново */
+    ME.streak=1;
+  }
+  ME.last_streak_date=today;
+  persistStreak();
+  /* Награда: каждые 3 дня огонька — +1 Бонус-кейс */
+  if ((ME.streak||0)>0 && (ME.streak%3)===0){
+    ME.bonus_cases=(ME.bonus_cases||0)+1;
+    if (sb) dbq(sb.from('profiles').update({bonus_cases:ME.bonus_cases}).eq('id',ME.id));
+    toast(`🔥 Огонёк продлён! Серия: ${ME.streak} дн. +1 Бонус-кейс!`);
+  } else {
+    toast(`🔥 Огонёк продлён! Серия: ${ME.streak} дн.`);
+  }
+  playSound('success');
+  render();
 }
 function pluralDays(n){
   const m10=n%10, m100=n%100;
@@ -3069,9 +3088,9 @@ function renderBattlePass(){
   if (barEl) barEl.style.width=Math.min(100, inLvl)+'%';
   const txtEl=document.getElementById('bpXpText');
   if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня`;
-  /* Огонёк встроен в карточку профиля */
+  /* Огонёк встроен в карточку профиля (+ количество щитов) */
   const pf=document.getElementById('profFire');
-  if (pf) pf.textContent=`🔥 ${st.fire.streak||0} ${pluralDays(st.fire.streak||0)} подряд`;
+  if (pf) pf.textContent=`🔥 ${ME.streak||0} дн. • 🧊 Щитов: ${ME.streak_shields||0}`;
   /* Полка трофеев в профиле */
   const psh=document.getElementById('profShelf');
   if (psh){
@@ -3093,8 +3112,7 @@ function renderBattlePass(){
   const tbc=document.getElementById('tileBonusCard');
   if (tbc) tbc.classList.toggle('boost-on', shieldActive());
   if (tbs){
-    if (shieldActive()) tbs.textContent='🧊 Щит огонька активен';
-    else tbs.textContent='Щит огонька и бусты';
+    tbs.textContent=`🧊 Щитов: ${ME.streak_shields||0} · спасают серию при пропуске 1 дня`;
   }
   /* Плитка бустов Сцены: запас + кнопка активации */
   const pbc=document.getElementById('profBoostCount');
@@ -3382,10 +3400,11 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     return;
   }
   const v=r.data;
+  /* Любая публикация в submissions продлевает Огонёк (+1 день серии) */
+  incrementDailyStreak();
   if (meta.m==='t'){
     const t=st.tasks[meta.i];
     if (t) t.d=true;
-    fireRegisterAction();
     toast('Опубликовано на Сцену! Реакции игроков принесут XP');
   } else if (meta.m==='d'){
     toast('Подвиг опубликован на Сцене!');
@@ -3459,7 +3478,7 @@ async function submitTextTask(){
   }
   const task=st.tasks[pendingTextTask.i];
   if (task) task.d=true;
-  fireRegisterAction();
+  incrementDailyStreak();
   pendingTextTask=null;
   closeTextTask();
   inp.value='';
@@ -3561,7 +3580,7 @@ function renderTableNow(){
   /* Боты-зрители: заполняем стол минимум до 6 участников */
   const need=Math.max(0, 6-1-Math.max(0, real.length-1));
   for (let i=0;i<need && i<8;i++){
-    html+=`<div class="table-av bot" title="Зритель">${BOT_AVATARS[(i+st.fire.streak)%BOT_AVATARS.length]}</div>`;
+    html+=`<div class="table-av bot" title="Зритель">${BOT_AVATARS[(i+(ME.streak||0))%BOT_AVATARS.length]}</div>`;
   }
   html+=`<span class="table-count">${1+Math.max(0,real.length-1)+need} за столом</span>`;
   box.innerHTML=html;
@@ -4428,7 +4447,7 @@ function resetAll(){
 }
 
 function render(){
-  fireCheckOnOpen();
+  checkStreakOnLoad();
   renderToday();
   renderTasks();
   renderScene();
