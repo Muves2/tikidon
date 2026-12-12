@@ -507,9 +507,9 @@
     <div class="glass">
       <div class="hero">
         <div style="flex:1;">
-          <div class="rank-tag" id="rankTag">🌱 Новичок</div>
-          <div class="title" style="font-size:21px;" id="nextRankTitle">До «Профан» 100 б.</div>
-          <div class="sub" style="margin-top:4px;">Выполняй задачи с фото/видео ≤15 сек</div>
+          <div class="rank-tag" id="rankTag">🪵 Новичок</div>
+          <div class="title" style="font-size:21px;" id="nextRankTitle">До LVL 2: 100 XP</div>
+          <div class="sub" style="margin-top:4px;">Выполняй задания — получай XP и кейсы</div>
         </div>
         <div class="ring-wrap">
           <svg viewBox="0 0 88 88">
@@ -524,12 +524,12 @@
           </svg>
           <div class="ring-val">
             <div class="ring-num" id="scoreNum">0</div>
-            <div class="ring-lbl">баллов</div>
+            <div class="ring-lbl">XP</div>
           </div>
         </div>
       </div>
       <div class="duel-pill">
-        <span style="color:var(--muted);">Гонка дня</span>
+        <span style="color:var(--muted);">Гонка по XP</span>
         <span id="duelInfo" style="color:var(--accent);">Загрузка...</span>
       </div>
     </div>
@@ -550,7 +550,7 @@
         <span class="sub" id="progTxt">0 / 0</span>
       </div>
       <div id="todayList"></div>
-      <button class="btn btn-indigo" id="deedBtn" style="margin-top:8px;" onclick="openDeeds()">⚡ + Внезапный подвиг (до +150 б.)</button>
+      <button class="btn btn-indigo" id="deedBtn" style="margin-top:8px;" onclick="openDeeds()">⚡ + Внезапный подвиг (до +150 XP)</button>
     </div>
 
     <div class="glass">
@@ -579,7 +579,7 @@
     <div class="glass">
       <div class="row" style="margin-bottom:6px;">
         <div class="title">План задач</div>
-        <span class="pts-pill" id="potPts">План: 0 б.</span>
+        <span class="pts-pill" id="potPts">План: 0 XP</span>
       </div>
       <input type="text" id="qSearch" placeholder="Поиск..." oninput="renderCat()">
       <div class="chips" style="margin-top:10px;" id="catChips"></div>
@@ -639,13 +639,13 @@
         <div class="chip" data-hours="48" onclick="setMissionHours(48,this)">48 ч.</div>
         <div class="chip" data-hours="72" onclick="setMissionHours(72,this)">72 ч.</div>
       </div>
-      <div class="sub" style="margin-top:10px;">Награда:</div>
+      <div class="sub" style="margin-top:10px;">Награда (XP исполнителю):</div>
       <div class="chips" id="missionRewardChips">
-        <div class="chip" data-reward="50" onclick="setMissionReward(50,this)">50 б.</div>
-        <div class="chip active" data-reward="100" onclick="setMissionReward(100,this)">100 б.</div>
-        <div class="chip" data-reward="200" onclick="setMissionReward(200,this)">200 б.</div>
+        <div class="chip" data-reward="25" onclick="setMissionReward(25,this)">25 XP</div>
+        <div class="chip active" data-reward="50" onclick="setMissionReward(50,this)">50 XP</div>
+        <div class="chip" data-reward="100" onclick="setMissionReward(100,this)">100 XP</div>
       </div>
-      <div class="sub" style="margin-top:10px; color:var(--accent);">Ваш баланс: <span id="myBalanceForMission">0</span> б.</div>
+      <div class="sub" style="margin-top:10px; color:var(--accent);">Исполнитель получит XP с множителем огонька. Максимум 2 задания в день.</div>
       <button class="btn btn-mission" style="margin-top:12px;" onclick="createMission()">🎯 Отправить задание</button>
     </div>
     <div class="glass">
@@ -713,7 +713,7 @@
       <div class="sub" style="line-height:1.55;">
         • Видео ≤ 15 секунд и ≤ 15 МБ.<br>
         • Отчёты засчитываются мгновенно и попадают в общую ленту.<br>
-        • Задания другу с заморозкой баллов: до 2 активных в день.
+        • Задания другу с наградой в XP: до 2 активных в день.
       </div>
     </div>
     <div class="glass">
@@ -759,10 +759,10 @@
     <div class="row" style="margin-bottom:8px;">
       <div class="title">⚡ Внезапный подвиг</div>
       <button class="btn btn-ghost btn-sm" onclick="closeDeeds()">✕</button>
-    </div>    <div class="sub" style="margin-bottom:10px;">Фото или видео ≤15 сек — баллы после проверки.</div>
+    </div>    <div class="sub" style="margin-bottom:10px;">Фото или видео ≤15 сек — XP начисляются мгновенно.</div>
     <div class="chips" id="deedCats"></div>
     <div id="deedList" style="max-height:270px; overflow-y:auto;"></div>
-    <input type="text" id="custDeed" placeholder="Свой подвиг (+50 б.)..." style="margin-top:10px;">
+    <input type="text" id="custDeed" placeholder="Свой подвиг (+50 XP)..." style="margin-top:10px;">
     <button class="btn btn-indigo" style="margin-top:8px;" onclick="pickDeedPhoto(document.getElementById('custDeed').value||'Добрый поступок',50)">📷 Снять и отправить</button>
   </div>
 </div>
@@ -848,10 +848,10 @@
         <div>• <b style="color:var(--text);">Баттл Пасс:</b> каждые 100 XP — новый уровень. Лиги: 🪵 Новичок (1–9), 🥉 Бронза (10–24), 🥈 Серебро (25–39), 🥇 Золото (40–59), 💎 Алмаз (60–79), 🔥 Титан (80–99), 👑 Легенда (100+). Каждый 10-й уровень — 🎁 Скин-кейс, каждый 5-й — ⚡ Бонус-кейс, каждые 3 дня огонька — +1 Бонус-кейс.</div>
         <div>• <b style="color:var(--text);">Множитель опыта:</b> чем длиннее огонёк, тем больше XP — от ×1.0 до ×2.0 (при серии 14+ дней).</div>
         <div>• <b style="color:var(--text);">Лента:</b> отчёты засчитываются мгновенно. Друзья ставят реакции 🔥😂👏 (+5 XP за первую реакцию на пост друга) и комментируют.</div>
-        <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию. Погасший огонёк можно восстановить за 100 б. в течение 24 часов.</div>
+        <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию. Погасший огонёк можно восстановить за 100 XP в течение 24 часов.</div>
         <div>• <b style="color:var(--text);">Выходной:</b> замораживает огонёк на 24 или 48 часов, не чаще 1 раза в 7 дней. В выходной подъём и задачи недоступны.</div>
-        <div>• <b style="color:var(--text);">Дуэли:</b> вызови друга на 3–30 дней, побеждает тот, кто наберёт больше баллов. Сдаться можно в любой момент.</div>
-        <div>• <b style="color:var(--text);">Задания:</b> отправь другу задание с наградой; при провале или отказе баллы возвращаются тебе.</div>
+        <div>• <b style="color:var(--text);">Дуэли:</b> вызови друга на 3–30 дней, побеждает тот, кто наберёт больше XP за время дуэли. Сдаться можно в любой момент.</div>
+        <div>• <b style="color:var(--text);">Задания:</b> отправь другу задание с наградой в XP (25/50/100) — её получит исполнитель за сданный отчёт.</div>
       </div>
     </div>
 
@@ -882,7 +882,7 @@
     </div>
     <div class="mod-tabs">
       <div class="mod-tab active" data-tab="feedback" onclick="setModTab('feedback')">🛟 Обращения</div>
-      <div class="mod-tab" data-tab="points" onclick="setModTab('points')">⚡ Выдача баллов</div>
+      <div class="mod-tab" data-tab="points" onclick="setModTab('points')">⚡ Выдача наград</div>
     </div>
     <div id="modFeedbackPane"></div>
     <div id="modPointsPane" style="display:none;">
@@ -891,10 +891,18 @@
         <select id="modPlayerSelect"></select>
       </div>
       <div class="settings-block">
-        <div class="settings-block-title">Изменение баланса</div>
+        <div class="settings-block-title">Выдать опыт (XP)</div>
         <input type="text" id="modPointsInput" placeholder="Например, 100 или -50">
-        <button class="btn btn-primary" style="margin-top:8px;" onclick="applyModPoints()">Применить</button>
-        <div class="fb-note">Баланс игрока обновится в таблице profiles. Можно указывать отрицательное значение для списания.</div>
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="applyModPoints()">Применить XP</button>
+        <div class="fb-note">XP добавится к текущему опыту игрока, level пересчитается автоматически (100 XP = 1 уровень). Можно указывать отрицательное значение для списания.</div>
+      </div>
+      <div class="settings-block">
+        <div class="settings-block-title">Выдать кейсы</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" style="flex:1;" onclick="grantModCase('skin')">🎁 +1 Скин-кейс</button>
+          <button class="btn btn-ghost" style="flex:1;" onclick="grantModCase('bonus')">⚡ +1 Бонус-кейс</button>
+        </div>
+        <div class="fb-note">Кейсы начисляются на cases_count / bonus_cases игрока в таблице profiles.</div>
       </div>
     </div>
   </div>
@@ -952,7 +960,6 @@
      first_name text,
      username text,
      avatar_url text,
-     score integer not null default 0,
      xp integer not null default 0,
      level integer not null default 1,
      cases_count integer not null default 0,
@@ -1344,7 +1351,7 @@ async function modReply(pid){
     playSound('error');
   }
 }
-/* Вкладка «Выдача баллов» */
+/* Вкладка «Выдача наград»: XP с пересчётом уровня + кейсы */
 function renderModPoints(){
   if (!IS_ADMIN) return;
   const sel = document.getElementById('modPlayerSelect');
@@ -1352,9 +1359,11 @@ function renderModPoints(){
   const prev = sel.value;
   sel.innerHTML = '';
   profilesCache.forEach(p=>{
+    const lvl = p.level || levelFromXP(p.xp || 0);
+    const lg = leagueFor(lvl);
     const o = document.createElement('option');
     o.value = p.id;
-    o.textContent = `${profileName(p)}${p.username ? ' (@' + p.username + ')' : ''} — ${p.score || 0} б.`;
+    o.textContent = `${profileName(p)}${p.username ? ' (@' + p.username + ')' : ''} — LVL ${lvl} · ${lg.i} ${lg.t} · ${p.xp || 0} XP`;
     sel.appendChild(o);
   });
   if (prev && profilesCache.some(p=>p.id === prev)) sel.value = prev;
@@ -1369,18 +1378,48 @@ async function applyModPoints(){
   if (isNaN(amount) || !amount) { toast('Введите число, например 100 или -50'); playSound('error'); return; }
   if (!sb) { toast('База не подключена'); playSound('error'); return; }
   const p = profileById(pid);
-  const ns = Math.max(0, ((p && p.score) || 0) + amount);
-  const r = await dbq(sb.from('profiles').update({score: ns}).eq('id', pid));
+  const nx = Math.max(0, ((p && p.xp) || 0) + amount);
+  const nl = levelFromXP(nx);
+  const r = await dbq(sb.from('profiles').update({xp: nx, level: nl}).eq('id', pid));
   if (!r.error){
-    if (pid === ME.id) ME.score = ns;
+    if (pid === ME.id){ ME.xp = nx; ME.level = nl; }
     await loadProfiles();
-    toast(`${p ? profileName(p) : 'Игрок'}: ${amount > 0 ? '+' : ''}${amount} б. (итог: ${ns} б.)`);
+    toast(`${p ? profileName(p) : 'Игрок'}: ${amount > 0 ? '+' : ''}${amount} XP (итог: ${nx} XP · LVL ${nl})`);
     playSound('success');
     if (inp) inp.value = '';
     renderModPoints();
     render();
   } else {
     playSound('error');
+  }
+}
+async function grantModCase(kind){
+  if (!IS_ADMIN) return;
+  const sel = document.getElementById('modPlayerSelect');
+  const pid = sel ? sel.value : '';
+  if (!pid) { toast('Выберите игрока'); playSound('error'); return; }
+  if (!sb) { toast('База не подключена'); playSound('error'); return; }
+  const p = profileById(pid);
+  if (kind === 'skin'){
+    const nc = ((p && p.cases_count) || 0) + 1;
+    const r = await dbq(sb.from('profiles').update({cases_count: nc}).eq('id', pid));
+    if (!r.error){
+      if (pid === ME.id) ME.cases_count = nc;
+      await loadProfiles();
+      toast(`${p ? profileName(p) : 'Игрок'}: +1 🎁 Скин-кейс (всего ${nc})`);
+      playSound('success');
+      renderModPoints(); render();
+    } else playSound('error');
+  } else {
+    const nb = ((p && p.bonus_cases) || 0) + 1;
+    const r = await dbq(sb.from('profiles').update({bonus_cases: nb}).eq('id', pid));
+    if (!r.error){
+      if (pid === ME.id) ME.bonus_cases = nb;
+      await loadProfiles();
+      toast(`${p ? profileName(p) : 'Игрок'}: +1 ⚡ Бонус-кейс (всего ${nb})`);
+      playSound('success');
+      renderModPoints(); render();
+    } else playSound('error');
   }
 }
 /* Удаление нарушений в один клик (только IS_ADMIN) */
@@ -1456,7 +1495,7 @@ let tgUser = null;
 })();
 
 /* ================= ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ ================= */
-let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, score:0, xp:0, level:1, cases_count:0, bonus_cases:0 };
+let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, xp:0, level:1, cases_count:0, bonus_cases:0, fire_streak:0 };
 (function initMe(){
   if (tgUser && tgUser.id) {
     ME.id = String(tgUser.id);
@@ -1510,6 +1549,8 @@ async function applyXP(gained){
   }
   if (leveled) playSound('fire'); else playSound('success');
   if (sb) await dbq(sb.from('profiles').update({xp:ME.xp, level:ME.level, cases_count:ME.cases_count || 0, bonus_cases:ME.bonus_cases || 0}).eq('id',ME.id));
+  /* Дуэль: в зачёт дуэли идёт полученный XP */
+  await addDuelXP(gained);
   return gained;
 }
 /* Начисление XP за действие: base × множитель огонька (или flat) */
@@ -1517,17 +1558,22 @@ async function awardXP(base, flat){
   const mult = flat ? 1 : streakMultiplier();
   return applyXP(Math.round((base || 0) * mult));
 }
+/* Списание XP (например, восстановление огонька) с пересчётом уровня */
+async function spendXP(amount){
+  amount = Math.max(0, Math.round(amount || 0));
+  if (!amount) return 0;
+  ME.xp = Math.max(0, (ME.xp || 0) - amount);
+  ME.level = levelFromXP(ME.xp);
+  if (sb) await dbq(sb.from('profiles').update({xp:ME.xp, level:ME.level}).eq('id',ME.id));
+  await addDuelXP(-amount);
+  return amount;
+}
 
 /* ================= РЕЖИМ АДМИНИСТРАТОРА / МОДЕРАТОРА ================= */
 const ADMIN_IDS = ['1403094482'];
 const IS_ADMIN = ADMIN_IDS.includes(String(ME && ME.id));
 
 /* ================= КОНСТАНТЫ ================= */
-const RANKS = [
-  {min:0,t:'Новичок',i:'🌱'},{min:100,t:'Профан',i:'🌀'},{min:300,t:'Хорош',i:'👌'},
-  {min:600,t:'Молодец',i:'💪'},{min:1000,t:'Красавчик',i:'🔥'},{min:1500,t:'Лучший',i:'💎'},
-  {min:2500,t:'Легенда',i:'👑'},{min:4000,t:'Ты просто космос',i:'🚀'}
-];
 
 /* Системные задания от разработчика: 3 категории по 5 ежедневных заданий */
 const CATS = [
@@ -1547,7 +1593,7 @@ const CATS = [
   {id:14, c:'Текст', t:'Мысль или совет для друзей',                 h:'Запиши текстом', p:20},
   {id:15, c:'Текст', t:'План на завтра',                             h:'Запиши текстом', p:20}
 ];
-const TASK_XP_FRIEND = 15; /* базовый XP за задание от друга */
+const TASK_XP_FRIEND = 15; /* базовый XP за задание от друга (награду выбирает отправитель: 25/50/100) */
 
 const DEEDS = [
   {c:'Люди',t:'Помог пожилому',h:'Фото помощи',p:100},
@@ -1669,11 +1715,10 @@ function isMyFriend(id){ return myFriendsCache.includes(id); }
 
 async function loadProfiles(){
   if (!sb) return;
-  const r = await dbq(sb.from('profiles').select('*').order('score',{ascending:false}).limit(300));
+  const r = await dbq(sb.from('profiles').select('*').order('xp',{ascending:false}).limit(300));
   profilesCache = r.data || [];
   const mine = profilesCache.find(p=>p.id===ME.id);
   if (mine) {
-    ME.score = mine.score || 0;
     ME.xp = mine.xp || 0;
     ME.level = mine.level || levelFromXP(ME.xp);
     ME.cases_count = mine.cases_count || 0;
@@ -1762,7 +1807,7 @@ function canRestore(){
   const now=mskNowMs();
   if (now-dayStart > 24*3600*1000) return false;
   if (f.restoredAt && now-f.restoredAt < 24*3600*1000) return false;
-  if (ME.score < RESTORE_COST) return false;
+  if ((ME.xp||0) < RESTORE_COST) return false;
   return true;
 }
 function restoreHoursLeft(){
@@ -1803,14 +1848,14 @@ function takeDayOff(hours){
   save(); closeDayOffModal(); render(); toast(`Выходной взят на ${hours} ч`);
 }
 async function restoreFire(){
-  if (!canRestore()) { toast(ME.score<RESTORE_COST ? `Нужно ${RESTORE_COST} б.` : 'Недоступно'); return; }
-  if (!confirm(`Восстановить за ${RESTORE_COST} б.?`)) return;
-  await addPoints(-RESTORE_COST);
+  if (!canRestore()) { toast((ME.xp||0)<RESTORE_COST ? `Нужно ${RESTORE_COST} XP` : 'Недоступно'); return; }
+  if (!confirm(`Восстановить за ${RESTORE_COST} XP?`)) return;
+  await spendXP(RESTORE_COST);
   st.fire.streak=Math.max(1, st.fire.streak||1);
   st.fire.lastCheckinDate=mskTodayKey();
   st.fire.deadAt=null;
   st.fire.restoredAt=mskNowMs();
-  save(); render(); toast(`Восстановлен! −${RESTORE_COST} б.`); playSound('fire');
+  save(); render(); toast(`Огонёк восстановлен! −${RESTORE_COST} XP`); playSound('fire');
 }
 function pluralDays(n){
   const m10=n%10, m100=n%100;
@@ -1837,8 +1882,8 @@ function renderFire(){
   } else if (dead) {
     if (emoji){emoji.textContent='🔥';emoji.classList.add('dead');}
     if (lEl) {
-      if (canRestore()) lEl.textContent=`Можно восстановить за ${RESTORE_COST} б.`;
-      else if (ME.score<RESTORE_COST && restoreHoursLeft()>0) lEl.textContent=`Нужно ${RESTORE_COST} б.`;
+      if (canRestore()) lEl.textContent=`Можно восстановить за ${RESTORE_COST} XP`;
+      else if ((ME.xp||0)<RESTORE_COST && restoreHoursLeft()>0) lEl.textContent=`Нужно ${RESTORE_COST} XP`;
       else lEl.textContent='Огонёк погас. Серия сброшена';
     }
     if (dBtn){const t=dayOffAvailableIn();dBtn.style.display='block';dBtn.className='fire-btn fire-btn-dayoff';dBtn.textContent=t?`Через ${t}`:'Выходной';dBtn.disabled=!canTakeDayOff();}
@@ -1858,12 +1903,7 @@ function renderFire(){
   }
 }
 
-/* ================= РАНГИ / ТЕМА / НАВИГАЦИЯ ================= */
-function getRank(s){
-  let c=RANKS[0], n=RANKS[1];
-  for (let i=0;i<RANKS.length;i++) if (s>=RANKS[i].min){c=RANKS[i];n=RANKS[i+1]||null;}
-  return {c,n};
-}
+/* ================= ТЕМА / НАВИГАЦИЯ ================= */
 function setTheme(t){
   st.theme=t;
   document.documentElement.setAttribute('data-theme', t);
@@ -1906,7 +1946,7 @@ function checkWake(){
     msg.textContent='Недоступно в выходной'; btn.disabled=true; btn.textContent='Я встал +10'; return;
   }
   if (bar) bar.classList.remove('paused');
-  if (st.wClaim) { msg.textContent='Засчитано (+10 б.)'; btn.disabled=true; btn.textContent='Готово'; return; }
+  if (st.wClaim) { msg.textContent='Засчитано (+10 XP)'; btn.disabled=true; btn.textContent='Готово'; return; }
   const now=getMskDate();
   const parts=st.wake.split(':').map(Number);
   const tgt=new Date(now); tgt.setHours(parts[0],parts[1],0,0);
@@ -1919,18 +1959,13 @@ async function claimWake(){
   if (fireIsPaused()){toast('Недоступно в выходной');return;}
   if (st.wClaim) return;
   st.wClaim=true; fireRegisterAction(); save();
-  await addPoints(10);
   await awardXP(10, true);
-  render(); toast('+10 баллов! +10 XP'); playSound('success');
+  render(); toast('+10 XP за подъём!'); playSound('success');
 }
 
-/* ================= БАЛЛЫ (profiles + дуэль) ================= */
-async function addPoints(pts){
-  ME.score = Math.max(0, (ME.score||0) + pts);
-  if (sb) await dbq(sb.from('profiles').update({score:ME.score}).eq('id',ME.id));
-  await addDuelScore(pts);
-}
-async function addDuelScore(pts){
+/* ================= XP В ДУЭЛЬ ================= */
+/* Зачёт XP в активную дуэль */
+async function addDuelXP(pts){
   const d=duelsCache.active;
   if (!d || !pts || !sb) return;
   if (d.ends_at && new Date(d.ends_at).getTime() <= Date.now()) return;
@@ -1943,13 +1978,6 @@ async function addDuelScore(pts){
       await dbq(sb.from('duels').update({opponent_score:d.opponent_score}).eq('id',d.id));
     }
   } catch(e){ dbErr(e); }
-}
-async function refundPoints(userId, amount){
-  if (!sb || !userId || !amount) return;
-  const p=(await dbq(sb.from('profiles').select('score').eq('id',userId).maybeSingle())).data;
-  const ns=((p&&p.score)||0)+amount;
-  await dbq(sb.from('profiles').update({score:ns}).eq('id',userId));
-  if (userId===ME.id) ME.score=ns;
 }
 
 /* ================= ДУЭЛИ (Supabase: duels) ================= */
@@ -1985,7 +2013,7 @@ function renderDuelFriends(){
       <div class="friend-av">${av}</div>
       <div class="friend-info">
         <div class="friend-name">${escapeHtml(profileName(p))}</div>
-        <div class="friend-tag">${p.username?'@'+escapeHtml(p.username)+' · ':''}${p.score||0} б.</div>
+        <div class="friend-tag">${p.username?'@'+escapeHtml(p.username)+' · ':''}LVL ${p.level||levelFromXP(p.xp||0)} · ${p.xp||0} XP</div>
       </div>
       <div class="friend-go">Выбрать →</div>
     `;
@@ -2089,7 +2117,7 @@ function renderActiveDuel(){
     box.innerHTML=`
       <div class="duel-widget">
         <div class="duel-head"><div class="duel-head-title">⚔️ Дуэль завершена</div><div class="duel-head-timer">${won?'🏆 Победа!':'😔 Поражение'}</div></div>
-        <div class="duel-status ${won?'lead':'behind'}">${won?`Ты выиграл (+${Math.max(0,my-opp)} б.)`:`Соперник выиграл (+${Math.max(0,opp-my)} б.)`}</div>
+        <div class="duel-status ${won?'lead':'behind'}">${won?`Ты выиграл (+${Math.max(0,my-opp)} XP)`:`Соперник выиграл (+${Math.max(0,opp-my)} XP)`}</div>
         <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="dismissFinishedDuel()">Закрыть</button>
       </div>
     `;
@@ -2100,8 +2128,8 @@ function renderActiveDuel(){
   const oppPct=(opp/total)*100;
   const diff=my-opp;
   let statusCls='equal', statusText='Ничья';
-  if (diff>0){statusCls='lead';statusText=`Ты впереди на ${diff} б.`;}
-  else if (diff<0){statusCls='behind';statusText=`Соперник впереди на ${-diff} б.`;}
+  if (diff>0){statusCls='lead';statusText=`Ты впереди на ${diff} XP`;}
+  else if (diff<0){statusCls='behind';statusText=`Соперник впереди на ${-diff} XP`;}
   const leftMs=endsMs-now;
   const daysLeft=Math.floor(leftMs/86400000);
   const hoursLeft=Math.floor((leftMs%86400000)/3600000);
@@ -2116,14 +2144,14 @@ function renderActiveDuel(){
       <div class="duel-lane">
         <div class="duel-av duel-av-a">${myAvHtml}</div>
         <div class="duel-lane-body">
-          <div class="duel-lane-top"><span class="duel-lane-name">${escapeHtml(myDisplayName())}</span><span class="duel-lane-score a">${my} б.</span></div>
+          <div class="duel-lane-top"><span class="duel-lane-name">${escapeHtml(myDisplayName())}</span><span class="duel-lane-score a">${my} XP</span></div>
           <div class="duel-bar"><div class="duel-bar-fill duel-bar-a" style="width:${myPct}%;"></div></div>
         </div>
       </div>
       <div class="duel-lane">
         <div class="duel-av duel-av-b">${oppAvHtml}</div>
         <div class="duel-lane-body">
-          <div class="duel-lane-top"><span class="duel-lane-name">${escapeHtml(oppName)}</span><span class="duel-lane-score b">${opp} б.</span></div>
+          <div class="duel-lane-top"><span class="duel-lane-name">${escapeHtml(oppName)}</span><span class="duel-lane-score b">${opp} XP</span></div>
           <div class="duel-bar"><div class="duel-bar-fill duel-bar-b" style="width:${oppPct}%;"></div></div>
         </div>
       </div>
@@ -2338,7 +2366,7 @@ async function openAuthorArchive(userId, userName) {
   }
   content.innerHTML=rows.map(h=>`
     <div class="item" style="width:90vw;max-width:420px;flex-direction:column;align-items:flex-start;margin-bottom:8px;background:var(--surface);">
-      <div style="font-weight:700;font-size:13px;">${escapeHtml(h.title||'')} · +${h.points} б.</div>
+      <div style="font-weight:700;font-size:13px;">${escapeHtml(h.title||'')} · +${h.points} XP</div>
       <div class="sub">${fmtDateTime(new Date(h.created_at).getTime())}</div>
       ${h.media_url? (h.media_type==='video'?`<video class="feed-video" src="${h.media_url}" controls muted playsinline preload="metadata"></video>`:`<img src="${h.media_url}" class="feed-img" loading="lazy">`) : ''}
     </div>
@@ -2556,7 +2584,7 @@ function renderHistory() {
       media=`<div class="history-media" style="display:flex;align-items:center;justify-content:center;font-size:22px;">📝</div>`;
     }
     const kindLabel=h.kind==='deed'?'подвиг':(h.kind==='mission'?'задание':'отчёт');
-    el.innerHTML=`${media}<div class="history-body"><div class="history-title">${escapeHtml(h.title||'')}</div><div class="history-meta">${fmtDateTime(new Date(h.created_at).getTime())} · ${kindLabel}</div><div class="history-points">+${h.points} б.</div></div>`;
+    el.innerHTML=`${media}<div class="history-body"><div class="history-title">${escapeHtml(h.title||'')}</div><div class="history-meta">${fmtDateTime(new Date(h.created_at).getTime())} · ${kindLabel}</div><div class="history-points">+${h.points} XP</div></div>`;
     box.appendChild(el);
   });
 }
@@ -2582,30 +2610,26 @@ function renderBattlePass(){
 function renderToday() {
   resetDailyTasks();
   renderBattlePass();
-  document.getElementById('scoreNum').textContent=ME.score;
-  const rk=getRank(ME.score);
-  document.getElementById('rankTag').textContent=`${rk.c.i} ${rk.c.t}`;
+  document.getElementById('scoreNum').textContent=ME.xp||0;
+  const lvl=ME.level || levelFromXP(ME.xp || 0);
+  const lg=leagueFor(lvl);
+  document.getElementById('rankTag').textContent=`${lg.i} ${lg.t} · LVL ${lvl}`;
   const circ=226;
-  if (rk.n) {
-    const pct=Math.min(1,Math.max(0.05,(ME.score-rk.c.min)/(rk.n.min-rk.c.min)));
-    document.getElementById('ringCircle').style.strokeDashoffset=circ*(1-pct);
-    document.getElementById('nextRankTitle').textContent=`До «${rk.n.t}» ${rk.n.min-ME.score} б.`;
-  } else {
-    document.getElementById('ringCircle').style.strokeDashoffset=0;
-    document.getElementById('nextRankTitle').textContent='Максимальный ранг!';
-  }
+  const inLvlPct=Math.min(1, Math.max(0.02, (ME.xp||0) % XP_PER_LEVEL / XP_PER_LEVEL));
+  document.getElementById('ringCircle').style.strokeDashoffset=circ*(1-inLvlPct);
+  document.getElementById('nextRankTitle').textContent=`До LVL ${lvl+1}: ${XP_PER_LEVEL - (ME.xp||0) % XP_PER_LEVEL} XP`;
   const paused=fireIsPaused();
   const duelEl=document.getElementById('duelInfo');
   if (paused) {
     duelEl.textContent='⏸ На выходном'; duelEl.style.color='var(--muted)';
   } else {
-    const pool=myFriendsCache.map(profileById).filter(Boolean).map(p=>({name:profileName(p),score:p.score||0}));
-    pool.push({name:myDisplayName(),score:ME.score,me:true});
-    pool.sort((a,b)=>b.score-a.score);
+    const pool=myFriendsCache.map(profileById).filter(Boolean).map(p=>({name:profileName(p),xp:p.xp||0}));
+    pool.push({name:myDisplayName(),xp:ME.xp||0,me:true});
+    pool.sort((a,b)=>b.xp-a.xp);
     const idx=pool.findIndex(x=>x.me);
     if (pool.length<2) { duelEl.textContent='Добавь друзей'; }
-    else if (idx===0) duelEl.textContent=`Ты лидер (+${ME.score-pool[1].score} б.)`;
-    else duelEl.textContent=`#${idx+1} • до лидера ${pool[0].score-ME.score+1} б.`;
+    else if (idx===0) duelEl.textContent=`Ты лидер (+${(ME.xp||0)-pool[1].xp} XP)`;
+    else duelEl.textContent=`#${idx+1} • до лидера ${pool[0].xp-(ME.xp||0)+1} XP`;
     duelEl.style.color='var(--accent)';
   }
   const list=document.getElementById('todayList'); list.innerHTML='';
@@ -2628,7 +2652,7 @@ function renderToday() {
   if (deedBtn) {
     deedBtn.disabled=paused;
     deedBtn.style.opacity=paused?'0.4':'';
-    deedBtn.textContent=paused?'⚡ Недоступно в выходной':'⚡ + Внезапный подвиг (до +150 б.)';
+    deedBtn.textContent=paused?'⚡ Недоступно в выходной':'⚡ + Внезапный подвиг (до +150 XP)';
   }
   const mf=document.getElementById('myFeed'); mf.innerHTML='';
   const mySubs=subsCache.filter(v=>v.user_id===ME.id);
@@ -2751,14 +2775,8 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   pending=null;
   if (inputEl) inputEl.value='';
   save();
-  /* Начисление опыта и баллов */
+  /* Начисление опыта (единая точка: applyXP сам заносит XP в активную дуэль) */
   await applyXP(metaPoints);
-  if (meta.m==='mission'){
-    await addPoints(meta.reward||0);
-    await awardXP(TASK_XP_FRIEND);
-  } else {
-    await addPoints(metaPoints);
-  }
   await loadSubmissions();
   render();
 }
@@ -2775,7 +2793,7 @@ function renderDeeds(){
   const dl=document.getElementById('deedList'); dl.innerHTML='';
   DEEDS.filter(x=>aDCat==='Все'||x.c===aDCat).forEach(d=>{
     const r=document.createElement('div'); r.className='item';
-    r.innerHTML=`<div style="flex:1;"><div class="item-title">${d.t}</div><div class="sub">📸 ${d.h}</div><span class="pts-pill">+${d.p} б.</span></div><button class="btn btn-primary btn-sm" onclick="pickDeedPhoto('${d.t.replace(/'/g,"\\'")}',${d.p})">📷</button>`;
+    r.innerHTML=`<div style="flex:1;"><div class="item-title">${d.t}</div><div class="sub">📸 ${d.h}</div><span class="pts-pill">+${d.p} XP</span></div><button class="btn btn-primary btn-sm" onclick="pickDeedPhoto('${d.t.replace(/'/g,"\\'")}',${d.p})">📷</button>`;
     dl.appendChild(r);
   });
 }
@@ -2858,7 +2876,6 @@ async function submitTextTask(){
   save();
   toast('Отправлено в ленту!');
   await applyXP(gained);
-  await addPoints(gained);
   await loadSubmissions();
   render();
 }
@@ -2924,18 +2941,22 @@ function renderRating(){
     const p=list[i]; if (!p) return;
     const pl=i+1;
     const lg=leagueFor(p.lvl);
+    const myStreak=(st && st.fire && st.fire.streak) || 0;
+    const fireTxt=p.me && myStreak>0 ? ` · 🔥 ${myStreak}` : '';
     const d=document.createElement('div'); d.className=`pod pod-${pl}`;
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`:escapeHtml(p.name[0]);
-    d.innerHTML=`<div class="pod-av">${av}</div><div style="font-size:12px;font-weight:700;margin-bottom:4px;">${pl===1?'👑 ':''}${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">LVL ${p.lvl} · ${lg.i} ${lg.t}</div><div style="font-weight:800;font-size:15px;">${p.xp} XP</div></div>`;
+    d.innerHTML=`<div class="pod-av">${av}</div><div style="font-size:12px;font-weight:700;margin-bottom:4px;">#${pl} · ${pl===1?'👑 ':''}${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div><div style="font-weight:800;font-size:15px;">${p.xp} XP</div></div>`;
     pod.appendChild(d);
   });
   const lb=document.getElementById('lbList'); lb.innerHTML='';
+  const myStreak=(st && st.fire && st.fire.streak) || 0;
   list.forEach((p,i)=>{
     if (i<3) return;
     const lg=leagueFor(p.lvl);
     const d=document.createElement('div'); d.className='friend-row';
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(p.name[0]);
-    d.innerHTML=`<div class="friend-av">${av}</div><div class="friend-info"><div class="friend-name">${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="friend-tag">LVL ${p.lvl} · ${lg.i} ${lg.t}</div></div><div class="friend-go">${p.xp} XP</div>`;
+    const fireTxt=p.me && myStreak>0 ? ` · 🔥 ${myStreak} ${pluralDays(myStreak)}` : '';
+    d.innerHTML=`<div class="friend-av">${av}</div><div class="friend-info"><div class="friend-name">#${i+1} · ${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="friend-tag">LVL ${p.lvl} · ${lg.i} ${lg.t}${fireTxt}</div></div><div class="friend-go">${p.xp} XP</div>`;
     lb.appendChild(d);
   });
   const tb=document.getElementById('tiersBox'); tb.innerHTML='';
@@ -2993,7 +3014,6 @@ async function createMission(){
   const text=(document.getElementById('missionText').value||'').trim();
   if (!targetId){toast('Выбери друга');return;}
   if (!text){toast('Опиши задание');return;}
-  if (ME.score < missionPick.reward){toast('Недостаточно баллов');return;}
   /* Максимум 2 активных задания от одного игрока в день */
   const dayStart=parseKey(mskTodayKey()).getTime();
   const createdToday=(tasksCache.mine||[]).filter(t=>t.status!=='done' && new Date(t.created_at).getTime()>=dayStart).length;
@@ -3005,10 +3025,9 @@ async function createMission(){
     expires_at:new Date(Date.now()+missionPick.hours*3600000).toISOString()
   }));
   if (r.error){ toast('Не удалось создать задание'); playSound('error'); return; }
-  await addPoints(-missionPick.reward);
   document.getElementById('missionText').value='';
   await loadFriendTasks();
-  render(); toast(`Задание отправлено ${target?profileName(target):'другу'}`);
+  render(); toast(`Задание отправлено ${target?profileName(target):'другу'} · награда ${missionPick.reward} XP`);
 }
 async function acceptMission(id){
   if (!sb) return;
@@ -3020,8 +3039,7 @@ async function declineMission(id){
   const t=tasksCache.incoming.find(x=>x.id===id);
   if (!t) return;
   await dbq(sb.from('friend_tasks').update({status:'declined'}).eq('id',id));
-  await refundPoints(t.from_id, t.reward||0);
-  await loadFriendTasks(); render(); toast('Задание отклонено, баллы возвращены'); playSound('error');
+  await loadFriendTasks(); render(); toast('Задание отклонено'); playSound('error');
 }
 function submitMission(mid){
   if (fireIsPaused()){toast('Недоступно');return;}
@@ -3038,13 +3056,10 @@ async function resolveExpiredTasks(){
   const rows=r.data||[];
   for (const t of rows){
     await dbq(sb.from('friend_tasks').update({status:'expired'}).eq('id',t.id));
-    await refundPoints(t.from_id, t.reward||0);
   }
   if (rows.length){ await loadFriendTasks(); render(); }
 }
 function renderMissions(){
-  const bal=document.getElementById('myBalanceForMission');
-  if (bal) bal.textContent=ME.score;
   renderMissionFriendSelect();
   const inc=document.getElementById('incomingMissionsBox');
   if (inc) {
@@ -3064,7 +3079,7 @@ function renderMissions(){
         actions=`<div class="mission-actions"><button class="btn btn-primary" onclick="submitMission('${m.id}')">📷 Сдать отчёт</button></div>`;
       }
       const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить задание" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
-      d.innerHTML=`<div class="mission-head"><div class="mission-title">От ${escapeHtml(m.from_name||'друга')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">+${m.reward} б.</div>${adminDel}</div></div>
+      d.innerHTML=`<div class="mission-head"><div class="mission-title">От ${escapeHtml(m.from_name||'друга')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">+${m.reward} XP</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}${actions}`;
       inc.appendChild(d);
@@ -3084,7 +3099,7 @@ function renderMissions(){
       else if (m.status==='done') statusHtml='<span class="mission-status done">Выполнено</span>';
       else statusHtml='<span class="mission-status fail">Провалено</span>';
       const adminDel = IS_ADMIN ? `<button class="mod-del-btn" title="Удалить задание" onclick="adminDelete('task','${m.id}')">🗑️</button>` : '';
-      d.innerHTML=`<div class="mission-head"><div class="mission-title">${escapeHtml(m.to_name||'Друг')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">${m.reward} б.</div>${adminDel}</div></div>
+      d.innerHTML=`<div class="mission-head"><div class="mission-title">${escapeHtml(m.to_name||'Друг')}</div><div style="display:flex;align-items:center;gap:6px;"><div class="mission-reward">${m.reward} XP</div>${adminDel}</div></div>
         <div class="mission-body">${escapeHtml(m.body||'')}</div>
         <div class="mission-meta">Срок: ${fmtDateTime(new Date(m.expires_at).getTime())}</div>${statusHtml}`;
       my.appendChild(d);
@@ -3111,7 +3126,7 @@ function renderFriendSearch() {
       <div class="friend-av">${av}</div>
       <div class="friend-info">
         <div class="friend-name">${escapeHtml(profileName(u))}</div>
-        <div class="friend-tag">${u.username?'@'+escapeHtml(u.username)+' · ':''}${u.score||0} б.</div>
+        <div class="friend-tag">${u.username?'@'+escapeHtml(u.username)+' · ':''}LVL ${u.level||levelFromXP(u.xp||0)} · ${u.xp||0} XP</div>
       </div>
       ${unreadBadge}
       <button class="${isFriend?'btn btn-ghost':'btn btn-primary'} btn-sm" onclick="${isFriend?`removeFriend('${u.id}')`:`addFriend('${u.id}')`}">${isFriend?'В друзьях ✓':'+ Добавить'}</button>
@@ -3175,7 +3190,7 @@ function startPolling(){
     await Promise.all([loadProfiles(), loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks()]);
     render();
   }, 20000);
-  /* Возврат баллов за просроченные задания: каждые 30 секунд */
+  /* Просроченные задания помечаются expired: каждые 30 секунд */
   setInterval(async ()=>{
     await resolveExpiredTasks();
   }, 30000);
