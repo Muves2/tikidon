@@ -67,9 +67,15 @@
   .fire-btn-cancel, .fire-btn-restore { background: var(--accent); color: var(--btn-text); }
   .fire-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .wake-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 14px; }
-  .wake-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 6px; box-shadow: 0 0 8px var(--accent); }
-  .wake-bar.paused { opacity: 0.55; }
+  .stage-react-row { display: flex; gap: 8px; width: 100%; margin-bottom: 8px; }
+  .stage-react-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 0; border-radius: 16px; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font-size: 17px; cursor: pointer; min-width: 0; }
+  .stage-react-btn b { font-size: 13px; color: var(--muted); }
+  .stage-react-btn:active { transform: scale(0.94); }
+  .stage-react-btn.mine { border-color: var(--accent); background: rgba(255,214,0,0.16); box-shadow: 0 0 12px var(--accent-glow); }
+  .stage-react-btn.mine b { color: var(--accent); }
+  .stage-comments-toggle { margin-top: 10px; display: flex; }
+  .stage-comments-toggle .stage-btn { flex: 1; }
+  #stageComments { margin-top: 10px; }
 
   .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border-radius: 18px; background: var(--surface-2); margin-bottom: 8px; }
   .item.done { opacity: 0.55; }
@@ -469,15 +475,9 @@
     box-shadow: 0 0 10px var(--accent-glow);
     transition: width 0.4s ease;
   }
-  /* FAB-кластер: Рейтинг + Настройки в правом нижнем углу */
-  .fab-cluster { position: fixed; right: 14px; bottom: 104px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
-  .fab-btn {
-    width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border);
-    background: var(--surface); color: var(--text); font-size: 21px; cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center;
-    position: relative; transition: transform 0.1s;
-  }
-  .fab-btn:active { transform: scale(0.92); }
+  /* Вьювер публикации (архив, реакции, комментарии) */
+  .pv-media { width: 100%; max-height: 58vh; display: flex; align-items: center; justify-content: center; background: #000; border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+  .pv-media video, .pv-media img { max-width: 100%; max-height: 58vh; object-fit: contain; display: block; }
 
   /* Крупная карточка профиля */
   .prof-card { padding: 18px 16px; }
@@ -623,10 +623,6 @@
 
 <div id="toast" class="toast"></div>
 <div id="msgToast" class="msg-toast"></div>
-<div class="fab-cluster">
-  <button class="fab-btn" onclick="playSound('click');openRatingModal()" title="Рейтинг">🏆</button>
-  <button class="fab-btn" onclick="openSettings()" title="Настройки">⚙️<span class="admin-badge" id="gearAdminBadge" style="display:none;">0</span></button>
-</div>
 <input type="file" id="cam" accept="image/*,video/*" capture="environment" style="display:none">
 <input type="file" id="camVideoRec" accept="video/*" capture="environment" style="display:none">
 <input type="file" id="camVideoGal" accept="video/*" style="display:none">
@@ -660,6 +656,7 @@
       </div>
       <div class="stars-row">
         <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openStarsModal()">+ Пополнить Stars</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="playSound('click');openRatingModal()">🏆 Рейтинг Лиг</button>
       </div>
     </div>
 
@@ -734,17 +731,19 @@
       </div>
       <div id="stageCard"></div>
       <div class="stage-timerbar"><div class="stage-timerbar-fill" id="stageTimerBar"></div></div>
+      <div class="stage-comments-toggle">
+        <button class="stage-btn" onclick="toggleStageComments()">💬 Комментарии<small id="stageCommentsCount">0</small></button>
+      </div>
+      <div id="stageComments"></div>
     </div>
 
     <!-- Панель действий -->
     <div class="glass">
       <div class="stage-actions">
         <button class="stage-btn" id="stageSubBtn" onclick="stageToggleFollow()">➕ Подписаться<small id="stageSubCount">0 подписчиков</small></button>
-        <button class="stage-btn" onclick="stageReact('fire')">🔥<small>Реакция · +1 XP автору</small></button>
-        <button class="stage-btn" onclick="stageReact('laugh')">😂<small>Реакция · +1 XP автору</small></button>
-        <button class="stage-btn" onclick="stageReact('clap')">👏<small>Реакция · +1 XP автору</small></button>
-        <button class="stage-btn gold" onclick="giveCrown()">👑<small>Подарить Корону · 50 ⭐</small></button>
-        <button class="stage-btn gold" onclick="boostMyPost()">🚀<small>На Сцену вне очереди · 50 ⭐</small></button>
+        <div class="stage-react-row" id="stageReactRow"></div>
+        <button class="stage-btn gold" onclick="giveCrown()">👑<small>Корона · 50 ⭐</small></button>
+        <button class="stage-btn gold" onclick="boostMyPost()">🚀<small>Буст · 50 ⭐</small></button>
       </div>
       <div class="sub" style="margin-top:10px;">Реакции от реальных игроков приносят автору +1 XP. Боты-зрители создают атмосферу, но XP не дают.</div>
     </div>
@@ -754,16 +753,6 @@
   <!-- 5. ЗАДАНИЕ ДРУГУ -->
   <div id="s-mission" class="screen">
     <div class="brand">TikiDon</div>
-
-    <div class="wake-bar" id="wakeBar">
-      <div>
-        <div style="font-size:14px; font-weight:700;"><span class="wake-dot"></span>Подъём <span id="wakeVal">06:00</span> <span class="sub">• <span id="modeVal">Рабочий</span></span></div>
-        <div class="sub" id="wakeMsg">Проверка окна...</div>
-      </div>
-      <div style="text-align:right;">
-        <button class="btn btn-primary btn-sm" id="wakeBtn" onclick="claimWake()">Я встал</button>
-      </div>
-    </div>
 
     <!-- ЗАКАЗЫ ОТ ПОДПИСЧИКОВ (платные задания) -->
     <div class="glass">
@@ -930,28 +919,43 @@
     </div>
     <div class="sub" style="margin-bottom:10px;">Баланс: <b id="starsBalanceLabel">0</b> Stars. Stars тратятся на Короны (👑 50), продвижение на Сцене (🚀 50) и платные заказы (💎 50).</div>
     <div class="case-tiles">
-      <button class="case-tile" onclick="buyStarsPack(100, 'Старт')">
+      <button class="case-tile" onclick="buyStarsPack(50, 'Пробный')">
         <div class="ct-ico">⭐</div>
+        <div class="ct-name">50 Stars</div>
+        <div class="ct-sub">≈ 95 ₽</div>
+      </button>
+      <button class="case-tile" onclick="buyStarsPack(100, 'Старт')">
+        <div class="ct-ico">✨</div>
         <div class="ct-name">100 Stars</div>
-        <div class="ct-sub">Пакет «Старт»</div>
+        <div class="ct-sub">≈ 189 ₽</div>
       </button>
       <button class="case-tile" onclick="buyStarsPack(550, 'Продвинутый')">
-        <div class="ct-ico">✨</div>
+        <div class="ct-ico">🌟</div>
         <div class="ct-name">550 Stars</div>
-        <div class="ct-sub">Пакет «Продвинутый»</div>
+        <div class="ct-sub">≈ 990 ₽</div>
       </button>
       <button class="case-tile" onclick="buyStarsPack(1200, 'Максимум')">
-        <div class="ct-ico">🌟</div>
+        <div class="ct-ico">💫</div>
         <div class="ct-name">1200 Stars</div>
-        <div class="ct-sub">Пакет «Максимум»</div>
+        <div class="ct-sub">≈ 2 190 ₽</div>
       </button>
       <button class="case-tile" onclick="buyStarsPack(5000, 'Легенда')">
-        <div class="ct-ico">💫</div>
+        <div class="ct-ico">🏆</div>
         <div class="ct-name">5000 Stars</div>
-        <div class="ct-sub">Пакет «Легенда»</div>
+        <div class="ct-sub">≈ 8 990 ₽</div>
       </button>
     </div>
-    <div class="sub" style="margin-top:12px;text-align:center;">Оплата через Telegram Stars — подключается. Пакеты начисляются после оплаты.</div>
+    <div class="sub" style="margin-top:12px;text-align:center;">Оплата через Telegram Stars. После успешной оплаты Stars зачисляются автоматически.</div>
+  </div>
+</div>
+
+<div id="postViewModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title">📄 Публикация</div>
+      <button class="btn btn-ghost btn-sm" onclick="closePostView()">✕</button>
+    </div>
+    <div id="postViewBody"></div>
   </div>
 </div>
 
@@ -1106,12 +1110,13 @@
 <div class="dock-wrap">
   <div class="dock">
     <button class="nav-btn" onclick="go('today',this)"><span class="nav-ico">👤</span>Профиль</button>
+    <button class="nav-btn" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание<span class="nav-badge" id="missionNavBadge" style="display:none;">0</span></button>
     <button class="nav-btn nav-btn-accent active" onclick="go('check',this)">
       <span class="nav-ico">🔥</span>
       <span>Сцена</span>
     </button>
-    <button class="nav-btn" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание<span class="nav-badge" id="missionNavBadge" style="display:none;">0</span></button>
     <button class="nav-btn" onclick="go('friends',this)"><span class="nav-ico">👥</span>Люди<span class="nav-badge" id="friendsNavBadge" style="display:none;">0</span></button>
+    <button class="nav-btn" onclick="openSettings()"><span class="nav-ico">⚙️</span>Настройки<span class="admin-badge" id="gearAdminBadge" style="display:none;">0</span></button>
   </div>
 </div>
 
@@ -2089,6 +2094,27 @@ function openPlayerCard(uid){
     sponsorsHtml='<div class="sub" style="text-align:center;padding:6px;">Спонсоров пока нет</div>';
   }
   const subBtn=!isMe ? `<button class="btn ${following?'btn-ghost':'btn-primary'}" style="margin-top:12px;width:100%;" onclick="toggleFollowUser('${uid}')">${following?'✓ Вы подписаны':'➕ Подписаться'}</button>` : '';
+  /* Архив публикаций игрока (последние 30 дней) — клик открывает вьювер с реакциями и комментариями */
+  const archCutoff=Date.now()-HISTORY_DAYS*86400000;
+  const archList=subsCache.filter(x=>x.user_id===uid && x.status==='approved' && new Date(x.created_at).getTime()>=archCutoff)
+    .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()).slice(0,12);
+  let archHtml='';
+  if (archList.length){
+    archHtml='<div class="sub" style="margin-top:12px;">🗂️ Архив публикаций:</div><div class="archive-grid">'
+      + archList.map(h=>{
+          let inner='';
+          if (h.media_url){
+            inner = h.media_type==='video'
+              ? `<video src="${h.media_url}" muted playsinline preload="metadata" loading="lazy"></video>`
+              : `<img src="${h.media_url}" alt="" loading="lazy">`;
+          } else {
+            inner='<div class="arch-text">📝</div>';
+          }
+          const kind=h.kind==='deed'?'подвиг':(h.kind==='mission'?'заказ':'пост');
+          return `<div class="archive-cell" onclick="closePlayerCard();openPostView('${h.id}')">${inner}<span class="arch-kind">${kind}</span></div>`;
+        }).join('')
+      + '</div>';
+  }
   const orderBtn=!isMe ? `<button class="btn btn-mission" style="margin-top:8px;width:100%;" onclick="closePlayerCard();openOrderTaskModal('${uid}')">🎯 Заказать задание (50 ⭐)</button>` : '';
   const box=document.getElementById('playerCardBody');
   if (box) box.innerHTML=`
@@ -2115,6 +2141,7 @@ function openPlayerCard(uid){
     ${sponsorsHtml}
     <div class="sub" style="margin-top:12px;">🏛️ Полка трофеев:</div>
     <div class="pc-shelf shelf-row">${shelfHtml}</div>
+    ${archHtml}
   `;
   document.getElementById('playerModal').classList.add('open');
 }
@@ -2186,18 +2213,13 @@ function resetDailyTasks(){
   if (st.tasksDate===today) return;
   st.tasks=defaultTasks();
   st.tasksDate=today;
-  st.wClaim=false; /* кнопка «Я встал» доступна каждый день заново */
   save();
 }
 
 const DEFAULT_STATE = {
   theme: 'dark',
-  wake: '06:00',
-  mode: 'Рабочий',
-  wClaim: false,
   tasks: defaultTasks(),
   tomType: 'Рабочий',
-  tomWake: '06:00',
   tomSel: CATS.map(x => x.id),
   fire: { streak:0, lastCheckinDate:null, pausedUntil:null, lastDayOffAt:null, deadAt:null, restoredAt:null },
   inv: { owned:[], frame:null, nick:null, shelf:[] },
@@ -2407,52 +2429,6 @@ function openScreen(id){
   render();
 }
 
-/* ================= ПОДЪЁМ ================= */
-function checkWake(){
-  const wv=document.getElementById('wakeVal'), mv=document.getElementById('modeVal');
-  if (wv) wv.textContent=st.wake;
-  if (mv) mv.textContent=st.mode;
-  const msg=document.getElementById('wakeMsg'), btn=document.getElementById('wakeBtn'), bar=document.getElementById('wakeBar');
-  if (!msg||!btn) return;
-  if (fireIsPaused()) {
-    if (bar) bar.classList.add('paused');
-    msg.textContent='Недоступно в выходной'; btn.disabled=true; btn.textContent='Я встал'; return;
-  }
-  if (bar) bar.classList.remove('paused');
-  if (st.wClaim) { msg.textContent='Отчёт опубликован'; btn.disabled=true; btn.textContent='Готово'; return; }
-  const now=getMskDate();
-  const parts=st.wake.split(':').map(Number);
-  const tgt=new Date(now); tgt.setHours(parts[0],parts[1],0,0);
-  const diff=(now-tgt)/60000;
-  if (diff>=-10 && diff<=15) { msg.textContent='Окно открыто'; btn.disabled=false; btn.textContent='Я встал'; }
-  else if (diff<-10) { msg.textContent=`Через ${Math.ceil(Math.abs(diff)-10)} мин.`; btn.disabled=true; btn.textContent='Я встал'; }
-  else { msg.textContent='Окно закрыто'; btn.disabled=true; btn.textContent='Я встал'; }
-}
-async function claimWake(){
-  if (fireIsPaused()){toast('Недоступно в выходной');return;}
-  if (st.wClaim) return;
-  /* Отчёт о подъёме публикуется на Сцену БЕЗ XP — как обычное задание */
-  st.wClaim=true; fireRegisterAction(); save();
-  if (sb){
-    const r=await dbq(sb.from('submissions').insert({
-      user_id:ME.id, user_name:myDisplayName(),
-      title:'⏰ Подъём '+st.wake+': отчёт опубликован',
-      points:0, media_url:null, media_type:'text', duration_sec:0,
-      kind:'task', task_id:'wake', status:'approved'
-    }).select().single());
-    if (r.error || !r.data){
-      st.wClaim=false; save();
-      toast('Не удалось опубликовать отчёт о подъёме');
-      playSound('error');
-      render();
-      return;
-    }
-  }
-  render(); toast('Отчёт о подъёме опубликован на Сцене!'); playSound('success');
-  await loadSubmissions();
-  render();
-}
-
 /* ================= ОТЧЁТЫ / ЛЕНТА (Supabase: submissions) ================= */
 async function loadSubmissions(){
   if (!sb) return;
@@ -2570,6 +2546,50 @@ function closeFs() {
   const modal=document.getElementById('fsModal');
   document.getElementById('fsContent').innerHTML='';
   modal.classList.remove('open');
+}
+
+/* ================= ВЬЮВЕР ПУБЛИКАЦИИ (Архив профиля: медиа + реакции + комментарии) ================= */
+let postViewId=null;
+function openPostView(vid){
+  const v=subsCache.find(x=>x.id===vid);
+  if (!v){ toast('Публикация не найдена'); playSound('error'); return; }
+  postViewId=vid;
+  playSound('click');
+  const m=document.getElementById('postViewModal');
+  if (m) m.classList.add('open');
+  loadCommentsFor(vid).then(()=>renderPostView()).catch(()=>renderPostView());
+}
+function closePostView(){
+  postViewId=null;
+  const m=document.getElementById('postViewModal');
+  if (m) m.classList.remove('open');
+}
+function renderPostView(){
+  const body=document.getElementById('postViewBody');
+  if (!body) return;
+  const v=postViewId ? subsCache.find(x=>x.id===postViewId) : null;
+  if (!v){ body.innerHTML='<div class="sub" style="padding:16px;text-align:center;">Публикация не найдена</div>'; return; }
+  const p=profileById(v.user_id);
+  const name=p?profileName(p):(v.user_name||'Игрок');
+  let media='';
+  if (v.media_url){
+    media = v.media_type==='video'
+      ? `<div class="pv-media"><video src="${v.media_url}" controls playsinline></video></div>`
+      : `<div class="pv-media"><img src="${v.media_url}" alt=""></div>`;
+  } else {
+    media=textPostHtml(v);
+  }
+  const reacts=['fire','laugh','clap'].map(e=>{
+    const mine=!!myReactionIdFor(v, e);
+    return `<button class="stage-react-btn${mine?' mine':''}" onclick="toggleReaction('${v.id}','${e}')">${emojiToChar(e)} <b>${reactionCountFor(v, e)}</b></button>`;
+  }).join('');
+  body.innerHTML=`
+    <div class="sub" style="margin-bottom:6px;">${escapeHtml(name)} · ${fmtDateTime(new Date(v.created_at).getTime())}</div>
+    <div style="font-weight:700;margin-bottom:10px;">${escapeHtml(v.title||'Публикация')}</div>
+    ${media}
+    <div class="stage-react-row" style="margin:10px 0;">${reacts}</div>
+    ${renderCommentsBlock(v)}
+  `;
 }
 
 function renderAuthorRow(v) {
@@ -2959,9 +2979,7 @@ function renderBattlePass(){
         } else {
           inner='<div class="arch-text">📝</div>';
         }
-        const safeUrl=(h.media_url||'').replace(/'/g,"\\'");
-        const safeTitle=(h.title||'').replace(/'/g,"\\'");
-        return `<div class="archive-cell" onclick="openFullscreen('${safeUrl}','${h.media_type==='video'?'video':'image'}',${h.duration_sec||0},'${safeTitle}')">${inner}<span class="arch-kind">${kind}</span></div>`;
+        return `<div class="archive-cell" onclick="openPostView('${h.id}')">${inner}<span class="arch-kind">${kind}</span></div>`;
       }).join('');
     }
   }
@@ -3379,6 +3397,12 @@ function renderStageCard(){
     box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Стол пока тихий... Выполни задание во вкладке 🎯 Задание — и выйди на Сцену первым!</div>';
     const subBtn=document.getElementById('stageSubBtn');
     if (subBtn) subBtn.style.display='none';
+    const rr0=document.getElementById('stageReactRow');
+    if (rr0) rr0.innerHTML='';
+    const cc0=document.getElementById('stageCommentsCount');
+    if (cc0) cc0.textContent='0';
+    const cb0=document.getElementById('stageComments');
+    if (cb0){ cb0.style.display='none'; cb0.innerHTML=''; }
     return;
   }
   const v=stageList[stageIdx];
@@ -3431,6 +3455,30 @@ function renderStageCard(){
       subBtn.classList.toggle('subscribed', isFollowing);
     }
   }
+  /* Компактные реакции с подсветкой выбранной */
+  const reactRow=document.getElementById('stageReactRow');
+  if (reactRow){
+    reactRow.innerHTML = ['fire','laugh','clap'].map(e=>{
+      const mine=!!myReactionIdFor(v, e);
+      return `<button class="stage-react-btn${mine?' mine':''}" onclick="stageReact('${e}')" title="${mine?'Убрать реакцию':'Поставить реакцию · автору +1 XP'}">${emojiToChar(e)} <b>${reactionCountFor(v, e)}</b></button>`;
+    }).join('');
+  }
+  /* Комментарии под карточкой */
+  const cmts=commentsCache[v.id]||[];
+  const cCount=document.getElementById('stageCommentsCount');
+  if (cCount) cCount.textContent=String(cmts.length);
+  const cBox=document.getElementById('stageComments');
+  if (cBox){
+    if (!stageCommentsOpen){ cBox.style.display='none'; cBox.innerHTML=''; }
+    else { cBox.style.display=''; cBox.innerHTML=renderCommentsBlock(v); }
+  }
+}
+let stageCommentsOpen=false;
+function toggleStageComments(){
+  stageCommentsOpen=!stageCommentsOpen;
+  const v=stageList[stageIdx];
+  if (!v){ renderStageCard(); return; }
+  loadCommentsFor(v.id).then(()=>renderStageCard()).catch(()=>renderStageCard());
 }
 function startStageTimer(){
   if (stageTimerIv) { clearInterval(stageTimerIv); stageTimerIv=null; }
@@ -3641,37 +3689,63 @@ function openStarsModal(){
   document.getElementById('starsModal').classList.add('open');
 }
 function closeStarsModal(){ document.getElementById('starsModal').classList.remove('open'); }
-/* URL бэкенда, который создаёт счёт Telegram Stars. Заполните, когда подключите оплату:
-   бэкенд должен принимать {amount, label, user_id} и возвращать {invoice_url: 'https://t.me/$...'} */
-const STARS_INVOICE_API_URL = '';
+/* Реальная оплата Telegram Stars через Edge Function stars-pay:
+   POST {action:'create_invoice', user_id, stars_amount} -> {invoice_link} -> tg.openInvoice(link, cb) */
 async function buyStarsPack(amount, label){
   playSound('click');
-  const b=document.getElementById('starsBalanceLabel');
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
   const amt=Math.round(amount||0);
-  if (STARS_INVOICE_API_URL){
-    try {
-      const resp=await fetch(STARS_INVOICE_API_URL, {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({amount:amt, label:label||'', user_id:ME.id})
-      });
-      const j=await resp.json().catch(()=>null);
-      const inv=j && (j.invoice_url||j.invoiceUrl||j.url);
-      if (inv && tg && tg.openInvoice){ tg.openInvoice(inv); return; }
-      if (inv){ window.open(inv, '_blank'); return; }
-      toast('Не удалось создать счёт, попробуйте позже');
+  if (amt<=0) return;
+  try {
+    const resp=await fetch(SUPABASE_URL + '/functions/v1/stars-pay', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
+      body:JSON.stringify({action:'create_invoice', user_id:String(ME.id), stars_amount:amt})
+    });
+    const data=await resp.json().catch(()=>null);
+    const link=data && (data.invoice_link||data.invoiceLink||data.url);
+    if (!link){
+      toast('Не удалось создать счёт. Попробуйте позже');
       playSound('error');
-    } catch(e){
-      toast('Оплата временно недоступна');
-      playSound('error');
+      return;
     }
-    if (b) b.textContent=String(ME.stars||0);
-    return;
+    if (tg && tg.openInvoice){
+      tg.openInvoice(link, async (status)=>{
+        if (status==='paid'){
+          toast(`Оплата прошла успешно! +${amt} Stars`);
+          playSound('success');
+          setTimeout(async ()=>{
+            await refreshMyProfile();
+            render();
+          }, 1500);
+        } else if (status==='failed'){
+          toast('Оплата не прошла');
+          playSound('error');
+        } else if (status==='cancelled'){
+          toast('Оплата отменена');
+        }
+      });
+    } else {
+      window.open(link, '_blank');
+      toast('Счёт открыт — оплатите в Telegram');
+    }
+  } catch(e){
+    console.warn('stars-pay error', e);
+    toast('Ошибка оплаты. Попробуйте позже');
+    playSound('error');
   }
-  /* Бэкенд оплаты ещё не подключён: Stars бесплатно НЕ начисляются */
-  toast('Оплата через Telegram Stars подключается — для теста используйте кнопку ниже');
-  playSound('error');
-  if (b) b.textContent=String(ME.stars||0);
+}
+/* Перечитывает свой профиль из Supabase (после успешной оплаты Stars) */
+async function refreshMyProfile(){
+  if (!sb) return;
+  const r=await dbq(sb.from('profiles').select('*').eq('id',String(ME.id)).limit(1));
+  const p=r.data && r.data[0];
+  if (p){
+    ME.stars=p.stars_balance||0;
+    if (typeof p.xp==='number'){ ME.xp=p.xp; ME.level=p.level||levelFromXP(p.xp); }
+    if (typeof p.crowns_count==='number') ME.crowns_count=p.crowns_count;
+  }
+  save();
 }
 /* 🚀 Буст Сцены: мой последний пост — в начало очереди на 15 минут (boosted_until) */
 async function boostLatestSubmission(){
@@ -4002,7 +4076,6 @@ function resetAll(){
 
 function render(){
   fireCheckOnOpen();
-  checkWake();
   renderToday();
   renderTasks();
   renderScene();
@@ -4012,6 +4085,7 @@ function render(){
   updateUnreadBadges();
   updateAdminBadges();
   if (document.getElementById('ratingModal').classList.contains('open')) renderRatingModal();
+  if (postViewId && document.getElementById('postViewModal').classList.contains('open')) renderPostView();
 }
 
 /* ================= ОНЛАЙН-ОБНОВЛЕНИЕ ================= */
