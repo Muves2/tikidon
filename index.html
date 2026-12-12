@@ -750,11 +750,11 @@
           <div class="stage-league-title" id="stageLeagueTitle">🪵 Новичок</div>
           <div class="stage-league-sub">Стол Лиги · живые выступления</div>
         </div>
-        <div class="sub" id="stageLeagueXp">0 XP</div>
+        <div class="sub" id="stageLeagueXp">0 / 100 XP · LVL 1</div>
       </div>
       <div class="stage-progress">
         <div class="bp-bar"><div class="bp-bar-fill" id="stageBarFill" style="width:0%;"></div></div>
-        <div class="sub" style="margin-top:4px;" id="stageLeagueProgress">0 / 100 XP до следующего стола</div>
+        <div class="sub" style="margin-top:4px;" id="stageLeagueProgress">0 / 100 XP до 2 уровня</div>
       </div>
       <div class="sub" style="margin-top:12px;margin-bottom:6px;">За столом сейчас:</div>
       <div class="table-now" id="tableNow"></div>
@@ -3064,7 +3064,7 @@ function myApprovedSubs(){
 }
 /* ================= СЕГОДНЯ ================= */
 function renderBattlePass(){
-  /* Уровень и прогресс — строго по одной формуле из ME.xp (levelFromXP) */
+  /* Уровень и прогресс — строго по одной формуле из ME.xp (LVL = floor(xp/100)+1, levelXP = xp % 100) */
   const lvl=levelFromXP(ME.xp || 0);
   const lg=leagueFor(lvl);
   const inLvl=(ME.xp||0) % XP_PER_LEVEL;
@@ -3506,7 +3506,7 @@ function stageLeagues(){
     {min:100,t:'Легенда', i:'👑'}
   ];
 }
-/* Уровень строго из XP (levelFromXP) — одна формула для Сцены, Профиля и карточек,
+/* Уровень строго из XP (levelFromXP = Math.floor(xp/100)+1) — одна формула для Сцены, Профиля и карточек,
    исключает рассинхрон кэшированного ME.level с фактическим ME.xp */
 function myLeagueLevel(){ return levelFromXP(ME.xp||0) || 1; }
 function stageLeagueBounds(){
@@ -3544,21 +3544,16 @@ function renderScene(){
   const lt=document.getElementById('stageLeagueTitle');
   if (lt) lt.textContent=`${cur.i} ${cur.t}`;
   const lx=document.getElementById('stageLeagueXp');
-  if (lx) lx.textContent=`${ME.xp||0} XP · LVL ${myLeagueLevel()}`;
+  const lvlNow=myLeagueLevel();
+  const levelXP=(ME.xp||0)%XP_PER_LEVEL;
+  if (lx) lx.textContent=`${levelXP} / ${XP_PER_LEVEL} XP · LVL ${lvlNow}`;
   const fill=document.getElementById('stageBarFill');
   const prog=document.getElementById('stageLeagueProgress');
-  if (next){
-    /* Прогресс до следующей Лиги: строго пропорционален пройденному пути внутри текущей Лиги
-       (от min XP текущей Лиги, а не от нуля): (XP - minXP_лиги) / (minXP_следующей - minXP_текущей) */
-    const curMinXP=(cur.min-1)*XP_PER_LEVEL;
-    const nextMinXP=(next.min-1)*XP_PER_LEVEL;
-    const span=nextMinXP-curMinXP;
-    const have=Math.max(0, (ME.xp||0)-curMinXP);
-    if (fill) fill.style.width=Math.min(100, Math.round(have/span*100))+'%';
-    if (prog) prog.textContent=`${Math.min(have,span)} / ${span} XP до стола «${next.i} ${next.t}»`;
-  } else {
-    if (fill) fill.style.width='100%';
-    if (prog) prog.textContent='Высший стол — ты на вершине!';
+  /* Шкала Сцены = шкала Профиля: прогресс текущего уровня строго до 100 XP (ширина ровно levelXP %) */
+  if (fill) fill.style.width=Math.min(100, levelXP)+'%';
+  if (prog){
+    if (next) prog.textContent=`${levelXP} / ${XP_PER_LEVEL} XP до ${lvlNow+1} уровня (стол «${next.i} ${next.t}» с ${next.min} LVL)`;
+    else prog.textContent=`${levelXP} / ${XP_PER_LEVEL} XP до ${lvlNow+1} уровня — высший стол, ты на вершине!`;
   }
   renderTableNow();
   renderStageCard();
