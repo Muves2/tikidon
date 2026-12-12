@@ -671,7 +671,7 @@
       </div>
       <div class="bp-bar"><div class="bp-bar-fill" id="bpBarFill" style="width:0%;"></div></div>
       <div class="sub" style="margin-top:6px;" id="bpXpText">0 / 100 XP до следующего уровня</div>
-      <div class="prof-fire" id="profFire">🔥 0 дн.</div>
+      <div class="prof-fire" id="profFire">🔥 0 дней подряд • 🧊 Щитов: 0</div>
 
       <!-- Статистика автора -->
       <div class="prof-stats">
@@ -2195,7 +2195,7 @@ function shelfOf(uid){
 function openPlayerCard(uid){
   const isMe = uid===ME.id;
   const p = isMe
-    ? {id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url, xp:ME.xp||0, level:ME.level||1, streak:ME.streak||0, streak_shields:ME.streak_shields||0, crowns_count:ME.crowns_count||0}
+    ? {id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url, xp:ME.xp||0, level:levelFromXP(ME.xp||0), streak:ME.streak||0, streak_shields:ME.streak_shields||0, crowns_count:ME.crowns_count||0}
     : profileById(uid);
   if (!p){ toast('Профиль не найден'); playSound('error'); return; }
   playSound('click');
@@ -3064,9 +3064,10 @@ function myApprovedSubs(){
 }
 /* ================= СЕГОДНЯ ================= */
 function renderBattlePass(){
-  const lvl=ME.level || levelFromXP(ME.xp || 0);
+  /* Уровень и прогресс — строго по одной формуле из ME.xp (levelFromXP) */
+  const lvl=levelFromXP(ME.xp || 0);
   const lg=leagueFor(lvl);
-  const inLvl=ME.xp % XP_PER_LEVEL;
+  const inLvl=(ME.xp||0) % XP_PER_LEVEL;
   ensureInv();
   /* Аватар с рамкой */
   const av=document.getElementById('profAv');
@@ -3090,7 +3091,7 @@ function renderBattlePass(){
   if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня`;
   /* Огонёк встроен в карточку профиля (+ количество щитов) */
   const pf=document.getElementById('profFire');
-  if (pf) pf.textContent=`🔥 ${ME.streak||0} дн. • 🧊 Щитов: ${ME.streak_shields||0}`;
+  if (pf) pf.textContent=`🔥 ${ME.streak||0} ${pluralDays(ME.streak||0)} подряд • 🧊 Щитов: ${ME.streak_shields||0}`;
   /* Полка трофеев в профиле */
   const psh=document.getElementById('profShelf');
   if (psh){
@@ -3505,7 +3506,9 @@ function stageLeagues(){
     {min:100,t:'Легенда', i:'👑'}
   ];
 }
-function myLeagueLevel(){ return ME.level || levelFromXP(ME.xp||0) || 1; }
+/* Уровень строго из XP (levelFromXP) — одна формула для Сцены, Профиля и карточек,
+   исключает рассинхрон кэшированного ME.level с фактическим ME.xp */
+function myLeagueLevel(){ return levelFromXP(ME.xp||0) || 1; }
 function stageLeagueBounds(){
   const lvl=myLeagueLevel();
   const L=stageLeagues();
@@ -3545,8 +3548,12 @@ function renderScene(){
   const fill=document.getElementById('stageBarFill');
   const prog=document.getElementById('stageLeagueProgress');
   if (next){
-    const span=(next.min-cur.min)*XP_PER_LEVEL;
-    const have=(myLeagueLevel()-cur.min)*XP_PER_LEVEL + (ME.xp % XP_PER_LEVEL);
+    /* Прогресс до следующей Лиги: строго пропорционален пройденному пути внутри текущей Лиги
+       (от min XP текущей Лиги, а не от нуля): (XP - minXP_лиги) / (minXP_следующей - minXP_текущей) */
+    const curMinXP=(cur.min-1)*XP_PER_LEVEL;
+    const nextMinXP=(next.min-1)*XP_PER_LEVEL;
+    const span=nextMinXP-curMinXP;
+    const have=Math.max(0, (ME.xp||0)-curMinXP);
     if (fill) fill.style.width=Math.min(100, Math.round(have/span*100))+'%';
     if (prog) prog.textContent=`${Math.min(have,span)} / ${span} XP до стола «${next.i} ${next.t}»`;
   } else {
@@ -4157,7 +4164,7 @@ function renderRatingModal(){
   const box=document.getElementById('ratingModalBody');
   if (!box) return;
   const pool=profilesCache.map(p=>({id:p.id, name:profileName(p), avatar_url:p.avatar_url, xp:p.xp||0, lvl:p.level||levelFromXP(p.xp||0), me:p.id===ME.id}));
-  pool.push({id:ME.id, name:myDisplayName(), avatar_url:ME.avatar_url, xp:ME.xp||0, lvl:ME.level||levelFromXP(ME.xp||0), me:true});
+  pool.push({id:ME.id, name:myDisplayName(), avatar_url:ME.avatar_url, xp:ME.xp||0, lvl:levelFromXP(ME.xp||0), me:true});
   const list=pool.sort((a,b)=> (b.xp-a.xp) || (crownsCountFor(b.id)-crownsCountFor(a.id)));
   const lgFor=lvl=>leagueFor(lvl);
   /* Подиум */
