@@ -432,6 +432,24 @@
     border-radius: 8px; padding: 1px 6px; font-size: 11px; cursor: pointer; flex-shrink: 0;
   }
   .mod-del-btn:active { transform: scale(0.9); }
+
+  /* ===== БАТТЛ ПАСС: полоса прогресса в шапке профиля ===== */
+  .bp-card { padding: 14px 16px; }
+  .bp-lvl {
+    font-size: 15px; font-weight: 800; color: var(--btn-text);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    padding: 4px 12px; border-radius: 12px; white-space: nowrap;
+  }
+  .bp-league { font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .bp-cases { font-size: 11px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .bp-cases b { color: var(--text); }
+  .bp-bar { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .bp-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 10px var(--accent-glow);
+    transition: width 0.4s ease;
+  }
 </style>
 </head>
 <body data-theme="dark">
@@ -445,6 +463,17 @@
   <!-- 1. СЕГОДНЯ -->
   <div id="s-today" class="screen active">
     <div class="brand">TikiDon</div>
+
+    <!-- БАТТЛ ПАСС: уровень, лига, опыт, кейсы -->
+    <div class="glass bp-card">
+      <div class="row" style="margin-bottom:8px;">
+        <div class="bp-lvl" id="bpLvl">LVL 1</div>
+        <div class="bp-league" id="bpLeague">🪵 Новичок</div>
+        <div class="bp-cases">🎁 <b id="bpCases">0</b> · ⚡ <b id="bpBonus">0</b></div>
+      </div>
+      <div class="bp-bar"><div class="bp-bar-fill" id="bpBarFill" style="width:0%;"></div></div>
+      <div class="sub" style="margin-top:6px;" id="bpXpText">0 / 100 XP до следующего уровня</div>
+    </div>
 
     <div class="quick-top">
       <button class="quick-top-btn" onclick="openScreen('plan')">
@@ -560,18 +589,18 @@
     </div>
   </div>
 
-  <!-- 3. ПРОВЕРКА -->
+  <!-- 3. ЛЕНТА -->
   <div id="s-check" class="screen">
     <div class="brand">TikiDon</div>
     <div class="glass">
       <div class="row" style="margin-bottom:10px;">
-        <div class="title">⏳ Проверка отчётов</div>
+        <div class="title">🔥 Лента</div>
       </div>
       <div class="chips" id="checkScopeChips">
         <div class="chip active" data-scope="all" onclick="setCheckScope('all',this)">Все пользователи</div>
         <div class="chip" data-scope="friends" onclick="setCheckScope('friends',this)">Только друзья</div>
       </div>
-      <div class="sub" style="margin-bottom:12px;">Голосуй «Верю» / «Не верю». Свои отчёты видны в «Сегодня».</div>
+      <div class="sub" style="margin-bottom:12px;">Общая лента отчётов. Ставь 🔥😂👏 и комментируй: +5 XP за первую реакцию на пост друга.</div>
       <div id="checkFeedAll"></div>
     </div>
   </div>
@@ -581,21 +610,16 @@
     <div class="brand">TikiDon</div>
     <div class="glass">
       <div class="title" style="margin-bottom:10px;">🏆 Рейтинг</div>
-      <div class="chips" id="ratingPeriodChips">
-        <div class="chip active" data-period="day" onclick="setRatingPeriod('day',this)">Топ дня</div>
-        <div class="chip" data-period="week" onclick="setRatingPeriod('week',this)">Топ недели</div>
-        <div class="chip" data-period="month" onclick="setRatingPeriod('month',this)">Топ месяца</div>
-      </div>
       <div class="chips" id="ratingScopeChips">
         <div class="chip active" data-scope="friends" onclick="setRatingScope('friends',this)">Среди друзей</div>
         <div class="chip" data-scope="all" onclick="setRatingScope('all',this)">Среди всех</div>
       </div>
-      <div class="sub" id="ratingHint" style="margin-bottom:12px;">Соревнование до 00:00 по МСК</div>
+      <div class="sub" id="ratingHint" style="margin-bottom:12px;">Лидеры по опыту Баттл Пасса</div>
       <div class="podium" id="podium"></div>
       <div id="lbList"></div>
     </div>
     <div class="glass">
-      <div class="title" style="margin-bottom:6px;">Звания за очки</div>
+      <div class="title" style="margin-bottom:6px;">Лиги Баттл Пасса</div>
       <div class="tier-grid" id="tiersBox"></div>
     </div>
   </div>
@@ -685,11 +709,11 @@
       </div>
     </div>
     <div class="glass">
-      <div class="title" style="margin-bottom:8px;">⚔️ Дуэли и проверки</div>
+      <div class="title" style="margin-bottom:8px;">⚔️ Дуэли и лента</div>
       <div class="sub" style="line-height:1.55;">
         • Видео ≤ 15 секунд и ≤ 15 МБ.<br>
-        • Проверка 2 часа. Презумпция честности.<br>
-        • Задания другу с заморозкой баллов.
+        • Отчёты засчитываются мгновенно и попадают в общую ленту.<br>
+        • Задания другу с заморозкой баллов: до 2 активных в день.
       </div>
     </div>
     <div class="glass">
@@ -718,13 +742,24 @@
   </div>
 </div>
 
+<div id="textTaskModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title">✍️ Текстовое задание</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeTextTask()">✕</button>
+    </div>
+    <div class="sub" id="textTaskTitle" style="margin-bottom:8px;"></div>
+    <textarea id="textTaskInput" placeholder="Напиши здесь..."></textarea>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="submitTextTask()">Отправить в ленту</button>
+  </div>
+</div>
+
 <div id="deedModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:8px;">
       <div class="title">⚡ Внезапный подвиг</div>
       <button class="btn btn-ghost btn-sm" onclick="closeDeeds()">✕</button>
-    </div>
-    <div class="sub" style="margin-bottom:10px;">Фото или видео ≤15 сек — баллы после проверки.</div>
+    </div>    <div class="sub" style="margin-bottom:10px;">Фото или видео ≤15 сек — баллы после проверки.</div>
     <div class="chips" id="deedCats"></div>
     <div id="deedList" style="max-height:270px; overflow-y:auto;"></div>
     <input type="text" id="custDeed" placeholder="Свой подвиг (+50 б.)..." style="margin-top:10px;">
@@ -810,8 +845,9 @@
         <div class="rules-arrow" id="rulesArrow">▼</div>
       </div>
       <div class="rules-body" id="rulesBody">
-        <div>• <b style="color:var(--text);">Баллы:</b> выполняй задачи с фото/видео ≤15 сек. Отчёт проверяют друзья 2 часа; если возражений нет — баллы начисляются автоматически.</div>
-        <div>• <b style="color:var(--text);">Проверка:</b> друзья голосуют «Верю / Не верю». При двух и более «Не верю» с перевесом отчёт отклоняется.</div>
+        <div>• <b style="color:var(--text);">Баттл Пасс:</b> каждые 100 XP — новый уровень. Лиги: 🪵 Новичок (1–9), 🥉 Бронза (10–24), 🥈 Серебро (25–39), 🥇 Золото (40–59), 💎 Алмаз (60–79), 🔥 Титан (80–99), 👑 Легенда (100+). Каждый 10-й уровень — 🎁 Скин-кейс, каждый 5-й — ⚡ Бонус-кейс, каждые 3 дня огонька — +1 Бонус-кейс.</div>
+        <div>• <b style="color:var(--text);">Множитель опыта:</b> чем длиннее огонёк, тем больше XP — от ×1.0 до ×2.0 (при серии 14+ дней).</div>
+        <div>• <b style="color:var(--text);">Лента:</b> отчёты засчитываются мгновенно. Друзья ставят реакции 🔥😂👏 (+5 XP за первую реакцию на пост друга) и комментируют.</div>
         <div>• <b style="color:var(--text);">Огонёк:</b> +1 день серии за любое действие в сутки. Пропуск больше суток гасит серию. Погасший огонёк можно восстановить за 100 б. в течение 24 часов.</div>
         <div>• <b style="color:var(--text);">Выходной:</b> замораживает огонёк на 24 или 48 часов, не чаще 1 раза в 7 дней. В выходной подъём и задачи недоступны.</div>
         <div>• <b style="color:var(--text);">Дуэли:</b> вызови друга на 3–30 дней, побеждает тот, кто наберёт больше баллов. Сдаться можно в любой момент.</div>
@@ -888,8 +924,8 @@
     <button class="nav-btn active" onclick="go('today',this)"><span class="nav-ico">☀️</span>Сегодня</button>
     <button class="nav-btn" onclick="go('rating',this)"><span class="nav-ico">🏆</span>Рейтинг</button>
     <button class="nav-btn nav-btn-accent" onclick="go('check',this)">
-      <span class="nav-ico">⏳</span>
-      <span>Проверка</span>
+      <span class="nav-ico">🔥</span>
+      <span>Лента</span>
     </button>
     <button class="nav-btn" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание</button>
     <button class="nav-btn" onclick="go('friends',this)"><span class="nav-ico">👥</span>Друзья<span class="nav-badge" id="friendsNavBadge" style="display:none;">0</span></button>
@@ -917,8 +953,17 @@
      username text,
      avatar_url text,
      score integer not null default 0,
+     xp integer not null default 0,
+     level integer not null default 1,
+     cases_count integer not null default 0,
+     bonus_cases integer not null default 0,
      created_at timestamptz not null default now()
    );
+   -- Если таблица уже создана ранее — добавьте новые поля Баттл Пасса:
+   -- alter table profiles add column if not exists xp integer not null default 0;
+   -- alter table profiles add column if not exists level integer not null default 1;
+   -- alter table profiles add column if not exists cases_count integer not null default 0;
+   -- alter table profiles add column if not exists bonus_cases integer not null default 0;
    create table if not exists submissions (
      id uuid primary key default gen_random_uuid(),
      user_id text not null,
@@ -988,6 +1033,13 @@
      status text not null default 'accepted',
      created_at timestamptz not null default now()
    );
+   create table if not exists reactions (
+     id uuid primary key default gen_random_uuid(),
+     submission_id uuid not null references submissions(id) on delete cascade,
+     user_id text not null,
+     emoji text not null default 'fire',
+     created_at timestamptz not null default now()
+   );
 
    -- Открытые политики (авторизация идёт через Telegram initData,
    -- поэтому для MVP доступ анонимный; для продакшена ограничьте его):
@@ -998,12 +1050,14 @@
    alter table friend_tasks enable row level security;
    alter table messages enable row level security;
    alter table friendships enable row level security;
+   alter table reactions enable row level security;
    create policy "profiles_all" on profiles for all using (true) with check (true);
    create policy "submissions_all" on submissions for all using (true) with check (true);
    create policy "comments_all" on comments for all using (true) with check (true);
    create policy "duels_all" on duels for all using (true) with check (true);
    create policy "friend_tasks_all" on friend_tasks for all using (true) with check (true);
    create policy "messages_all" on messages for all using (true) with check (true);
+   create policy "reactions_all" on reactions for all using (true) with check (true);
    create policy "friendships_all" on friendships for all using (true) with check (true);
 
    -- Публичный бакет для фото/видео:
@@ -1402,7 +1456,7 @@ let tgUser = null;
 })();
 
 /* ================= ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ ================= */
-let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, score:0 };
+let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, score:0, xp:0, level:1, cases_count:0, bonus_cases:0 };
 (function initMe(){
   if (tgUser && tgUser.id) {
     ME.id = String(tgUser.id);
@@ -1415,6 +1469,55 @@ function myDisplayName(){ return ME.name || 'Вы'; }
 function myAvatarLetter(){ return (ME.name || 'В')[0]; }
 function myPhotoUrl(){ return ME.avatar_url || null; }
 
+/* ================= БАТТЛ ПАСС: XP, УРОВНИ, ЛИГИ, КЕЙСЫ ================= */
+const XP_PER_LEVEL = 100;
+function levelFromXP(xp){ return Math.floor(Math.max(0, xp || 0) / XP_PER_LEVEL) + 1; }
+function leagueFor(level){
+  if (level >= 100) return {t:'Легенда TikiDon', i:'👑'};
+  if (level >= 80)  return {t:'Титан',   i:'🔥'};
+  if (level >= 60)  return {t:'Алмаз',   i:'💎'};
+  if (level >= 40)  return {t:'Золото',  i:'🥇'};
+  if (level >= 25)  return {t:'Серебро', i:'🥈'};
+  if (level >= 10)  return {t:'Бронза',  i:'🥉'};
+  return {t:'Новичок', i:'🪵'};
+}
+/* Множитель опыта от длины огонька */
+function streakMultiplier(){
+  const s = (st && st.fire && st.fire.streak) || 0;
+  if (s >= 14) return 2.0;
+  if (s >= 7)  return 1.5;
+  if (s >= 3)  return 1.2;
+  return 1.0;
+}
+/* Начисление готового количества XP (уже с множителем) */
+async function applyXP(gained){
+  gained = Math.max(0, Math.round(gained || 0));
+  if (!gained) return 0;
+  const oldLevel = ME.level || levelFromXP(ME.xp || 0) || 1;
+  ME.xp = (ME.xp || 0) + gained;
+  ME.level = levelFromXP(ME.xp);
+  let leveled = false;
+  for (let lv = oldLevel + 1; lv <= ME.level; lv++){
+    leveled = true;
+    if (lv % 10 === 0){
+      ME.cases_count = (ME.cases_count || 0) + 1;
+      toast(`🎁 Уровень ${lv}! Получен Скин-кейс!`);
+    }
+    if (lv % 10 === 5){
+      ME.bonus_cases = (ME.bonus_cases || 0) + 1;
+      toast(`⚡ Уровень ${lv}! Получен Бонус-кейс с привилегиями!`);
+    }
+  }
+  if (leveled) playSound('fire'); else playSound('success');
+  if (sb) await dbq(sb.from('profiles').update({xp:ME.xp, level:ME.level, cases_count:ME.cases_count || 0, bonus_cases:ME.bonus_cases || 0}).eq('id',ME.id));
+  return gained;
+}
+/* Начисление XP за действие: base × множитель огонька (или flat) */
+async function awardXP(base, flat){
+  const mult = flat ? 1 : streakMultiplier();
+  return applyXP(Math.round((base || 0) * mult));
+}
+
 /* ================= РЕЖИМ АДМИНИСТРАТОРА / МОДЕРАТОРА ================= */
 const ADMIN_IDS = ['1403094482'];
 const IS_ADMIN = ADMIN_IDS.includes(String(ME && ME.id));
@@ -1426,21 +1529,25 @@ const RANKS = [
   {min:2500,t:'Легенда',i:'👑'},{min:4000,t:'Ты просто космос',i:'🚀'}
 ];
 
-/* 12 задач на будний день (Утро/День/Вечер) */
+/* Системные задания от разработчика: 3 категории по 5 ежедневных заданий */
 const CATS = [
-  {id:1,  c:'Утро',  t:'Заправить кровать перед выходом', h:'Фото постели',       p:15},
-  {id:2,  c:'Утро',  t:'Полноценный завтрак дома',        h:'Фото тарелки',       p:20},
-  {id:3,  c:'Утро',  t:'Взять обед в контейнере с собой', h:'Фото ланч-бокса',    p:20},
-  {id:4,  c:'Утро',  t:'Выйти из дома вовремя',           h:'Фото на улице',      p:15},
-  {id:5,  c:'День',  t:'Полноценный обед без фастфуда',   h:'Фото еды',           p:25},
-  {id:6,  c:'День',  t:'Выпить бутылку чистой воды за день', h:'Фото бутылки',    p:15},
-  {id:7,  c:'День',  t:'Выйти на улицу в перерыв подышать', h:'Фото на воздухе',  p:20},
-  {id:8,  c:'День',  t:'Угостить коллегу или друга кофе', h:'Фото двух стаканов', p:30},
-  {id:9,  c:'Вечер', t:'Набрать 7 000+ шагов за день',    h:'Скриншот шагомера',  p:30},
-  {id:10, c:'Вечер', t:'Приготовить ужин дома',           h:'Фото блюда',         p:25},
-  {id:11, c:'Вечер', t:'Оставить пустую раковину на ночь', h:'Фото раковины',     p:20},
-  {id:12, c:'Вечер', t:'Меньше 1.5 часов в соцсетях',     h:'Скриншот экранного', p:25}
+  {id:1,  c:'Видео', t:'Сними 10-секундный кружок своей обстановки', h:'Видео ≤15 сек',  p:50},
+  {id:2,  c:'Видео', t:'20 отжиманий или приседаний на камеру',      h:'Видео ≤15 сек',  p:50},
+  {id:3,  c:'Видео', t:'Покажи вид из окна прямо сейчас',            h:'Видео ≤15 сек',  p:50},
+  {id:4,  c:'Видео', t:'Видео-привет в ленту друзей',                h:'Видео ≤15 сек',  p:50},
+  {id:5,  c:'Видео', t:'Твой тренировочный или рабочий вайб',       h:'Видео ≤15 сек',  p:50},
+  {id:6,  c:'Фото',  t:'Фото твоего завтрака/ужина',                 h:'Фото',           p:35},
+  {id:7,  c:'Фото',  t:'Что сейчас на рабочем столе',                h:'Фото',           p:35},
+  {id:8,  c:'Фото',  t:'Селфи дня без фильтров',                     h:'Фото',           p:35},
+  {id:9,  c:'Фото',  t:'Фото с прогулки / улицы',                    h:'Фото',           p:35},
+  {id:10, c:'Фото',  t:'Книга, игра или экран прямо сейчас',         h:'Фото',           p:35},
+  {id:11, c:'Текст', t:'Главная цель на сегодня',                    h:'Запиши текстом', p:20},
+  {id:12, c:'Текст', t:'Итог дня в двух предложениях',               h:'Запиши текстом', p:20},
+  {id:13, c:'Текст', t:'За что ты сегодня красавчик',                h:'Запиши текстом', p:20},
+  {id:14, c:'Текст', t:'Мысль или совет для друзей',                 h:'Запиши текстом', p:20},
+  {id:15, c:'Текст', t:'План на завтра',                             h:'Запиши текстом', p:20}
 ];
+const TASK_XP_FRIEND = 15; /* базовый XP за задание от друга */
 
 const DEEDS = [
   {c:'Люди',t:'Помог пожилому',h:'Фото помощи',p:100},
@@ -1467,6 +1574,15 @@ function defaultTasks() {
   return CATS.map(x => ({id:x.id, t:x.t, h:x.h, p:x.p, d:false}));
 }
 
+/* Смена суток: ежедневные задания обновляются каждый день */
+function resetDailyTasks(){
+  const today=mskTodayKey();
+  if (st.tasksDate===today) return;
+  st.tasks=defaultTasks();
+  st.tasksDate=today;
+  save();
+}
+
 const DEFAULT_STATE = {
   theme: 'dark',
   wake: '06:00',
@@ -1477,9 +1593,10 @@ const DEFAULT_STATE = {
   tomWake: '06:00',
   tomSel: CATS.map(x => x.id),
   fire: { streak:0, lastCheckinDate:null, pausedUntil:null, lastDayOffAt:null, deadAt:null, restoredAt:null },
-  ratingPeriod: 'day', ratingScope: 'friends',
+  ratingScope: 'friends',
   checkScope: 'all',
   readAt: {},
+  tasksDate: null,
   dismissedDuels: {}
 };
 
@@ -1495,12 +1612,16 @@ function mergeState(saved) {
   if (!Array.isArray(base.tasks) || base.tasks.length === 0) {
     base.tasks = defaultTasks();
   }
-  if (base.tasks.length < CATS.length) {
+  /* Миграция на новую структуру заданий: восстанавливаем по названиям,
+     сохраняя только флаг «выполнено» для актуального дня */
+  {
     const existing = {};
-    base.tasks.forEach(t => { existing[t.t] = t; });
+    (Array.isArray(base.tasks)?base.tasks:[]).forEach(t => { existing[t.t] = t; });
     base.tasks = CATS.map(x => existing[x.t] ? { ...existing[x.t], id:x.id, h:x.h, p:x.p } : {id:x.id, t:x.t, h:x.h, p:x.p, d:false});
   }
-  if (!Array.isArray(base.tomSel) || !base.tomSel.length) base.tomSel = CATS.map(x=>x.id);
+  if (!Array.isArray(base.tomSel)) base.tomSel = CATS.map(x=>x.id);
+  base.tomSel = base.tomSel.filter(id=>CATS.some(x=>x.id===id));
+  if (!base.tomSel.length) base.tomSel = CATS.map(x=>x.id);
   return base;
 }
 
@@ -1520,7 +1641,7 @@ let duelsCache = { pending:null, active:null, finished:null };
 let tasksCache = { incoming:[], mine:[] };
 let chatCache = {};
 let lastMsgCache = {};
-let ratingSubsCache = [];
+let reactionsCache = {};
 
 const save = () => localStorage.setItem('ci_v7', JSON.stringify(st));
 const toast = m => {
@@ -1551,7 +1672,13 @@ async function loadProfiles(){
   const r = await dbq(sb.from('profiles').select('*').order('score',{ascending:false}).limit(300));
   profilesCache = r.data || [];
   const mine = profilesCache.find(p=>p.id===ME.id);
-  if (mine) ME.score = mine.score || 0;
+  if (mine) {
+    ME.score = mine.score || 0;
+    ME.xp = mine.xp || 0;
+    ME.level = mine.level || levelFromXP(ME.xp);
+    ME.cases_count = mine.cases_count || 0;
+    ME.bonus_cases = mine.bonus_cases || 0;
+  }
 }
 
 async function loadFriends(){
@@ -1604,6 +1731,13 @@ function fireRegisterAction(){
     else if (gap>1) f.streak=1;
   }
   f.lastCheckinDate=today; f.deadAt=null; save();
+  /* Награда Баттл Пасса: каждые 3 дня огонька — +1 Бонус-кейс */
+  if ((f.streak || 0) > 0 && (f.streak % 3) === 0){
+    ME.bonus_cases = (ME.bonus_cases || 0) + 1;
+    toast(`🔥 Серия ${f.streak} дней! +1 Бонус-кейс с привилегиями!`);
+    playSound('success');
+    if (sb) dbq(sb.from('profiles').update({bonus_cases:ME.bonus_cases}).eq('id',ME.id));
+  }
 }
 function fireCheckOnOpen(){
   const f=st.fire;
@@ -1786,7 +1920,8 @@ async function claimWake(){
   if (st.wClaim) return;
   st.wClaim=true; fireRegisterAction(); save();
   await addPoints(10);
-  render(); toast('+10 баллов!'); playSound('success');
+  await awardXP(10, true);
+  render(); toast('+10 баллов! +10 XP'); playSound('success');
 }
 
 /* ================= БАЛЛЫ (profiles + дуэль) ================= */
@@ -1997,16 +2132,20 @@ function renderActiveDuel(){
   `;
 }
 
-/* ================= ОТЧЁТЫ (Supabase: submissions) ================= */
+/* ================= ОТЧЁТЫ / ЛЕНТА (Supabase: submissions) ================= */
 async function loadSubmissions(){
   if (!sb) return;
   const r=await dbq(sb.from('submissions').select('*').order('created_at',{ascending:false}).limit(120));
   subsCache=r.data||[];
-  const ids=subsCache.filter(v=>v.status==='pending').map(v=>v.id);
+  const ids=subsCache.map(v=>v.id);
   if (ids.length){
     const c=await dbq(sb.from('comments').select('*').in('submission_id',ids).order('created_at',{ascending:true}));
     commentsCache={};
     (c.data||[]).forEach(cm=>{ (commentsCache[cm.submission_id]=commentsCache[cm.submission_id]||[]).push(cm); });
+    /* Реакции ленты (🔥, 😂, 👏) */
+    const rr=await dbq(sb.from('reactions').select('*').in('submission_id',ids));
+    reactionsCache={};
+    (rr.data||[]).forEach(rc=>{ (reactionsCache[rc.submission_id]=reactionsCache[rc.submission_id]||[]).push(rc); });
   }
   /* Звук успеха при одобрении собственных отчётов (проверка пройдена) */
   const mineApproved=subsCache.filter(v=>v.user_id===ME.id && v.status==='approved');
@@ -2027,68 +2166,6 @@ async function loadCommentsFor(subId){
   commentsCache[subId]=c.data||[];
 }
 
-/* Презумпция честности: отчёты с истёкшим сроком проверки */
-async function resolveExpiredSubmissions(){
-  if (!sb) return;
-  const nowIso=new Date().toISOString();
-  const r=await dbq(sb.from('submissions').select('*').eq('status','pending').lte('expires_at',nowIso));
-  const rows=r.data||[];
-  for (const v of rows){
-    const yes=(v.votes_yes||[]).length, no=(v.votes_no||[]).length;
-    const approved=!(no>=2 && no>yes);
-    await dbq(sb.from('submissions').update({status:approved?'approved':'rejected'}).eq('id',v.id));
-    if (approved){
-      const p=(await dbq(sb.from('profiles').select('score').eq('id',v.user_id).maybeSingle())).data;
-      const ns=((p&&p.score)||0)+(v.points||0);
-      await dbq(sb.from('profiles').update({score:ns}).eq('id',v.user_id));
-      const d=(await dbq(sb.from('duels').select('*').eq('status','active').or(`challenger_id.eq.${v.user_id},opponent_id.eq.${v.user_id}`).maybeSingle())).data;
-      if (d){
-        if (d.challenger_id===v.user_id) await dbq(sb.from('duels').update({challenger_score:(d.challenger_score||0)+(v.points||0)}).eq('id',d.id));
-        else await dbq(sb.from('duels').update({opponent_score:(d.opponent_score||0)+(v.points||0)}).eq('id',d.id));
-      }
-      if (v.kind==='mission' && v.task_id){
-        const t=(await dbq(sb.from('friend_tasks').select('*').eq('id',v.task_id).maybeSingle())).data;
-        if (t) await dbq(sb.from('friend_tasks').update({status:'done'}).eq('id',t.id));
-      }
-    } else if (v.kind==='mission' && v.task_id){
-      const t=(await dbq(sb.from('friend_tasks').select('*').eq('id',v.task_id).maybeSingle())).data;
-      if (t){
-        await dbq(sb.from('friend_tasks').update({status:'declined'}).eq('id',t.id));
-        await refundPoints(t.from_id, t.reward||0);
-      }
-    }
-  }
-  if (rows.length){
-    await Promise.all([loadSubmissions(), loadProfiles(), loadDuels(), loadFriendTasks()]);
-    render();
-  }
-}
-
-function verifyCountdown(v) {
-  const left=Math.max(0, new Date(v.expires_at).getTime()-Date.now());
-  const h=Math.floor(left/3600000);
-  const m=Math.floor((left%3600000)/60000);
-  const s=Math.floor((left%60000)/1000);
-  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-}
-
-async function voteOnVerification(vid, kind) {
-  const v=subsCache.find(x=>x.id===vid);
-  if (!v || v.status!=='pending') return;
-  if (v.user_id===ME.id){toast('Нельзя за свой отчёт');return;}
-  const yes=v.votes_yes||[], no=v.votes_no||[];
-  if (yes.includes(ME.id)||no.includes(ME.id)){toast('Вы уже голосовали');return;}
-  if (!sb) return;
-  const upd = kind==='believe' ? {votes_yes:[...yes,ME.id]} : {votes_no:[...no,ME.id]};
-  const r=await dbq(sb.from('submissions').update(upd).eq('id',vid).select().single());
-  if (!r.error && r.data){
-    Object.assign(v, r.data);
-    const nNo=(v.votes_no||[]).length, nYes=(v.votes_yes||[]).length;
-    if (kind==='disbelieve' && nNo>=2 && nNo>nYes) toast('Отчёт отклонён');
-    else if (kind==='believe') toast('Голос учтён');
-  }
-  render();
-}
 
 async function addCommentToVerification(vid, text) {
   const txt=(text||'').trim();
@@ -2188,34 +2265,56 @@ function renderAuthorRow(v) {
     ${adminDel}
   </div>${archiveLink}`;
 }
+/* ================= ЛЕНТА: карточка поста с реакциями ================= */
+function reactionCountFor(v, emoji){
+  return (reactionsCache[v.id] || []).filter(r=>r.emoji === emoji).length;
+}
+function myReactionIdFor(v, emoji){
+  const r = (reactionsCache[v.id] || []).find(x=>x.user_id === ME.id && x.emoji === emoji);
+  return r ? r.id : null;
+}
+async function toggleReaction(vid, emoji){
+  if (!sb) { toast('База не подключена'); playSound('error'); return; }
+  const existingId = myReactionIdFor({id:vid}, emoji);
+  if (existingId){
+    const r = await dbq(sb.from('reactions').delete().eq('id', existingId));
+    if (!r.error){
+      reactionsCache[vid] = (reactionsCache[vid] || []).filter(x=>x.id !== existingId);
+      playSound('click');
+    }
+  } else {
+    const hadAny = (reactionsCache[vid] || []).some(x=>x.user_id === ME.id);
+    const r = await dbq(sb.from('reactions').insert({submission_id:vid, user_id:ME.id, emoji}).select().single());
+    if (!r.error && r.data){
+      reactionsCache[vid] = (reactionsCache[vid] || []).concat([r.data]);
+      playSound('click');
+      /* +5 XP за первую реакцию на пост друга */
+      const v = subsCache.find(x=>x.id === vid);
+      if (!hadAny && v && v.user_id !== ME.id){
+        await awardXP(5, true);
+        toast('+5 XP за реакцию на пост друга');
+      }
+    } else {
+      playSound('error');
+    }
+  }
+  render();
+}
 function renderVerificationCard(v, compact) {
   const isMe=v.user_id===ME.id;
-  const unresolved=v.status==='pending';
-  let statusHtml='';
-  if (unresolved) {
-    statusHtml=`<div class="verify-timer">⏳ На проверке (осталось ${verifyCountdown(v)})</div>
-      <div class="verify-hint">Если за 2 часа не будет возражений, баллы начислятся автоматически</div>
-      <div class="pts-pill" style="margin-top:4px;">Ожидает +${v.points} б.</div>`;
-  } else if (v.status==='approved') {
-    statusHtml=`<span class="result-badge ok">✅ Засчитано (+${v.points} б.)</span>`;
-  } else {
-    statusHtml=`<span class="result-badge fail">❌ Отклонено (0 б.)</span>`;
-  }
-  let votesHtml='';
-  if (unresolved && !isMe) {
-    votesHtml=`<div class="vote-row">
-      <button class="vote-btn vote-believe" onclick="voteOnVerification('${v.id}','believe')">✅ Верю (${(v.votes_yes||[]).length})</button>
-      <button class="vote-btn vote-disbelieve" onclick="voteOnVerification('${v.id}','disbelieve')">❌ Не верю (${(v.votes_no||[]).length})</button>
-    </div>`;
-  } else if (unresolved && isMe) {
-    votesHtml=`<div class="sub" style="margin-top:6px;">За свой отчёт голосовать нельзя</div>`;
-  }
+  const statusHtml=`<span class="result-badge ok">✅ Засчитано · +${v.points || 0} XP</span>`;
+  const fireN=reactionCountFor(v,'fire'), laughN=reactionCountFor(v,'laugh'), clapN=reactionCountFor(v,'clap');
+  const reactionsHtml=`<div class="vote-row">
+    <button class="vote-btn vote-believe" onclick="toggleReaction('${v.id}','fire')">🔥 ${fireN}</button>
+    <button class="vote-btn" onclick="toggleReaction('${v.id}','laugh')" style="border-color:var(--accent-2);color:var(--accent-2);">😂 ${laughN}</button>
+    <button class="vote-btn vote-disbelieve" onclick="toggleReaction('${v.id}','clap')" style="border-color:var(--accent);color:var(--accent);">👏 ${clapN}</button>
+  </div>`;
   return `<div class="item" style="flex-direction:column;align-items:flex-start;">
     ${renderAuthorRow(v)}
     <div style="font-weight:700;font-size:13px;width:100%;">${escapeHtml(v.title||'')}</div>
     ${mediaHtml(v)}
     <div style="margin-top:4px;">${statusHtml}</div>
-    ${votesHtml}
+    ${reactionsHtml}
     ${renderCommentsBlock(v)}
   </div>`;
 }
@@ -2463,7 +2562,26 @@ function renderHistory() {
 }
 
 /* ================= СЕГОДНЯ ================= */
+function renderBattlePass(){
+  const lvl=ME.level || levelFromXP(ME.xp || 0);
+  const lg=leagueFor(lvl);
+  const inLvl=ME.xp % XP_PER_LEVEL;
+  const lvlEl=document.getElementById('bpLvl');
+  const lgEl=document.getElementById('bpLeague');
+  const cEl=document.getElementById('bpCases');
+  const bEl=document.getElementById('bpBonus');
+  const barEl=document.getElementById('bpBarFill');
+  const txtEl=document.getElementById('bpXpText');
+  if (lvlEl) lvlEl.textContent='LVL '+lvl;
+  if (lgEl) lgEl.textContent=`${lg.i} ${lg.t}`;
+  if (cEl) cEl.textContent=ME.cases_count || 0;
+  if (bEl) bEl.textContent=ME.bonus_cases || 0;
+  if (barEl) barEl.style.width=Math.min(100, inLvl)+'%';
+  if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня · множитель огонька ×${streakMultiplier().toFixed(1)}`;
+}
 function renderToday() {
+  resetDailyTasks();
+  renderBattlePass();
   document.getElementById('scoreNum').textContent=ME.score;
   const rk=getRank(ME.score);
   document.getElementById('rankTag').textContent=`${rk.c.i} ${rk.c.t}`;
@@ -2494,20 +2612,16 @@ function renderToday() {
   let done=0;
   st.tasks.forEach((t,i)=>{
     if (t.d) done++;
-    const ver=subsCache.find(v=>v.user_id===ME.id && v.kind==='task' && v.title===t.t && v.status==='pending');
+    const isText=t.c==='Текст';
     const el=document.createElement('div');
-    el.className='item'+(t.d&&!ver?' done':'');
+    el.className='item'+(t.d?' done':'');
     let btnHtml;
-    if (t.d) btnHtml='<span class="pts-pill">Сдано</span>';
-    else if (paused) btnHtml=`<button class="btn btn-primary btn-sm" disabled>📷 Фото/видео</button>`;
-    else btnHtml=`<button class="btn btn-primary btn-sm" onclick="takeTask(${i})">📷 Фото/видео</button>`;
-    el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.t}</div><div class="sub">📸 ${t.h}</div><span class="pts-pill">+${t.p} б.</span></div>${btnHtml}`;
+    if (t.d) btnHtml='<span class="pts-pill">Сдано · +'+t.p+' XP</span>';
+    else if (paused) btnHtml=`<button class="btn btn-primary btn-sm" disabled>${isText?'✍️ Текст':'🎥 Снять'}</button>`;
+    else if (isText) btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTextTask(${i})">✍️ Написать</button>`;
+    else btnHtml=`<button class="btn btn-primary btn-sm" onclick="takeTask(${i})">🎥 Снять</button>`;
+    el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Видео'?'🎥 ':t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · множитель ×${streakMultiplier().toFixed(1)}</div><span class="pts-pill">+${t.p} XP</span></div>${btnHtml}`;
     list.appendChild(el);
-    if (ver) {
-      const wrap=document.createElement('div');
-      wrap.innerHTML=renderVerificationCard(ver, false);
-      list.appendChild(wrap.firstElementChild);
-    }
   });
   document.getElementById('progTxt').textContent=`${done} / ${st.tasks.length}`;
   const deedBtn=document.getElementById('deedBtn');
@@ -2598,17 +2712,22 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   let metaTitle='', metaPoints=0, kind='task', taskId=null;
   if (meta.m==='t'){
     const t=st.tasks[meta.i];
-    metaTitle=t?t.t:'Задача'; metaPoints=t?t.p:0; kind='task';
+    /* Мгновенный зачёт: XP задания × множитель огонька */
+    metaTitle=t?t.t:'Задача';
+    metaPoints=Math.round((t?t.p:0)*streakMultiplier());
+    kind='task';
   } else if (meta.m==='d'){
-    metaTitle='Подвиг: '+meta.t; metaPoints=meta.p; kind='deed';
+    metaTitle='Подвиг: '+meta.t;
+    metaPoints=Math.round((meta.p||0)*streakMultiplier());
+    kind='deed';
   } else if (meta.m==='mission'){
     metaTitle='Задание от '+meta.fromName+': '+meta.text; metaPoints=meta.reward; kind='mission'; taskId=meta.taskId;
   }
+  /* Любой отчёт засчитывается мгновенно и попадает в общую ленту */
   const r=await dbq(sb.from('submissions').insert({
     user_id:ME.id, user_name:myDisplayName(), title:metaTitle, points:metaPoints,
     media_url:mediaUrl, media_type:mediaType, duration_sec:durationSec,
-    kind:kind, task_id:taskId, status:'pending',
-    expires_at:new Date(Date.now()+VERIFY_MS).toISOString()
+    kind:kind, task_id:taskId, status:'approved'
   }).select().single());
   if (r.error || !r.data){
     toast('Не удалось сохранить отчёт');
@@ -2621,20 +2740,25 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     const t=st.tasks[meta.i];
     if (t) t.d=true;
     fireRegisterAction();
-    toast('Отправлено на проверку (2 часа)');
-    playSound('success');
+    toast(`Засчитано мгновенно: +${metaPoints} XP!`);
   } else if (meta.m==='d'){
-    toast('Подвиг отправлен на проверку');
-    playSound('success');
+    toast(`Подвиг засчитан: +${metaPoints} XP!`);
   } else if (meta.m==='mission'){
-    await dbq(sb.from('friend_tasks').update({status:'submitted', media_url:mediaUrl, media_type:mediaType, submission_id:v.id}).eq('id',meta.id));
+    await dbq(sb.from('friend_tasks').update({status:'done', media_url:mediaUrl, media_type:mediaType, submission_id:v.id}).eq('id',meta.id));
     await loadFriendTasks();
-    toast('Задание отправлено на проверку');
-    playSound('success');
+    toast('Задание от друга выполнено!');
   }
   pending=null;
   if (inputEl) inputEl.value='';
   save();
+  /* Начисление опыта и баллов */
+  await applyXP(metaPoints);
+  if (meta.m==='mission'){
+    await addPoints(meta.reward||0);
+    await awardXP(TASK_XP_FRIEND);
+  } else {
+    await addPoints(metaPoints);
+  }
   await loadSubmissions();
   render();
 }
@@ -2664,20 +2788,20 @@ function setDayType(t, el){
 }
 function renderCat(){
   const cc=document.getElementById('catChips'); cc.innerHTML='';
-  ['Все','Утро','День','Вечер'].forEach(c=>{
+  ['Все','Видео','Фото','Текст'].forEach(c=>{
     const b=document.createElement('div'); b.className='chip'+(aCat===c?' active':''); b.textContent=c;
     b.onclick=()=>{aCat=c;renderCat();}; cc.appendChild(b);
   });
   const q=document.getElementById('qSearch').value.toLowerCase();
   const cl=document.getElementById('catList'); cl.innerHTML='';
   let pot=10; CATS.forEach(x=>{if(st.tomSel.includes(x.id))pot+=x.p;});
-  document.getElementById('potPts').textContent=`План: ${pot} б.`;
+  document.getElementById('potPts').textContent=`План: ${pot} XP`;
   CATS.filter(x=>(aCat==='Все'||x.c===aCat)&&x.t.toLowerCase().includes(q)).forEach(x=>{
     const chk=st.tomSel.includes(x.id);
     const r=document.createElement('div'); r.className='item'; r.style.cursor='pointer';
     if (chk) r.style.border='1px solid var(--accent)';
     r.onclick=()=>{ st.tomSel=chk?st.tomSel.filter(k=>k!==x.id):[...st.tomSel,x.id]; save(); renderCat(); };
-    r.innerHTML=`<div style="flex:1;"><div class="item-title">${x.t}</div><div class="sub">📸 ${x.h}</div><span class="pts-pill">+${x.p} б.</span></div><input type="checkbox" ${chk?'checked':''} style="width:20px;height:20px;pointer-events:none;accent-color:var(--accent);">`;
+    r.innerHTML=`<div style="flex:1;"><div class="item-title">${x.c==='Видео'?'🎥 ':x.c==='Фото'?'📸 ':'✍️ '}${x.t}</div><div class="sub">${x.h}</div><span class="pts-pill">+${x.p} XP</span></div><input type="checkbox" ${chk?'checked':''} style="width:20px;height:20px;pointer-events:none;accent-color:var(--accent);">`;
     cl.appendChild(r);
   });
   document.getElementById('selCnt').textContent=st.tomSel.length;
@@ -2686,8 +2810,57 @@ function savePlan(){ st.tomWake=document.getElementById('tomTime').value||'06:00
 function applyToday(){
   st.tomWake=document.getElementById('tomTime').value||'06:00';
   st.wake=st.tomWake; st.mode=st.tomType; st.wClaim=false;
-  st.tasks=CATS.filter(x=>st.tomSel.includes(x.id)).map(x=>({id:x.id,t:x.t,h:x.h,p:x.p,d:false}));
+  st.tasks=CATS.filter(x=>st.tomSel.includes(x.id)).map(x=>({id:x.id,t:x.t,h:x.h,p:x.p,c:x.c,d:false}));
+  st.tasksDate=mskTodayKey();
   save(); render(); openScreen('today'); toast('План перенесён');
+}
+
+/* ================= ТЕКСТОВЫЕ ЗАДАНИЯ ================= */
+let pendingTextTask = null;
+function openTextTask(i){
+  if (fireIsPaused()){toast('Недоступно');return;}
+  const t=st.tasks[i];
+  if (!t) return;
+  pendingTextTask={i, t};
+  document.getElementById('textTaskTitle').textContent=t.t+' · +'+t.p+' XP (× множитель огонька)';
+  document.getElementById('textTaskInput').value='';
+  document.getElementById('textTaskModal').classList.add('open');
+}
+function closeTextTask(){
+  pendingTextTask=null;
+  document.getElementById('textTaskModal').classList.remove('open');
+}
+async function submitTextTask(){
+  if (!pendingTextTask) return;
+  const inp=document.getElementById('textTaskInput');
+  const txt=(inp.value||'').trim();
+  if (!txt){ toast('Напишите текст задания'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  const t=pendingTextTask.t;
+  const gained=Math.round((t.p||0)*streakMultiplier());
+  const r=await dbq(sb.from('submissions').insert({
+    user_id:ME.id, user_name:myDisplayName(),
+    title:t.t+': '+txt.slice(0,200),
+    points:gained, media_url:null, media_type:'text', duration_sec:0,
+    kind:'task', task_id:String(t.id), status:'approved'
+  }).select().single());
+  if (r.error || !r.data){
+    toast('Не удалось сохранить запись');
+    playSound('error');
+    return;
+  }
+  const task=st.tasks[pendingTextTask.i];
+  if (task) task.d=true;
+  fireRegisterAction();
+  pendingTextTask=null;
+  closeTextTask();
+  inp.value='';
+  save();
+  toast('Отправлено в ленту!');
+  await applyXP(gained);
+  await addPoints(gained);
+  await loadSubmissions();
+  render();
 }
 
 /* ================= ПРОВЕРКА (живая лента из submissions) ================= */
@@ -2704,12 +2877,13 @@ function renderCheckTab(){
   document.querySelectorAll('#checkScopeChips .chip').forEach(x=>{
     x.classList.toggle('active', x.dataset.scope===(st.checkScope||'all'));
   });
-  let list=subsCache.filter(v=>v.status==='pending' && v.user_id!==ME.id);
+  /* Общая лента: все отчёты (зачёт мгновенный) */
+  let list=subsCache.slice();
   if (st.checkScope==='friends') {
     list=list.filter(v=>isMyFriend(v.user_id));
   }
   if (!list.length) {
-    el.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Нет отчётов на проверке</div>';
+    el.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Лента пуста. Сдай первое задание!</div>';
     return;
   }
   list.forEach(v=>{
@@ -2719,80 +2893,62 @@ function renderCheckTab(){
   });
 }
 
-/* ================= РЕЙТИНГ (реальные баллы из profiles + submissions) ================= */
-async function loadRatingSubs(){
-  if (!sb) return;
-  const since=new Date(Date.now()-31*86400000).toISOString();
-  const r=await dbq(sb.from('submissions').select('user_id,points,created_at').eq('status','approved').gte('created_at',since).limit(1000));
-  ratingSubsCache=r.data||[];
-}
-function setRatingPeriod(p, el){
-  st.ratingPeriod=p;
-  document.querySelectorAll('#ratingPeriodChips .chip').forEach(x=>x.classList.remove('active'));
-  if (el) el.classList.add('active'); save(); renderRating();
-}
+/* ================= РЕЙТИНГ (сортировка по XP Баттл Пасса) ================= */
 function setRatingScope(s, el){
   st.ratingScope=s;
   document.querySelectorAll('#ratingScopeChips .chip').forEach(x=>x.classList.remove('active'));
   if (el) el.classList.add('active'); save(); renderRating();
 }
 function renderRating(){
-  document.querySelectorAll('#ratingPeriodChips .chip').forEach(x=>{
-    x.classList.toggle('active', x.dataset.period===(st.ratingPeriod||'day'));
-  });
   document.querySelectorAll('#ratingScopeChips .chip').forEach(x=>{
     x.classList.toggle('active', x.dataset.scope===(st.ratingScope||'friends'));
   });
-  const period=st.ratingPeriod||'day';
   const scope=st.ratingScope||'friends';
-  let sinceMs;
-  if (period==='day'){
-    const d=getMskDate();
-    sinceMs=Date.now()-(d.getHours()*3600+d.getMinutes()*60+d.getSeconds())*1000;
-  }
-  else if (period==='week') sinceMs=Date.now()-7*86400000;
-  else sinceMs=Date.now()-30*86400000;
-  const agg={};
-  ratingSubsCache.forEach(s=>{
-    if (new Date(s.created_at).getTime()>=sinceMs) agg[s.user_id]=(agg[s.user_id]||0)+(s.points||0);
-  });
   let pool;
   if (scope==='friends'){
-    pool=myFriendsCache.map(profileById).filter(Boolean).map(p=>({name:profileName(p), avatar_url:p.avatar_url, score:agg[p.id]||0, me:false}));
+    pool=myFriendsCache.map(profileById).filter(Boolean);
   } else {
-    pool=profilesCache.filter(p=>p.id!==ME.id).map(p=>({name:profileName(p), avatar_url:p.avatar_url, score:agg[p.id]||0, me:false}));
+    pool=profilesCache.filter(p=>p.id!==ME.id);
   }
-  pool.push({name:myDisplayName(), avatar_url:ME.avatar_url, score:agg[ME.id]||0, me:true});
-  const list=pool.sort((a,b)=>b.score-a.score);
+  pool=pool.map(p=>({name:profileName(p), avatar_url:p.avatar_url, xp:p.xp||0, lvl:p.level||levelFromXP(p.xp||0), me:false}));
+  pool.push({name:myDisplayName(), avatar_url:ME.avatar_url, xp:ME.xp||0, lvl:ME.level||levelFromXP(ME.xp||0), me:true});
+  const list=pool.sort((a,b)=>b.xp-a.xp);
   const idx=list.findIndex(x=>x.me);
   const hintEl=document.getElementById('ratingHint');
   if (hintEl) {
-    if (fireIsPaused()) hintEl.textContent='Вы на выходном';
-    else if (idx===0) hintEl.textContent='Вы лидируете!';
-    else hintEl.textContent=`До 1 места не хватает ${list[0].score-list[idx].score+1} б.`;
+    if (idx===0) hintEl.textContent='Вы лидируете по опыту!';
+    else hintEl.textContent=`До 1 места не хватает ${list[0].xp-list[idx].xp+1} XP`;
   }
   const pod=document.getElementById('podium'); pod.innerHTML='';
   [1,0,2].forEach(i=>{
     const p=list[i]; if (!p) return;
     const pl=i+1;
+    const lg=leagueFor(p.lvl);
     const d=document.createElement('div'); d.className=`pod pod-${pl}`;
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`:escapeHtml(p.name[0]);
-    d.innerHTML=`<div class="pod-av">${av}</div><div style="font-size:12px;font-weight:700;margin-bottom:4px;">${pl===1?'👑 ':''}${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">#${pl}</div><div style="font-weight:800;font-size:15px;">${p.score} б.</div></div>`;
+    d.innerHTML=`<div class="pod-av">${av}</div><div style="font-size:12px;font-weight:700;margin-bottom:4px;">${pl===1?'👑 ':''}${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="pod-box"><div class="sub">LVL ${p.lvl} · ${lg.i} ${lg.t}</div><div style="font-weight:800;font-size:15px;">${p.xp} XP</div></div>`;
     pod.appendChild(d);
   });
   const lb=document.getElementById('lbList'); lb.innerHTML='';
   list.forEach((p,i)=>{
     if (i<3) return;
+    const lg=leagueFor(p.lvl);
     const d=document.createElement('div'); d.className='friend-row';
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(p.name[0]);
-    d.innerHTML=`<div class="friend-av">${av}</div><div class="friend-info"><div class="friend-name">${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="friend-tag">#${i+1}</div></div><div class="friend-go">${p.score} б.</div>`;
+    d.innerHTML=`<div class="friend-av">${av}</div><div class="friend-info"><div class="friend-name">${escapeHtml(p.name)}${p.me?' (вы)':''}</div><div class="friend-tag">LVL ${p.lvl} · ${lg.i} ${lg.t}</div></div><div class="friend-go">${p.xp} XP</div>`;
     lb.appendChild(d);
   });
   const tb=document.getElementById('tiersBox'); tb.innerHTML='';
-  const cur=getRank(ME.score).c;
-  RANKS.forEach(r=>{
-    const d=document.createElement('div'); d.className='tier-card'+(r.t===cur.t?' on':'');
-    d.innerHTML=`<div style="font-size:14px;font-weight:700;">${r.i} ${r.t}</div><div class="sub">${r.min}+ б.</div>`;
+  const curLvl=ME.level||levelFromXP(ME.xp||0);
+  const BP_LEAGUES=[
+    {min:1,t:'Новичок',i:'🪵'},{min:10,t:'Бронза',i:'🥉'},{min:25,t:'Серебро',i:'🥈'},
+    {min:40,t:'Золото',i:'🥇'},{min:60,t:'Алмаз',i:'💎'},{min:80,t:'Титан',i:'🔥'},{min:100,t:'Легенда TikiDon',i:'👑'}
+  ];
+  BP_LEAGUES.forEach((r,ri)=>{
+    const next=BP_LEAGUES[ri+1]?BP_LEAGUES[ri+1].min:Infinity;
+    const on=curLvl>=r.min && curLvl<next;
+    const d=document.createElement('div'); d.className='tier-card'+(on?' on':'');
+    d.innerHTML=`<div style="font-size:14px;font-weight:700;">${r.i} ${r.t}</div><div class="sub">LVL ${r.min}+</div>`;
     tb.appendChild(d);
   });
 }
@@ -2838,6 +2994,10 @@ async function createMission(){
   if (!targetId){toast('Выбери друга');return;}
   if (!text){toast('Опиши задание');return;}
   if (ME.score < missionPick.reward){toast('Недостаточно баллов');return;}
+  /* Максимум 2 активных задания от одного игрока в день */
+  const dayStart=parseKey(mskTodayKey()).getTime();
+  const createdToday=(tasksCache.mine||[]).filter(t=>t.status!=='done' && new Date(t.created_at).getTime()>=dayStart).length;
+  if (createdToday>=2){ toast('Максимум 2 активных задания в день'); playSound('error'); return; }
   const target=profileById(targetId);
   const r=await dbq(sb.from('friend_tasks').insert({
     from_id:ME.id, from_name:myDisplayName(), to_id:targetId, to_name:target?profileName(target):'Друг',
@@ -3012,12 +3172,11 @@ function startPolling(){
   }, 4000);
   /* Общие данные: каждые 20 секунд */
   setInterval(async ()=>{
-    await Promise.all([loadProfiles(), loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks(), loadRatingSubs()]);
+    await Promise.all([loadProfiles(), loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks()]);
     render();
   }, 20000);
-  /* Презумпция честности и возврат баллов: каждые 30 секунд */
+  /* Возврат баллов за просроченные задания: каждые 30 секунд */
   setInterval(async ()=>{
-    await resolveExpiredSubmissions();
     await resolveExpiredTasks();
   }, 30000);
   /* Supabase Realtime (если включён) */
@@ -3057,13 +3216,12 @@ render();
     /* Авторизация: Telegram-пользователь или demo_user в браузере */
     await dbq(sb.from('profiles').upsert({id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url}, {onConflict:'id'}));
     await loadProfiles();
-    await Promise.all([loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks(), loadRatingSubs(), loadChatPreviews()]);
+    await Promise.all([loadFriends(), loadSubmissions(), loadDuels(), loadFriendTasks(), loadChatPreviews()]);
     if (IS_ADMIN) await loadAdminFeedback();
     dbReady=true;
     render();
     startPolling();
-    /* Догоняем истёкшие проверки и задания */
-    await resolveExpiredSubmissions();
+    /* Догоняем истёкшие задания друзей */
     await resolveExpiredTasks();
   } catch(e){ dbErr(e); }
 })();
