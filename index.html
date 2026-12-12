@@ -2522,21 +2522,21 @@ const IS_ADMIN = ADMIN_IDS.includes(String(ME && ME.id));
 
 /* Системные задания от разработчика: 3 категории по 5 ежедневных заданий */
 const CATS = [
-  {id:1,  c:'Видео', t:'Сними 10-секундный кружок своей обстановки', h:'Видео ≤15 сек',  p:50},
-  {id:2,  c:'Видео', t:'20 отжиманий или приседаний на камеру',      h:'Видео ≤15 сек',  p:50},
-  {id:3,  c:'Видео', t:'Покажи вид из окна прямо сейчас',            h:'Видео ≤15 сек',  p:50},
-  {id:4,  c:'Видео', t:'Видео-привет в ленту друзей',                h:'Видео ≤15 сек',  p:50},
-  {id:5,  c:'Видео', t:'Твой тренировочный или рабочий вайб',       h:'Видео ≤15 сек',  p:50},
-  {id:6,  c:'Фото',  t:'Фото твоего завтрака/ужина',                 h:'Фото',           p:35},
-  {id:7,  c:'Фото',  t:'Что сейчас на рабочем столе',                h:'Фото',           p:35},
-  {id:8,  c:'Фото',  t:'Селфи дня без фильтров',                     h:'Фото',           p:35},
-  {id:9,  c:'Фото',  t:'Фото с прогулки / улицы',                    h:'Фото',           p:35},
-  {id:10, c:'Фото',  t:'Книга, игра или экран прямо сейчас',         h:'Фото',           p:35},
-  {id:11, c:'Текст', t:'Главная цель на сегодня',                    h:'Запиши текстом', p:20},
-  {id:12, c:'Текст', t:'Итог дня в двух предложениях',               h:'Запиши текстом', p:20},
-  {id:13, c:'Текст', t:'За что ты сегодня красавчик',                h:'Запиши текстом', p:20},
-  {id:14, c:'Текст', t:'Мысль или совет для друзей',                 h:'Запиши текстом', p:20},
-  {id:15, c:'Текст', t:'План на завтра',                             h:'Запиши текстом', p:20}
+  {id:1,  c:'Видео', type:'video', t:'Сними 10-секундный кружок своей обстановки', h:'Видео ≤15 сек',  p:50},
+  {id:2,  c:'Видео', type:'video', t:'20 отжиманий или приседаний на камеру',      h:'Видео ≤15 сек',  p:50},
+  {id:3,  c:'Видео', type:'video', t:'Покажи вид из окна прямо сейчас',            h:'Видео ≤15 сек',  p:50},
+  {id:4,  c:'Видео', type:'video', t:'Видео-привет в ленту друзей',                h:'Видео ≤15 сек',  p:50},
+  {id:5,  c:'Видео', type:'video', t:'Твой тренировочный или рабочий вайб',       h:'Видео ≤15 сек',  p:50},
+  {id:6,  c:'Фото',  type:'photo', t:'Фото твоего завтрака/ужина',                 h:'Фото',           p:35},
+  {id:7,  c:'Фото',  type:'photo', t:'Что сейчас на рабочем столе',                h:'Фото',           p:35},
+  {id:8,  c:'Фото',  type:'photo', t:'Селфи дня без фильтров',                     h:'Фото',           p:35},
+  {id:9,  c:'Фото',  type:'photo', t:'Фото с прогулки / улицы',                    h:'Фото',           p:35},
+  {id:10, c:'Фото',  type:'photo', t:'Книга, игра или экран прямо сейчас',         h:'Фото',           p:35},
+  {id:11, c:'Текст', type:'text',  t:'Главная цель на сегодня',                    h:'Запиши текстом', p:20},
+  {id:12, c:'Текст', type:'text',  t:'Итог дня в двух предложениях',               h:'Запиши текстом', p:20},
+  {id:13, c:'Текст', type:'text',  t:'За что ты сегодня красавчик',                h:'Запиши текстом', p:20},
+  {id:14, c:'Текст', type:'text',  t:'Мысль или совет для друзей',                 h:'Запиши текстом', p:20},
+  {id:15, c:'Текст', type:'text',  t:'План на завтра',                             h:'Запиши текстом', p:20}
 ];
 const TASK_XP_FRIEND = 15; /* базовый XP за задание от друга (награду выбирает отправитель: 25/50/100) */
 
@@ -2562,7 +2562,7 @@ const HISTORY_DAYS = 30;
 
 /* ================= СОСТОЯНИЕ (локальная часть) ================= */
 function defaultTasks() {
-  return CATS.map(x => ({id:x.id, t:x.t, h:x.h, p:x.p, d:false}));
+  return CATS.map(x => ({id:x.id, t:x.t, h:x.h, p:x.p, c:x.c, type:x.type, d:false}));
 }
 
 /* Смена суток: ежедневные задания обновляются каждый день */
@@ -2615,7 +2615,7 @@ function mergeState(saved) {
   {
     const existing = {};
     (Array.isArray(base.tasks)?base.tasks:[]).forEach(t => { existing[t.t] = t; });
-    base.tasks = CATS.map(x => existing[x.t] ? { ...existing[x.t], id:x.id, h:x.h, p:x.p } : {id:x.id, t:x.t, h:x.h, p:x.p, d:false});
+    base.tasks = CATS.map(x => existing[x.t] ? { ...existing[x.t], id:x.id, h:x.h, p:x.p, c:x.c, type:x.type } : {id:x.id, t:x.t, h:x.h, p:x.p, c:x.c, type:x.type, d:false});
   }
   if (!Array.isArray(base.tomSel)) base.tomSel = CATS.map(x=>x.id);
   base.tomSel = base.tomSel.filter(id=>CATS.some(x=>x.id===id));
@@ -3653,15 +3653,16 @@ function renderTasks() {
   let done=0;
   st.tasks.forEach((t,i)=>{
     if (t.d) done++;
-    const isVideo=t.c==='Видео', isPhoto=t.c==='Фото', isText=t.c==='Текст';
+    const taskType=t.type || (t.c==='Видео'?'video':t.c==='Фото'?'photo':'text');
+    const btnLabel = taskType==='video' ? 'Снять' : taskType==='photo' ? 'Фото' : 'Написать';
     const el=document.createElement('div');
     el.className='item'+(t.d?' done':'');
     let btnHtml;
     if (t.d) btnHtml='<span class="pts-pill">Сдано · +'+t.p+' XP</span>';
-    else if (paused) btnHtml=`<button class="btn btn-primary btn-sm" disabled>${isVideo?'🎥 Снять':isPhoto?'📸 Фото':'✍️ Написать'}</button>`;
-    else if (isVideo) btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'video')">🎥 Снять</button>`;
-    else if (isPhoto) btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'photo')">📸 Фото</button>`;
-    else btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTextTask(${i})">✍️ Написать</button>`;
+    else if (paused) btnHtml=`<button class="btn btn-primary btn-sm" disabled>${btnLabel}</button>`;
+    else if (taskType==='video') btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'video')">Снять</button>`;
+    else if (taskType==='photo') btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTaskMedia(${i},'photo')">Фото</button>`;
+    else btnHtml=`<button class="btn btn-primary btn-sm" onclick="openTextTask(${i})">Написать</button>`;
     el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Видео'?'🎥 ':t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · множитель ×${streakMultiplier().toFixed(1)}</div><span class="pts-pill">+${t.p} XP</span></div>${btnHtml}`;
     list.appendChild(el);
   });
@@ -3919,7 +3920,7 @@ function savePlan(){ st.tomWake=document.getElementById('tomTime').value||'06:00
 function applyToday(){
   st.tomWake=document.getElementById('tomTime').value||'06:00';
   st.wake=st.tomWake; st.mode=st.tomType; st.wClaim=false;
-  st.tasks=CATS.filter(x=>st.tomSel.includes(x.id)).map(x=>({id:x.id,t:x.t,h:x.h,p:x.p,c:x.c,d:false}));
+  st.tasks=CATS.filter(x=>st.tomSel.includes(x.id)).map(x=>({id:x.id,t:x.t,h:x.h,p:x.p,c:x.c,type:x.type,d:false}));
   st.tasksDate=mskTodayKey();
   save(); render(); openScreen('today'); toast('План перенесён');
 }
