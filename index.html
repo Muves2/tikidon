@@ -491,6 +491,42 @@
   .pc-stat { flex:1; padding:10px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); text-align:center; font-size:12px; font-weight:700; }
   .pc-stat small { display:block; font-size:10px; color:var(--muted); font-weight:600; margin-top:2px; }
   .clickable-av, .clickable-nick { cursor:pointer; }
+
+  /* ================= ТЕКСТОВЫЕ ПОСТЫ ================= */
+  .text-post { width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-top:6px; }
+  .text-post-label { font-size:11px; color:var(--accent); font-weight:700; margin-bottom:6px; }
+  .text-post-body { font-size:14px; line-height:1.5; color:var(--text); white-space:pre-wrap; word-break:break-word; }
+
+  /* ================= ИГРА «ТРИ В РЯД» ================= */
+  .m-hud { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .m-hud b { color:var(--text); }
+  .m-grid { position:relative; display:grid; grid-template-columns:repeat(7,1fr); gap:4px; touch-action:none; }
+  .m-cell { aspect-ratio:1; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; user-select:none; }
+  .m-cell.sel { border-color:var(--accent); box-shadow:0 0 8px rgba(255,214,0,.5); }
+  .m-cell.pop { animation:mPop .22s ease; }
+  @keyframes mPop { 0%{transform:scale(1);} 50%{transform:scale(1.25);} 100%{transform:scale(1);} }
+  .m-overlay { position:absolute; inset:0; background:rgba(0,0,0,.85); border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; font-weight:800; z-index:3; padding:10px; }
+
+  /* ================= БАШНЯ (PvP) ================= */
+  .tower-race { display:flex; align-items:center; justify-content:space-around; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:10px; margin-bottom:10px; text-align:center; }
+  .tower-vs { font-size:20px; }
+  .tower-floors { display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+  .tower-floor { padding:9px 12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); font-size:13px; font-weight:600; opacity:.5; }
+  .tower-floor.done { opacity:1; border-color:var(--accent); background:rgba(255,214,0,.08); }
+  .tower-floor.current { opacity:1; border-color:var(--accent-2); }
+  .t-ch { background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; }
+  .t-title { font-weight:800; margin-bottom:4px; }
+  .t-count { font-size:22px; font-weight:800; margin:8px 0; }
+  .t-bar { position:relative; height:26px; border-radius:99px; background:var(--surface); border:1px solid var(--border); margin:12px 0; overflow:hidden; }
+  .t-zone { position:absolute; top:0; bottom:0; background:rgba(46,204,113,.35); border-left:1px solid #2ecc71; border-right:1px solid #2ecc71; }
+  .t-runner { position:absolute; top:2px; bottom:2px; width:8px; margin-left:-4px; border-radius:4px; background:var(--accent); box-shadow:0 0 8px var(--accent); }
+  .t-mem { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+  .t-mem-tile { aspect-ratio:1; border-radius:12px; background:var(--surface); border:1px solid var(--border); cursor:pointer; }
+  .t-mem-tile.lit { background:var(--accent); box-shadow:0 0 12px var(--accent); }
+  .t-react { height:110px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; cursor:pointer; margin-top:10px; user-select:none; }
+  .t-react.idle { background:var(--surface-2); border:1px solid var(--border); color:var(--muted); }
+  .t-react.go { background:#2ecc71; color:#fff; animation:tGo .3s ease; }
+  @keyframes tGo { from{transform:scale(.96);} to{transform:scale(1);} }
   .bp-cases b { color: var(--text); }
   .bp-bar { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
   .bp-bar-fill {
@@ -553,33 +589,18 @@
       </div>
     </div>
 
+    <div class="quick-top">
+      <button class="quick-top-btn" onclick="openMatchGame()">
+        <span style="font-size:16px;">🎮</span> Три в ряд
+      </button>
+      <button class="quick-top-btn" onclick="openTower()">
+        <span style="font-size:16px;">🏰</span> Башня (Дуэль)
+      </button>
+    </div>
+
     <div id="activeDuelBox"></div>
 
-    <button class="btn btn-duel" style="margin-bottom:14px;" onclick="openDuelPickFriend()">⚔️ Бросить вызов другу</button>
-
-    <div class="wake-bar" id="wakeBar">
-      <div>
-        <div style="font-size:14px; font-weight:700;"><span class="wake-dot"></span>Подъём <span id="wakeVal">06:00</span> <span class="sub">• <span id="modeVal">Рабочий</span></span></div>
-        <div class="sub" id="wakeMsg">Проверка окна...</div>
-      </div>
-      <div style="text-align:right;">
-        <button class="btn btn-primary btn-sm" id="wakeBtn" onclick="claimWake()">Я встал +10</button>
-      </div>
-    </div>
-
-    <div class="glass">
-      <div class="row" style="margin-bottom:12px;">
-        <div class="title">Задачи на сегодня</div>
-        <span class="sub" id="progTxt">0 / 0</span>
-      </div>
-      <div id="todayList"></div>
-      <button class="btn btn-indigo" id="deedBtn" style="margin-top:8px;" onclick="openDeeds()">⚡ + Внезапный подвиг (до +150 XP)</button>
-    </div>
-
-    <div class="glass">
-      <div class="title" style="margin-bottom:10px;">Мои фото/видео-отчёты</div>
-      <div id="myFeed"></div>
-    </div>
+    <button class="btn btn-duel" style="margin-bottom:14px;" onclick="openDuelPickFriend()">⚔️ Бросить вызов другу (XP-дуэль)</button>
   </div>
 
   <!-- 2. ПЛАН НА ЗАВТРА -->
@@ -620,10 +641,11 @@
         <div class="title">🔥 Лента</div>
       </div>
       <div class="chips" id="checkScopeChips">
-        <div class="chip active" data-scope="all" onclick="setCheckScope('all',this)">Все пользователи</div>
-        <div class="chip" data-scope="friends" onclick="setCheckScope('friends',this)">Только друзья</div>
+        <div class="chip" data-scope="friends" onclick="setCheckScope('friends',this)">Друзья</div>
+        <div class="chip" data-scope="mine" onclick="setCheckScope('mine',this)">Мои</div>
+        <div class="chip active" data-scope="all" onclick="setCheckScope('all',this)">Все</div>
       </div>
-      <div class="sub" style="margin-bottom:12px;">Общая лента отчётов. Ставь 🔥😂👏 и комментируй: +5 XP за первую реакцию на пост друга.</div>
+      <div class="sub" style="margin-bottom:12px;">Единая лента: фото, видео и текстовые посты. Ставь 🔥😂👏 и комментируй: +5 XP за первую реакцию на пост друга.</div>
       <div id="checkFeedAll"></div>
     </div>
   </div>
@@ -650,6 +672,26 @@
   <!-- 5. ЗАДАНИЕ ДРУГУ -->
   <div id="s-mission" class="screen">
     <div class="brand">TikiDon</div>
+
+    <div class="wake-bar" id="wakeBar">
+      <div>
+        <div style="font-size:14px; font-weight:700;"><span class="wake-dot"></span>Подъём <span id="wakeVal">06:00</span> <span class="sub">• <span id="modeVal">Рабочий</span></span></div>
+        <div class="sub" id="wakeMsg">Проверка окна...</div>
+      </div>
+      <div style="text-align:right;">
+        <button class="btn btn-primary btn-sm" id="wakeBtn" onclick="claimWake()">Я встал +10</button>
+      </div>
+    </div>
+
+    <div class="glass">
+      <div class="row" style="margin-bottom:12px;">
+        <div class="title">📋 Задачи на сегодня</div>
+        <span class="sub" id="progTxt">0 / 0</span>
+      </div>
+      <div id="todayList"></div>
+      <button class="btn btn-indigo" id="deedBtn" style="margin-top:8px;" onclick="openDeeds()">⚡ + Внезапный подвиг (до +150 XP)</button>
+    </div>
+
     <div class="glass">
       <div class="title" style="margin-bottom:10px;">🎯 Создать задание другу</div>
       <div class="sub" style="margin-bottom:8px;">Друг:</div>
@@ -819,6 +861,43 @@
       <button class="btn btn-ghost btn-sm" onclick="closePlayerCard()">✕</button>
     </div>
     <div id="playerCardBody"></div>
+  </div>
+</div>
+
+<div id="matchModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title">🎮 Три в ряд</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeMatchGame()">✕</button>
+    </div>
+    <div class="m-hud"><span>Очки: <b id="mScore">0</b></span><span>Ходы: <b id="mMoves">25</b></span><span>Рекорд: <b id="mBest">0</b></span></div>
+    <div class="m-grid" id="mGrid"></div>
+    <div class="m-overlay" id="mOverlay" style="display:none;"></div>
+    <button class="btn btn-ghost" style="margin-top:10px;" onclick="closeMatchGame()">Закрыть</button>
+  </div>
+</div>
+
+<div id="towerPickModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title">🏰 Битва за Башню — вызов</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeTowerPick()">✕</button>
+    </div>
+    <div class="sub" style="margin-bottom:10px;">Гонка на 5 этажей: скоростной тап, тайминг, память, реакция и финальный спринт. Кто первым покорит Башню — получит +120 XP и +1 Бонус-кейс.</div>
+    <div class="sub" style="margin-bottom:4px;">Друг:</div>
+    <select id="towerFriendSelect"></select>
+    <button class="btn btn-mission" style="margin-top:12px;" onclick="sendTowerInvite()">⚔️ Отправить вызов</button>
+  </div>
+</div>
+
+<div id="towerModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:10px;">
+      <div class="title">🏰 Битва за Башню (5 этажей)</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeTower()">✕</button>
+    </div>
+    <div id="towerRace"></div>
+    <div id="towerChallenge"></div>
   </div>
 </div>
 
@@ -1074,6 +1153,9 @@
      created_at timestamptz not null default now(),
      ends_at timestamptz
    );
+   -- Для «Битвы за Башню» (duel_type: 'tower') в существующей таблице duels:
+   -- alter table duels add column if not exists duel_type text;
+   -- alter table duels add column if not exists title text;
    create table if not exists friend_tasks (
      id uuid primary key default gen_random_uuid(),
      from_id text not null,
@@ -1934,6 +2016,469 @@ function openPlayerCard(uid){
   document.getElementById('playerModal').classList.add('open');
 }
 function closePlayerCard(){ document.getElementById('playerModal').classList.remove('open'); }
+
+/* ================= ИГРА «ТРИ В РЯД» (соло, 7×7) ================= */
+const M_ICONS=['🔥','⚡','💎','👑','🚀','🍀'];
+const M_SIZE=7, M_MAX_MOVES=25;
+let mBoard=[], mScore=0, mMoves=0, mSel=null, mBusy=false, mOver=false, mSession=0, mTouch=null;
+function mNewBoard(){
+  mBoard=Array.from({length:M_SIZE},()=>Array.from({length:M_SIZE},()=>Math.floor(Math.random()*M_ICONS.length)));
+  let guard=0;
+  while (mFindMatches().size && guard++<300){
+    mFindMatches().forEach(k=>{ const p=k.split(','); mBoard[Number(p[0])][Number(p[1])]=Math.floor(Math.random()*M_ICONS.length); });
+  }
+}
+function mFindMatches(){
+  const found=new Set();
+  for (let r=0;r<M_SIZE;r++){
+    let run=1;
+    for (let c=1;c<=M_SIZE;c++){
+      const same=c<M_SIZE && mBoard[r][c]===mBoard[r][c-1];
+      if (same) run++;
+      else { if (run>=3) for (let k=c-run;k<c;k++) found.add(r+','+k); run=1; }
+    }
+  }
+  for (let c=0;c<M_SIZE;c++){
+    let run=1;
+    for (let r=1;r<=M_SIZE;r++){
+      const same=r<M_SIZE && mBoard[r][c]===mBoard[r-1][c];
+      if (same) run++;
+      else { if (run>=3) for (let k=r-run;k<r;k++) found.add(k+','+c); run=1; }
+    }
+  }
+  return found;
+}
+function mRender(){
+  const g=document.getElementById('mGrid');
+  if (!g) return;
+  g.innerHTML=mBoard.map((row,r)=>row.map((v,c)=>`<div class="m-cell${mSel&&mSel[0]===r&&mSel[1]===c?' sel':''}" data-r="${r}" data-c="${c}" onclick="mTap(${r},${c})">${M_ICONS[v]}</div>`).join('')).join('');
+  document.getElementById('mScore').textContent=mScore;
+  document.getElementById('mMoves').textContent=mMoves;
+  document.getElementById('mBest').textContent=Math.max(st.matchBest||0, mScore);
+}
+function mTap(r,c){
+  if (mBusy||mOver) return;
+  if (!mSel){ mSel=[r,c]; playSound('click'); mRender(); return; }
+  const sr=mSel[0], sc=mSel[1];
+  if (sr===r&&sc===c){ mSel=null; mRender(); return; }
+  if (Math.abs(sr-r)+Math.abs(sc-c)===1){ mSwapAttempt(sr,sc,r,c); return; }
+  mSel=[r,c]; playSound('click'); mRender();
+}
+function mSwapAttempt(sr,sc,r,c){
+  mSel=null;
+  mSwap(sr,sc,r,c);
+  if (!mFindMatches().size){
+    mSwap(sr,sc,r,c);
+    playSound('error');
+    mRender();
+    return;
+  }
+  mMoves--;
+  mRender();
+  mResolve(1);
+}
+function mSwap(r1,c1,r2,c2){ const t=mBoard[r1][c1]; mBoard[r1][c1]=mBoard[r2][c2]; mBoard[r2][c2]=t; }
+function mPopAndRefill(matches){
+  matches.forEach(k=>{ const p=k.split(','); mBoard[Number(p[0])][Number(p[1])]=-1; });
+  for (let c=0;c<M_SIZE;c++){
+    const col=[];
+    for (let r=M_SIZE-1;r>=0;r--) if (mBoard[r][c]>=0) col.push(mBoard[r][c]);
+    for (let r=M_SIZE-1;r>=0;r--) mBoard[r][c]=col.length?col.shift():Math.floor(Math.random()*M_ICONS.length);
+  }
+}
+function mResolve(combo){
+  if (mOver) return;
+  const sid=mSession;
+  const matches=mFindMatches();
+  if (!matches.size){
+    mBusy=false;
+    if (mMoves<=0) mFinish();
+    return;
+  }
+  mBusy=true;
+  if (combo>1) playSound('fire'); else playSound('success');
+  mScore+=matches.size*10*combo;
+  matches.forEach(k=>{
+    const p=k.split(',');
+    const cell=document.querySelector(`.m-cell[data-r="${p[0]}"][data-c="${p[1]}"]`);
+    if (cell) cell.classList.add('pop');
+  });
+  setTimeout(()=>{
+    if (sid!==mSession || mOver) return;
+    mPopAndRefill(matches);
+    mRender();
+    mResolve(combo+1);
+  }, 230);
+}
+function mFinish(){
+  mOver=true;
+  const prev=st.matchBest||0;
+  const isNew=mScore>prev;
+  st.matchBest=Math.max(prev,mScore);
+  save();
+  const baseXP=Math.floor(mScore/100)*10;
+  playSound('fire');
+  (async ()=>{
+    let gained=0;
+    if (baseXP>0) gained=await awardXP(baseXP);
+    const ov=document.getElementById('mOverlay');
+    if (ov){
+      ov.style.display='flex';
+      ov.innerHTML=`<div style="font-size:24px;">${isNew?'🏆 Новый рекорд!':'🎮 Партия окончена'}</div>
+        <div>Очки: <b>${mScore}</b></div>
+        <div class="sub">Личный рекорд: ${st.matchBest}</div>
+        ${gained>0?`<div style="color:var(--accent);">+${gained} XP (×огонёк и бустер)</div>`:'<div class="sub">Набери 100 очков = +10 XP</div>'}
+        <button class="btn btn-primary" style="margin-top:8px;" onclick="openMatchGame()">Играть снова</button>`;
+    }
+    renderBattlePass();
+  })();
+}
+function mTS(e){
+  const cell=e.target && e.target.closest ? e.target.closest('.m-cell') : null;
+  if (!cell) return;
+  mTouch={r:Number(cell.dataset.r), c:Number(cell.dataset.c), x:e.touches[0].clientX, y:e.touches[0].clientY};
+}
+function mTE(e){
+  if (!mTouch || mBusy || mOver) return;
+  const t=e.changedTouches[0];
+  const dx=t.clientX-mTouch.x, dy=t.clientY-mTouch.y;
+  const r=mTouch.r, c=mTouch.c;
+  mTouch=null;
+  if (Math.max(Math.abs(dx),Math.abs(dy))<24) return;
+  let nr=r, nc=c;
+  if (Math.abs(dx)>Math.abs(dy)) nc+=dx>0?1:-1; else nr+=dy>0?1:-1;
+  if (nr<0||nr>=M_SIZE||nc<0||nc>=M_SIZE) return;
+  mSwapAttempt(r,c,nr,nc);
+}
+function openMatchGame(){
+  playSound('click');
+  mSession++;
+  mNewBoard();
+  mScore=0; mMoves=M_MAX_MOVES; mSel=null; mBusy=false; mOver=false; mTouch=null;
+  const ov=document.getElementById('mOverlay');
+  if (ov) ov.style.display='none';
+  const g=document.getElementById('mGrid');
+  if (g){ g.ontouchstart=mTS; g.ontouchend=mTE; }
+  document.getElementById('matchModal').classList.add('open');
+  mRender();
+}
+function closeMatchGame(){
+  mOver=true;
+  document.getElementById('matchModal').classList.remove('open');
+}
+
+/* ================= БАШНЯ (PvP-дуэль, 5 этажей) ================= */
+const TOWER_FLOORS=5;
+let towerDuel=null, towerTimer=null, towerRAF=null, towerIv=null, towerTo=null, towerMountKey='';
+function stopTowerMinigame(){
+  if (towerRAF){ cancelAnimationFrame(towerRAF); towerRAF=null; }
+  if (towerIv){ clearInterval(towerIv); towerIv=null; }
+  if (towerTo){ clearTimeout(towerTo); towerTo=null; }
+}
+function openTower(){
+  playSound('click');
+  const a=duelsCache.active;
+  if (a && a.duel_type==='tower'){ openTowerDuel(); return; }
+  if (a){ toast('Уже идёт XP-дуэль — сначала заверши её'); playSound('error'); return; }
+  const f=(duelsCache.finished && duelsCache.finished.duel_type==='tower' && !st.dismissedDuels[duelsCache.finished.id]) ? duelsCache.finished : null;
+  if (f){ openTowerDuel(); return; }
+  renderTowerPick();
+  document.getElementById('towerPickModal').classList.add('open');
+}
+function closeTowerPick(){ document.getElementById('towerPickModal').classList.remove('open'); }
+function renderTowerPick(){
+  const sel=document.getElementById('towerFriendSelect');
+  if (!sel) return;
+  const prev=sel.value;
+  sel.innerHTML='';
+  profilesCache.filter(p=>p.id!==ME.id).forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id;
+    o.textContent=`${profileName(p)}${p.username?' (@'+p.username+')':''}`;
+    sel.appendChild(o);
+  });
+  if (prev && profilesCache.some(p=>p.id===prev)) sel.value=prev;
+}
+async function sendTowerInvite(){
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  const sel=document.getElementById('towerFriendSelect');
+  const targetId=sel && sel.value;
+  if (!targetId){ toast('Выбери друга'); playSound('error'); return; }
+  const target=profileById(targetId);
+  const r=await dbq(sb.from('duels').insert({
+    challenger_id:ME.id, challenger_name:myDisplayName(),
+    opponent_id:targetId, opponent_name:target?profileName(target):'Друг',
+    days:7, status:'pending', challenger_score:0, opponent_score:0,
+    duel_type:'tower', title:'Битва за Башню (5 этажей)'
+  }));
+  if (r.error){ toast('Не удалось создать вызов'); playSound('error'); return; }
+  closeTowerPick();
+  toast(`Вызов на Башню отправлен ${target?profileName(target):'другу'}`);
+  playSound('fire');
+  await loadDuels(); render();
+}
+function openTowerDuel(){
+  const a=duelsCache.active;
+  const f=(duelsCache.finished && !st.dismissedDuels[duelsCache.finished.id]) ? duelsCache.finished : null;
+  const d=(a && a.duel_type==='tower') ? a : ((f && f.duel_type==='tower') ? f : null);
+  if (!d){ toast('Нет активной дуэли на Башне'); playSound('error'); return; }
+  playSound('click');
+  towerDuel=d;
+  towerMountKey='';
+  document.getElementById('towerModal').classList.add('open');
+  renderTower();
+  if (towerTimer) clearInterval(towerTimer);
+  towerTimer=setInterval(async ()=>{
+    if (!towerDuel || !document.getElementById('towerModal').classList.contains('open')) return;
+    await loadDuels();
+    const na=duelsCache.active, nf=duelsCache.finished;
+    const cur=(na && na.duel_type==='tower') ? na : ((nf && nf.duel_type==='tower') ? nf : null);
+    if (cur && cur.id===towerDuel.id){ towerDuel=cur; renderTower(); }
+  }, 4000);
+}
+function closeTower(){
+  towerDuel=null; towerMountKey='';
+  if (towerTimer){ clearInterval(towerTimer); towerTimer=null; }
+  stopTowerMinigame();
+  document.getElementById('towerModal').classList.remove('open');
+  render();
+}
+function towerScores(d){
+  const iAmCh=d.challenger_id===ME.id;
+  return {
+    my: Number(iAmCh?(d.challenger_score||0):(d.opponent_score||0)),
+    opp: Number(iAmCh?(d.opponent_score||0):(d.challenger_score||0)),
+    oppName: iAmCh?(d.opponent_name||'Соперник'):(d.challenger_name||'Соперник'),
+    myKey: iAmCh?'challenger_score':'opponent_score'
+  };
+}
+function renderTower(){
+  if (!towerDuel) return;
+  const d=towerDuel;
+  const race=document.getElementById('towerRace');
+  const chBox=document.getElementById('towerChallenge');
+  if (!race) return;
+  const s=towerScores(d);
+  const over=d.status==='finished'||d.status==='surrendered';
+  if (over){
+    stopTowerMinigame();
+    if (chBox) chBox.innerHTML='';
+    const won=d.status==='surrendered' ? s.my>s.opp : s.my>=s.opp;
+    race.innerHTML=`
+      <div class="tower-race"><div class="tower-side"><div class="sub">Ты</div><b>${s.my}/${TOWER_FLOORS}</b></div><div class="tower-vs">⚔️</div><div class="tower-side"><div class="sub">${escapeHtml(s.oppName)}</div><b>${s.opp}/${TOWER_FLOORS}</b></div></div>
+      <div class="rl-result">${won?'🏆 Ты первым покорил Башню! +120 XP и +1 Бонус-кейс':'😔 Соперник покорил Башню первым. В следующий раз повезёт!'}</div>`;
+    return;
+  }
+  let floors='';
+  for (let i=TOWER_FLOORS;i>=1;i--){
+    floors+=`<div class="tower-floor ${i<=s.my?'done':''} ${i===s.my+1?'current':''}"><span>${['🚪','🪜','🪟','🗼','👑'][i-1]}</span> Этаж ${i}${i===s.my+1?' — твой ход!':''}</div>`;
+  }
+  race.innerHTML=`
+    <div class="tower-race"><div class="tower-side"><div class="sub">Ты</div><b>${s.my}/${TOWER_FLOORS}</b></div><div class="tower-vs">⚔️</div><div class="tower-side"><div class="sub">${escapeHtml(s.oppName)}</div><b>${s.opp}/${TOWER_FLOORS}</b></div></div>
+    <div class="tower-floors">${floors}</div>`;
+  if (chBox){
+    const key=d.id+':'+(s.my+1);
+    if (towerMountKey!==key || !chBox.firstElementChild){
+      towerMountKey=key;
+      mountTowerFloor(s.my+1);
+    }
+  }
+}
+function towerChallengeShell(title, sub, inner){
+  return `<div class="t-ch"><div class="t-title">${title}</div><div class="sub">${sub}</div>${inner}</div>`;
+}
+function mountTowerFloor(n){
+  const box=document.getElementById('towerChallenge');
+  if (!box) return;
+  stopTowerMinigame();
+  box.innerHTML='';
+  if (n===1) towerTap(box, 1, 25, 8);
+  else if (n===2) towerTiming(box);
+  else if (n===3) towerMemory(box);
+  else if (n===4) towerReaction(box);
+  else towerTap(box, 5, 40, 10);
+}
+function towerFloorDone(n){
+  stopTowerMinigame();
+  const d=towerDuel;
+  if (!d || d.status==='finished'){ renderTower(); return; }
+  playSound('success');
+  const s=towerScores(d);
+  const ns=Math.min(TOWER_FLOORS, s.my+1);
+  d[s.myKey]=ns;
+  if (sb) dbq(sb.from('duels').update({[s.myKey]:ns}).eq('id',d.id));
+  if (ns>=TOWER_FLOORS){ towerVictory(); return; }
+  toast(`🏰 Этаж ${n} пройден!`);
+  renderTower();
+}
+async function towerVictory(){
+  const d=towerDuel;
+  if (!d || d.status==='finished'){ renderTower(); return; }
+  await dbq(sb.from('duels').update({status:'finished'}).eq('id',d.id));
+  d.status='finished';
+  await applyXP(120);
+  ME.bonus_cases=(ME.bonus_cases||0)+1;
+  if (sb) dbq(sb.from('profiles').update({bonus_cases:ME.bonus_cases}).eq('id',ME.id));
+  save(); renderBattlePass();
+  playSound('fire');
+  toast('🏆 Башня покорена! +120 XP и +1 Бонус-кейс');
+  renderTower(); render();
+}
+/* Этаж 1 и 5: скоростной тап */
+function towerTap(box, floor, goal, secs){
+  let count=0, left=secs;
+  const draw=(msg)=>{
+    box.innerHTML=towerChallengeShell(`Этаж ${floor}: ${floor===5?'Финальный спринт 🦑':'Скоростной тап ⚡'}`, `Нажми ${goal} раз за ${secs} сек`, `
+      <div class="t-count">${count}/${goal}</div>
+      <div class="sub">${msg||`Осталось: ${left} сек`}</div>
+      <button class="btn btn-primary" id="tTapBtn" style="width:100%;padding:24px;font-size:20px;margin-top:10px;">🖱️ ТАП!</button>`);
+    document.getElementById('tTapBtn').onclick=()=>{
+      if (!towerIv){
+        towerIv=setInterval(()=>{
+          left--;
+          const m=box.querySelector('.sub');
+          if (m) m.textContent=`Осталось: ${left} сек`;
+          if (left<=0){
+            clearInterval(towerIv); towerIv=null;
+            playSound('error');
+            count=0; left=secs;
+            draw('Время вышло! Попробуй снова');
+          }
+        }, 1000);
+      }
+      count++;
+      playSound('click');
+      const cEl=box.querySelector('.t-count');
+      if (cEl) cEl.textContent=`${count}/${goal}`;
+      if (count>=goal){
+        clearInterval(towerIv); towerIv=null;
+        towerFloorDone(floor);
+      }
+    };
+  };
+  draw('Первое нажатие запустит таймер');
+}
+/* Этаж 2: тайминг */
+function towerTiming(box){
+  let ok=0, pos=0, dir=1, zoneStart=0.4, zoneW=0.2, last=0;
+  function draw(msg){
+    box.innerHTML=towerChallengeShell('Этаж 2: Тайминг 🎯', 'Останови бегунок в зелёной зоне — 3 раза', `
+      <div class="t-bar"><div class="t-zone" id="tZone"></div><div class="t-runner" id="tRun"></div></div>
+      <div class="t-count">${ok}/3</div>
+      <div class="sub">${msg||''}</div>
+      <button class="btn btn-primary" style="width:100%;margin-top:10px;" id="tStopBtn">🛑 Стоп</button>`);
+    document.getElementById('tZone').style.left=(zoneStart*100)+'%';
+    document.getElementById('tZone').style.width=(zoneW*100)+'%';
+    document.getElementById('tStopBtn').onclick=stop;
+  }
+  function loop(ts){
+    if (!last) last=ts;
+    const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+    pos+=dir*dt*0.9;
+    if (pos>1){ pos=1; dir=-1; }
+    if (pos<0){ pos=0; dir=1; }
+    const r=document.getElementById('tRun');
+    if (r) r.style.left=(pos*100)+'%';
+    towerRAF=requestAnimationFrame(loop);
+  }
+  function stop(){
+    if (pos>=zoneStart && pos<=zoneStart+zoneW){
+      ok++;
+      playSound('success');
+      if (ok>=3){ towerFloorDone(2); return; }
+      zoneStart=0.15+Math.random()*0.6;
+      zoneW=0.13+Math.random()*0.08;
+      last=0;
+      draw('Есть! Следующий заход');
+    } else {
+      playSound('error');
+      last=0;
+      draw('Мимо! Попробуй ещё');
+    }
+  }
+  draw('Жми «Стоп» в зелёной зоне');
+  towerRAF=requestAnimationFrame(loop);
+}
+/* Этаж 3: память */
+function towerMemory(box){
+  const seq=[];
+  for (let i=0;i<5;i++){
+    let v;
+    do { v=Math.floor(Math.random()*9); } while (v===seq[seq.length-1]);
+    seq.push(v);
+  }
+  let playing=true, idx=0;
+  function draw(msg){
+    box.innerHTML=towerChallengeShell('Этаж 3: Память 🧠', 'Повтори последовательность из 5 плиток', `
+      <div class="sub" id="tMemMsg">${msg}</div>
+      <div class="t-mem">${Array.from({length:9},(_,i)=>`<div class="t-mem-tile" data-i="${i}"></div>`).join('')}</div>`);
+    box.querySelectorAll('.t-mem-tile').forEach(t=>{
+      t.onclick=()=>tap(Number(t.dataset.i));
+    });
+  }
+  function light(i, dur){
+    const t=box.querySelector(`.t-mem-tile[data-i="${i}"]`);
+    if (!t) return;
+    t.classList.add('lit');
+    playSound('click');
+    setTimeout(()=>t.classList.remove('lit'), dur);
+  }
+  function playback(fail){
+    playing=true; idx=0;
+    draw(fail?'Неверно! Смотри снова...':'Смотри внимательно...');
+    seq.forEach((v,k)=>setTimeout(()=>{ if (towerDuel) light(v,400); }, 600+k*550));
+    setTimeout(()=>{
+      if (!towerDuel) return;
+      playing=false;
+      const m=document.getElementById('tMemMsg');
+      if (m) m.textContent='Твой ход: повтори последовательность';
+    }, 600+seq.length*550);
+  }
+  function tap(i){
+    if (playing) return;
+    light(i,200);
+    if (seq[idx]===i){
+      idx++;
+      if (idx>=seq.length) towerFloorDone(3);
+    } else {
+      playSound('error');
+      playback(true);
+    }
+  }
+  playback(false);
+}
+/* Этаж 4: реакция */
+function towerReaction(box){
+  let armed=false, t0=0;
+  function draw(state,msg){
+    box.innerHTML=towerChallengeShell('Этаж 4: Реакция ⚡', 'Нажми на поле, как только оно станет зелёным (< 0.45 сек)', `
+      <div class="t-react ${state}" id="tReact">${msg}</div>`);
+    const r=document.getElementById('tReact');
+    r.onclick=()=>{
+      if (!armed) return;
+      const dt=(Date.now()-t0)/1000;
+      armed=false;
+      if (dt<0.45){ towerFloorDone(4); }
+      else {
+        playSound('error');
+        draw('idle',`Медленно: ${dt.toFixed(2)} сек. Готовься...`);
+        arm();
+      }
+    };
+  }
+  function arm(){
+    if (towerTo) clearTimeout(towerTo);
+    towerTo=setTimeout(()=>{
+      if (!towerDuel) return;
+      armed=true; t0=Date.now();
+      playSound('message');
+      const r=document.getElementById('tReact');
+      if (r){ r.classList.remove('idle'); r.classList.add('go'); r.textContent='ЖМИ!'; }
+    }, 800+Math.random()*2200);
+  }
+  draw('idle','Готовься...');
+  arm();
+}
 /* Списание XP (например, восстановление огонька) с пересчётом уровня */
 async function spendXP(amount){
   amount = Math.max(0, Math.round(amount || 0));
@@ -2018,6 +2563,7 @@ const DEFAULT_STATE = {
   inv: { owned:[], frame:null, nick:null, shelf:[] },
   shieldUntil: 0,
   boosterUntil: 0,
+  matchBest: 0,
   ratingScope: 'friends',
   checkScope: 'all',
   readAt: {},
@@ -2397,7 +2943,7 @@ async function loadDuels(){
   const rows = r.data || [];
   duelsCache.pending = rows.find(d=>d.status==='pending' && d.opponent_id===ME.id) || null;
   duelsCache.active = rows.find(d=>d.status==='active') || null;
-  duelsCache.finished = rows.find(d=>d.status==='surrendered') || null;
+  duelsCache.finished = rows.find(d=>d.status==='surrendered' || d.status==='finished') || null;
 }
 function openDuelPickFriend(){
   duelPick.friend=null; duelPick.days=null;
@@ -2499,7 +3045,7 @@ function renderIncomingDuel(){
   box.innerHTML=`
     <div class="incoming-card">
       <div class="incoming-title">⚔️ Входящий вызов</div>
-      <div class="incoming-sub"><b>${escapeHtml(d.challenger_name||'Игрок')}</b> бросает вызов на ${d.days} дн.</div>
+      <div class="incoming-sub"><b>${escapeHtml(d.challenger_name||'Игрок')}</b> ${d.duel_type==='tower'?'вызывает на Битву за Башню (5 этажей) 🏰':`бросает вызов на ${d.days} дн.`}</div>
       <div class="incoming-actions">
         <button class="btn btn-primary" onclick="acceptDuel()">Принять</button>
         <button class="btn btn-ghost" onclick="declineDuel()">Отклонить</button>
@@ -2517,6 +3063,20 @@ function renderActiveDuel(){
   let duel=null, iAmChallenger=true;
   if (a){ duel=a; iAmChallenger=a.challenger_id===ME.id; }
   else { duel=f; iAmChallenger=duel.challenger_id===ME.id; }
+  /* Дуэль-башня отображается отдельным виджетом */
+  if (duel.duel_type==='tower'){
+    const s=towerScores(duel);
+    const over=!a || duel.status==='finished' || duel.status==='surrendered';
+    const won=duel.status==='surrendered' ? !iAmChallenger : s.my>=s.opp;
+    box.innerHTML=`
+      <div class="duel-widget">
+        <div class="duel-head"><div class="duel-head-title">🏰 Битва за Башню</div><div class="duel-head-timer">${over?(won?'🏆 Победа!':'😔 Поражение'):'Идёт гонка'}</div></div>
+        <div class="duel-status ${(!over&&s.my>=s.opp)||over&&won?'lead':'behind'}">Ты: ${s.my}/${TOWER_FLOORS} · ${escapeHtml(s.oppName)}: ${s.opp}/${TOWER_FLOORS}</div>
+        <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="openTowerDuel()">🏰 ${over?'Смотреть итог':'Открыть башню'}</button>
+      </div>
+    `;
+    return;
+  }
   const my=iAmChallenger?(duel.challenger_score||0):(duel.opponent_score||0);
   const opp=iAmChallenger?(duel.opponent_score||0):(duel.challenger_score||0);
   const oppName=iAmChallenger?(duel.opponent_name||'Соперник'):(duel.challenger_name||'Соперник');
@@ -2625,6 +3185,14 @@ function sendComment(vid) {
   inp.value='';
 }
 
+/* Стильная карточка текстового поста (без битой картинки) */
+function textPostHtml(v){
+  const raw=String(v.title||'');
+  const i=raw.indexOf(': ');
+  const label=i>-1?raw.slice(0,i):'Запись';
+  const body=i>-1?raw.slice(i+2):raw;
+  return `<div class="text-post"><div class="text-post-label">📝 ${escapeHtml(label)}</div><div class="text-post-body">${escapeHtml(body)}</div></div>`;
+}
 function mediaHtml(v) {
   const url=v.media_url;
   if (!url) return '';
@@ -2748,10 +3316,11 @@ function renderVerificationCard(v, compact) {
     <button class="vote-btn" onclick="toggleReaction('${v.id}','laugh')" style="border-color:var(--accent-2);color:var(--accent-2);">😂 ${laughN}</button>
     <button class="vote-btn vote-disbelieve" onclick="toggleReaction('${v.id}','clap')" style="border-color:var(--accent);color:var(--accent);">👏 ${clapN}</button>
   </div>`;
+  const isText=v.media_type==='text';
   return `<div class="item" style="flex-direction:column;align-items:flex-start;">
     ${renderAuthorRow(v)}
-    <div style="font-weight:700;font-size:13px;width:100%;">${escapeHtml(v.title||'')}</div>
-    ${mediaHtml(v)}
+    ${isText?'':`<div style="font-weight:700;font-size:13px;width:100%;">${escapeHtml(v.title||'')}</div>`}
+    ${isText?textPostHtml(v):mediaHtml(v)}
     <div style="margin-top:4px;">${statusHtml}</div>
     ${reactionsHtml}
     ${renderCommentsBlock(v)}
@@ -3044,11 +3613,19 @@ function renderBattlePass(){
     meNick.textContent=myDisplayName();
   }
 }
+/* Главный хаб: профиль, огонёк, игры, дуэли */
 function renderToday() {
   resetDailyTasks();
   renderBattlePass();
+  renderIncomingDuel();
+  renderActiveDuel();
+}
+/* Вкладка «Задание»: задачи на сегодня (видео/фото/текст) */
+function renderTasks() {
+  const list=document.getElementById('todayList');
+  if (!list) return;
   const paused=fireIsPaused();
-  const list=document.getElementById('todayList'); list.innerHTML='';
+  list.innerHTML='';
   let done=0;
   st.tasks.forEach((t,i)=>{
     if (t.d) done++;
@@ -3063,28 +3640,14 @@ function renderToday() {
     el.innerHTML=`<div style="flex:1;"><div class="item-title">${t.c==='Видео'?'🎥 ':t.c==='Фото'?'📸 ':'✍️ '}${t.t}</div><div class="sub">${t.h} · множитель ×${streakMultiplier().toFixed(1)}</div><span class="pts-pill">+${t.p} XP</span></div>${btnHtml}`;
     list.appendChild(el);
   });
-  document.getElementById('progTxt').textContent=`${done} / ${st.tasks.length}`;
+  const prog=document.getElementById('progTxt');
+  if (prog) prog.textContent=`${done} / ${st.tasks.length}`;
   const deedBtn=document.getElementById('deedBtn');
   if (deedBtn) {
     deedBtn.disabled=paused;
     deedBtn.style.opacity=paused?'0.4':'';
     deedBtn.textContent=paused?'⚡ Недоступно в выходной':'⚡ + Внезапный подвиг (до +150 XP)';
   }
-  const mf=document.getElementById('myFeed'); mf.innerHTML='';
-  const mySubs=subsCache.filter(v=>v.user_id===ME.id);
-  if (!mySubs.length) mf.innerHTML='<div class="sub">Здесь появятся ваши отчёты</div>';
-  mySubs.filter(v=>v.status==='pending').forEach(v=>{
-    const d=document.createElement('div');
-    d.innerHTML=renderVerificationCard(v, false);
-    mf.appendChild(d.firstElementChild);
-  });
-  mySubs.filter(v=>v.status!=='pending').forEach(v=>{
-    const d=document.createElement('div');
-    d.innerHTML=renderVerificationCard(v, true);
-    mf.appendChild(d.firstElementChild);
-  });
-  renderIncomingDuel();
-  renderActiveDuel();
 }
 
 /* ================= ЗАГРУЗКА МЕДИА В SUPABASE STORAGE ================= */
@@ -3310,10 +3873,12 @@ function renderCheckTab(){
   document.querySelectorAll('#checkScopeChips .chip').forEach(x=>{
     x.classList.toggle('active', x.dataset.scope===(st.checkScope||'all'));
   });
-  /* Общая лента: все отчёты (зачёт мгновенный) */
+  /* Единая лента: друзья / мои / все */
   let list=subsCache.slice();
   if (st.checkScope==='friends') {
     list=list.filter(v=>isMyFriend(v.user_id));
+  } else if (st.checkScope==='mine') {
+    list=list.filter(v=>v.user_id===ME.id);
   }
   if (!list.length) {
     el.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Лента пуста. Сдай первое задание!</div>';
@@ -3574,6 +4139,7 @@ function render(){
   renderFire();
   checkWake();
   renderToday();
+  renderTasks();
   renderCat();
   renderCheckTab();
   renderRating();
