@@ -807,7 +807,10 @@
       <div class="glass">
         <div class="stage-league">
           <div class="stage-league-title" id="stageLeagueTitle">🪵 Новичок · Стол #1</div>
-          <button class="stage-next" onclick="changeTable()" title="Пересесть за другой стол">🔄 Сменить стол</button>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="stage-next" onclick="openQuickStageModal()" title="Быстрый выход на Сцену" style="border-color:var(--accent);color:var(--accent);">⚡ На Сцену в 1 клик</button>
+            <button class="stage-next" onclick="changeTable()" title="Пересесть за другой стол">🔄 Сменить стол</button>
+          </div>
         </div>
         <div class="sub" id="stageLeagueXp">0 / 100 XP · LVL 1</div>
         <div class="stage-progress">
@@ -916,6 +919,20 @@
 </div>
 
 <!-- МОДАЛКИ -->
+<!-- ⚡ Быстрый выход на Сцену: провокация для новичков в 1 клик -->
+<div id="quickStageModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title">⚡ Быстрый выход на Сцену</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeQuickStageModal()">✕</button>
+    </div>
+    <div class="sub" style="margin-bottom:10px;">Выбери вариант — и твой пост мгновенно появится на Сцене стола!</div>
+    <div class="sub" style="margin:8px 0 6px;font-weight:700;color:var(--text);">💬 Выйти со статусом в 1 тап:</div>
+    <div id="quickStatusList"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="quickStagePhoto()">📷 Выложить фото из галереи</button>
+  </div>
+</div>
+
 <div id="textTaskModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:8px;">
@@ -3000,6 +3017,11 @@ let dbReady = false;
 let profilesCache = [];
 let myFriendsCache = [];
 let subsCache = [];
+/* Отдельный кэш постов Общей Сцены: только посты живых участников текущего стола */
+let stageSubsCache = [];
+/* ID реальных онлайн-игроков текущего стола (та же Лига, тот же current_table_num,
+   без ботов, last_seen свежее 5 минут, всегда включая String(me.id)) */
+let activeSeatUserIds = [];
 let commentsCache = {};
 let tasksCache = { incoming:[], mine:[] };
 let chatCache = {};
@@ -3285,6 +3307,25 @@ async function loadSubmissions(){
   if (!sb) return;
   const r=await dbq(sb.from('submissions').select('*').order('created_at',{ascending:false}).limit(120));
   subsCache=r.data||[];
+  /* Загрузка постов для Общей Сцены: жёсткий фильтр по живым участникам текущего стола.
+     В SQL-запрос добавлен .in('user_id', activeSeatUserIds) — посты оффлайн-игроков
+     (заходили вчера или раньше) не загружаются на Сцену вообще, они остаются
+     только в личном Архиве автора. */
+  try {
+    activeSeatUserIds=liveTablePlayerIds();
+    if (activeSeatUserIds.length){
+      const sr=await dbq(sb.from('submissions').select('*')
+        .eq('status','approved')
+        .eq('show_on_stage',true)
+        .eq('room_key','global_'+sceneLeagueInfo().t)
+        .in('user_id',activeSeatUserIds)
+        .order('created_at',{ascending:false})
+        .limit(120));
+      stageSubsCache=(sr.data||[]).filter(p=>activeSeatUserIds.includes(String(p.user_id)));
+    } else {
+      stageSubsCache=[];
+    }
+  } catch(e){ stageSubsCache=[]; }
   const ids=subsCache.map(v=>v.id);
   if (ids.length){
     const c=await dbq(sb.from('comments').select('*').in('submission_id',ids).order('created_at',{ascending:true}));
@@ -3992,6 +4033,11 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   } else if (meta.m==='mission'){
     /* Платный заказ от подписчика: +10 XP исполнителю */
     metaTitle='Заказ от '+meta.fromName+': '+meta.text; metaPoints=10; kind='mission'; taskId=meta.taskId;
+  } else if (meta.m==='quick'){
+    /* ⚡ Быстрый выход на Сцену: фото из галереи в 1 клик */
+    metaTitle='⚡ Быстрый выход: фото со Сцены';
+    metaPoints=0;
+    kind='task';
   }
   /* Любой отчёт засчитывается мгновенно и попадает в общую ленту (show_on_stage=true — занимает слот на Сцене).
      Строгая локация: на Общей Сцене (active_friend_table_id === null) room_key = 'global_<Лига>',
@@ -4022,6 +4068,9 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
   } else if (meta.m==='mission'){
     await dbq(sb.from('friend_tasks').update({status:'done', media_url:mediaUrl, media_type:mediaType, submission_id:v.id}).eq('id',meta.id));
     await loadFriendTasks();
+  } else if (meta.m==='quick'){
+    playSound('fire');
+    toast('⚡ Фото опубликовано! Ты на Сцене!');
   }
   pending=null;
   if (inputEl) inputEl.value='';
@@ -4107,6 +4156,72 @@ async function submitTextTask(){
   render();
 }
 
+/* ================= ⚡ БЫСТРЫЙ ВЫХОД НА СЦЕНУ (1 клик для новичков) ================= */
+const QUICK_STATUS_OPTIONS=[
+  'Оцените мою аву от 1 до 10 👀',
+  'Кто за этим столом не спит по ночам? 🌙',
+  'Хочу в ТОП стола, поддержите огоньком 🔥',
+  'Поболтаем в чате? Пишите 👇'
+];
+function openQuickStageModal(){
+  if (fireIsPaused()){ toast('Недоступно'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  playSound('click');
+  renderQuickStatusList();
+  document.getElementById('quickStageModal').classList.add('open');
+}
+function closeQuickStageModal(){
+  document.getElementById('quickStageModal').classList.remove('open');
+}
+function renderQuickStatusList(){
+  const box=document.getElementById('quickStatusList');
+  if (!box) return;
+  box.innerHTML=QUICK_STATUS_OPTIONS.map(s=>{
+    const safe=s.replace(/'/g,"\\'");
+    return `<button class="btn btn-ghost" style="width:100%;text-align:left;margin-bottom:6px;" onclick="quickPublishStatus('${safe}')">${escapeHtml(s)}</button>`;
+  }).join('');
+}
+/* Мгновенная публикация статуса на текущую Общую Сцену:
+   submissions с room_key = 'global_' + currentLeague, show_on_stage = true, status = 'approved' */
+async function quickPublishStatus(text){
+  const txt=String(text||'').trim();
+  if (!txt) return;
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  if (fireIsPaused()){ toast('Недоступно'); return; }
+  playSound('click');
+  const r=await dbq(sb.from('submissions').insert({
+    user_id:ME.id, user_name:myDisplayName(),
+    title:txt,
+    points:0, media_url:null, media_type:'text', duration_sec:0,
+    kind:'task', task_id:null, status:'approved', show_on_stage:true,
+    room_key:myPostRoomKey()
+  }).select().single());
+  if (r.error || !r.data){
+    toast('Не удалось опубликовать статус');
+    playSound('error');
+    return;
+  }
+  /* Анти-флуд Сцены: новый пост занимает слот, старые уходят в Архив */
+  await dbq(sb.from('submissions').update({show_on_stage:false}).eq('user_id',String(ME.id)).eq('show_on_stage',true).neq('id',r.data.id));
+  incrementDailyStreak();
+  closeQuickStageModal();
+  playSound('fire');
+  toast('⚡ Статус опубликован! Ты на Сцене!');
+  await loadSubmissions();
+  /* Свежий пост — первым в очереди (индекс 0) + перезапуск таймера: игрок сразу видит себя */
+  if (sceneMode==='global') promoteMyFreshPost(r.data.id);
+  render();
+}
+/* 📷 Быстрое фото: сразу открывает выбор фото с мгновенной публикацией на Сцену */
+function quickStagePhoto(){
+  if (fireIsPaused()){ toast('Недоступно'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  playSound('click');
+  closeQuickStageModal();
+  pending={m:'quick'};
+  document.getElementById('cam').click();
+}
+
 /* ================= СЦЕНА (Живой Стол Лиги) ================= */
 const BOT_NAMES=['Тайлер','Мия','Рекс','Луна','Джокер','Ася','Брут','Ника','Гоша','Вега'];
 const BOT_AVATARS=['🤖','🦁','🐼','🦊','🐨','🐯','🦉','🐙','🐸','🦄'];
@@ -4144,7 +4259,8 @@ function isProfileBanned(uid){
   return !!(p && p.is_banned);
 }
 /* Живые участники ТЕКУЩЕГО стола Общей Сцены: та же Лига, тот же current_table_num,
-   только реальные игроки (без ботов), last_seen свежее 5 минут; я — всегда в списке */
+   только реальные игроки (без ботов), last_seen свежее 5 минут; я — всегда в списке.
+   Результат сохраняется в глобальный массив activeSeatUserIds. */
 function liveTablePlayerIds(){
   const tnum=sceneTableNum();
   const leagueName=sceneLeagueInfo().t;
@@ -4164,6 +4280,7 @@ function liveTablePlayerIds(){
     .map(p=>String(p.id));
   const myId=String(ME.id);
   if (!ids.includes(myId)) ids.push(myId);
+  activeSeatUserIds=ids;
   return ids;
 }
 function buildStageList(){
@@ -4171,10 +4288,13 @@ function buildStageList(){
   const liveIds=liveTablePlayerIds();
   if (adminTableView && adminTableView.mode==='participant' && !liveIds.includes(String(ME.id))) liveIds.push(String(ME.id));
   const now=Date.now();
-  /* Строгая изоляция Общей Сцены: строго room_key === 'global_<моя Лига>',
-     посты игроков других столов и оффлайн-игроков не выводятся никогда,
-     а игроки за «Столом друзей» (active_friend_table_id) здесь не активны */
-  const pool=subsCache.filter(v=>
+  /* Строгая изоляция Общей Сцены: посты берутся ТОЛЬКО из stageSubsCache — выборки,
+     загруженной из submissions с фильтром .in('user_id', activeSeatUserIds).
+     Дополнительно дублируем жёсткий фильтр в JS. Посты игроков других столов,
+     оффлайн-игроков (заходили вчера или раньше) и сидящих за «Столом друзей»
+     не выводятся никогда. */
+  const pool=(stageSubsCache||[]).filter(v=>
+    activeSeatUserIds.includes(String(v.user_id)) &&
     liveIds.includes(String(v.user_id)) &&
     v.status==='approved' &&
     v.show_on_stage===true &&
@@ -4597,13 +4717,48 @@ async function loadTableChat(){
   if (lbl) lbl.textContent=roomDisplayName();
   renderTableChat();
 }
+/* ================= 🎙 ВЕДУЩИЙ СТОЛА (авто-ледокол для молчунов) ================= */
+const HOST_ICEBREAKERS=[
+  'Привет, новички! Напишите в чат, из какого вы города 👇',
+  'Во сколько сегодня проснулись? Пишите цифру в чат!',
+  'Ставьте 🔥 на выступления сверху, чтобы поднять игроков в Лиге!',
+  'Кто уже выполнил сегодняшнее задание? Похвастайтесь в чате 💬'
+];
+/* Вопрос-провокация: случайный, но стабильный в рамках дня и комнаты (без мигания при перерисовках) */
+function hostIcebreakerFor(seed){
+  const s=String(seed||'')+'_'+new Date().toDateString();
+  let h=0;
+  for (let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  return HOST_ICEBREAKERS[h%HOST_ICEBREAKERS.length];
+}
+/* Показываем Ведущего, если в чате стола ещё нет сообщений
+   или последнее сообщение было больше 5 минут назад */
+function tableHostMessage(){
+  if (!sb) return null;
+  const room=currentRoomKey();
+  if (!room) return null;
+  if (!tableChatMessages.length) return hostIcebreakerFor(room);
+  const last=tableChatMessages[tableChatMessages.length-1];
+  const t=last && last.created_at ? new Date(last.created_at).getTime() : 0;
+  if (!t || (Date.now()-t)>5*60*1000) return hostIcebreakerFor(room+'_'+(last?last.id:''));
+  return null;
+}
 function renderTableChat(){
   const list=document.getElementById('tcList');
   if (!list) return;
+  /* 🎙 Ведущий стола: авто-ледокол, если чат пуст или последнее сообщение старше 5 минут */
+  const hostMsg=tableHostMessage();
+  const hostHtml=hostMsg?`<div class="tc-msg" style="border:1px solid var(--accent);border-radius:12px;background:var(--surface-2);margin-bottom:6px;">
+    <div class="tc-av">🎙</div>
+    <div class="tc-body">
+      <div class="tc-name" style="color:var(--accent);">📌 Ведущий стола</div>
+      <div class="tc-text">🎙 Ведущий: ${escapeHtml(hostMsg)}</div>
+    </div>
+  </div>`:'';
   if (!tableChatMessages.length){
-    list.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Чат пока пуст — напиши первым!</div>';
+    list.innerHTML=hostHtml+'<div class="sub" style="text-align:center;padding:10px;">Чат пока пуст — напиши первым!</div>';
   } else {
-    list.innerHTML=tableChatMessages.map(m=>{
+    list.innerHTML=hostHtml+tableChatMessages.map(m=>{
       const mine=String(m.user_id)===String(ME.id);
       const av=m.user_avatar?`<img src="${m.user_avatar}" alt="">`:escapeHtml((m.user_name||'И')[0]);
       const del=IS_ADMIN?`<button class="tc-del" title="Удалить сообщение" onclick="delTableChatMsg('${m.id}')">🗑</button>`:'';
@@ -4792,6 +4947,7 @@ function renderStageCard(){
       : '🎤 Сцена свободна! Выполни любое задание или нажми «🔄 Сменить стол», чтобы найти компанию';
     box.innerHTML=`<div class="glass" style="text-align:center;padding:20px;">
       <div class="sub" style="font-size:15px;line-height:1.5;">${emptyTxt}</div>
+      ${sceneMode==='global'?`<button class="btn btn-primary" style="margin-top:12px;" onclick="openQuickStageModal()">⚡ На Сцену в 1 клик</button>`:''}
     </div>`;
     const rr0=document.getElementById('stageReactRow');
     if (rr0) rr0.innerHTML='';
@@ -5711,6 +5867,8 @@ function finishTour(){
   toast('🎓 Обучение завершено! Удачи на Сцене!');
   playSound('success');
   render();
+  /* 🎁 Приветственный кейс: показываем сразу после закрытия инструкции */
+  maybeShowWelcomeCaseNotice();
 }
 function hideTour(){
   tourIdx=-1;
@@ -5861,15 +6019,33 @@ async function payReferralBonus(refId){
     await dbq(sb.from('profiles').update({stars_balance:(cur||0)+10}).eq('id',refId));
   } catch(e){}
 }
+/* 🎁 Приветственный бесплатный Скин-кейс для нового профиля */
+let welcomeCasePending=false;
+/* Яркое уведомление сразу после закрытия приветственной инструкции (онбординга) */
+function maybeShowWelcomeCaseNotice(){
+  if (!welcomeCasePending) return;
+  welcomeCasePending=false;
+  setTimeout(()=>{
+    toast('🎁 Тебе доступен 1 бесплатный Скин-кейс! Открой его в Профиле, чтобы выбить рамку для Сцены');
+    playSound('gift');
+  }, 900);
+}
 (async function initDb(){
   if (!sb){ toast('⚠️ Supabase SDK не загрузился'); return; }
   try {
     /* Реферальный бонус (до первого upsert — чтобы понять, что профиль новый) */
     const refBonus=await detectReferralBonus();
+    /* Новый профиль? Проверяем до upsert — новичку начисляется 1 бесплатный Скин-кейс */
+    try {
+      const ex=await dbq(sb.from('profiles').select('id').eq('id',ME.id).limit(1));
+      welcomeCasePending=!(ex.data && ex.data.length);
+    } catch(e){}
     /* Авторизация: Telegram-пользователь или demo_user в браузере */
     const upsertBody={id:ME.id, first_name:ME.name, username:ME.username, avatar_url:ME.avatar_url};
     if (refBonus){ upsertBody.referred_by=refBonus.refId; upsertBody.ref_bonus_paid=true; }
+    if (welcomeCasePending) upsertBody.cases_count=1;
     await dbq(sb.from('profiles').upsert(upsertBody, {onConflict:'id'}));
+    if (welcomeCasePending) ME.cases_count=1;
     if (refBonus){
       await payReferralBonus(refBonus.refId);
       toast('🎟️ Регистрация по приглашению: ваш друг получил +10 ⭐ Stars!');
@@ -5894,6 +6070,8 @@ async function payReferralBonus(refId){
     await resolveExpiredTasks();
     /* Онбординг: пошаговая инструкция для новых игроков (tutorial_v1_done = false) */
     if (ME.tutorial_v1_done===false){ setTimeout(()=>startTour(), 600); }
+    /* 🎁 Если инструкция не показывается (уже пройдена) — уведомление о кейсе сразу */
+    else { maybeShowWelcomeCaseNotice(); }
   } catch(e){ dbErr(e); }
 })();
 </script>
