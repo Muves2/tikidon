@@ -76,6 +76,27 @@
   .stage-comments-toggle { margin-top: 10px; display: flex; }
   .stage-comments-toggle .stage-btn { flex: 1; }
   #stageComments { margin-top: 10px; }
+  /* Переключатель режимов Сцены: Общая / Стол друзей */
+  .stage-mode-switch { display: flex; gap: 6px; margin-bottom: 10px; }
+  .stage-mode-switch .people-tab { flex: 1; text-align: center; }
+  /* Иконка-меню «⋮» в правом верхнем углу карточки поста */
+  .stage-card { position: relative; }
+  .post-menu-btn { position: absolute; right: 6px; top: 0px; z-index: 5; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--muted); width: 32px; height: 32px; border-radius: 50%; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .post-menu-btn:active { transform: scale(0.92); }
+  /* Общий чат стола */
+  .tc-box { display: flex; flex-direction: column; gap: 6px; }
+  .tc-list { max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+  .tc-msg { display: flex; gap: 8px; align-items: flex-start; }
+  .tc-msg .tc-av { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; overflow: hidden; }
+  .tc-msg .tc-av img { width: 100%; height: 100%; object-fit: cover; }
+  .tc-msg .tc-body { background: var(--surface-2); border-radius: 12px; padding: 7px 10px; min-width: 0; flex: 1; }
+  .tc-msg.mine .tc-body { background: rgba(255,214,0,0.14); }
+  .tc-msg .tc-name { font-size: 12px; font-weight: 700; color: var(--accent); cursor: pointer; }
+  .tc-msg .tc-text { font-size: 13.5px; color: var(--text); word-break: break-word; }
+  .tc-msg .tc-del { background: none; border: none; color: #ff5d5d; cursor: pointer; font-size: 14px; flex-shrink: 0; align-self: center; }
+  .tc-input-row { display: flex; gap: 6px; margin-top: 10px; }
+  .tc-input-row input { flex: 1; }
+  .tc-muted { background: rgba(255,93,93,0.12); border: 1px solid rgba(255,93,93,0.4); border-radius: 12px; padding: 10px; font-size: 13px; color: #ff8a8a; margin-top: 10px; }
 
   .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border-radius: 18px; background: var(--surface-2); margin-bottom: 8px; }
   .item.done { opacity: 0.55; }
@@ -769,46 +790,44 @@
   <div id="s-check" class="screen active">
     <div class="brand">TikiDon</div>
 
-    <!-- Верхняя панель стола -->
-    <div class="glass">
-      <div class="stage-league">
-        <div>
+    <!-- Переключатель режимов -->
+    <div class="stage-mode-switch">
+      <div class="people-tab active" id="modeGlobalTab" onclick="setStageMode('global')">🔥 Общая Сцена</div>
+      <div class="people-tab" id="modeFriendsTab" onclick="setStageMode('friends')">🍻 Стол друзей</div>
+    </div>
+
+    <!-- Общая Сцена: компактная плашка Лиги -->
+    <div id="stageGlobalView">
+      <div class="glass">
+        <div class="stage-league">
           <div class="stage-league-title" id="stageLeagueTitle">🪵 Новичок</div>
-          <div class="stage-league-sub">Стол Лиги · живые выступления</div>
+          <div class="sub" id="stageLeagueXp">0 / 100 XP · LVL 1</div>
         </div>
-        <div class="sub" id="stageLeagueXp">0 / 100 XP · LVL 1</div>
+        <div class="stage-progress">
+          <div class="bp-bar"><div class="bp-bar-fill" id="stageBarFill" style="width:0%;"></div></div>
+          <div class="sub" style="margin-top:4px;" id="stageLeagueProgress">0 / 100 XP до 2 уровня</div>
+        </div>
+        <div class="table-now" id="tableNow" style="margin-top:10px;"></div>
       </div>
-      <div class="stage-progress">
-        <div class="bp-bar"><div class="bp-bar-fill" id="stageBarFill" style="width:0%;"></div></div>
-        <div class="sub" style="margin-top:4px;" id="stageLeagueProgress">0 / 100 XP до 2 уровня</div>
-      </div>
-      <div class="sub" style="margin-top:12px;margin-bottom:6px;">За столом сейчас:</div>
-      <div class="table-now" id="tableNow"></div>
     </div>
 
-    <!-- Центральная карточка выступления -->
-    <div class="glass stage-card">
-      <div class="stage-top">
-        <span class="stage-timer-label" id="stageTimerLabel">Выступление · 20 сек</span>
-        <button class="stage-next" onclick="stageNext()">Дальше 👉</button>
-      </div>
+    <!-- Стол друзей -->
+    <div id="stageFriendsView" style="display:none;"></div>
+
+    <!-- Карточка выступления: тонкая полоска таймера сверху, смена строго по таймеру -->
+    <div class="glass stage-card" style="margin-top:10px;">
+      <div class="stage-timerbar" style="margin-bottom:10px;"><div class="stage-timerbar-fill" id="stageTimerBar"></div></div>
       <div id="stageCard"></div>
-      <div class="stage-timerbar"><div class="stage-timerbar-fill" id="stageTimerBar"></div></div>
-      <div class="stage-comments-toggle">
-        <button class="stage-btn" onclick="toggleStageComments()">💬 Комментарии<small id="stageCommentsCount">0</small></button>
-      </div>
-      <div id="stageComments"></div>
     </div>
 
-    <!-- Панель действий -->
-    <div class="glass">
-      <div class="stage-actions">
-        <button class="stage-btn" id="stageSubBtn" onclick="stageToggleFollow()">➕ Подписаться<small id="stageSubCount">0 подписчиков</small></button>
-        <div class="stage-react-row" id="stageReactRow"></div>
+    <!-- Действия: реакции + чат стола, ниже — Корона и Буст -->
+    <div class="glass" style="margin-top:10px;">
+      <div class="stage-react-row" id="stageReactRow"></div>
+      <button class="stage-btn" style="width:100%;" onclick="openTableChat()">💬 Чат стола<small id="tableChatCount">0 сообщений</small></button>
+      <div class="stage-actions" id="goldActionsRow" style="margin-top:8px;">
         <button class="stage-btn gold" onclick="giveCrown()">👑<small>Корона · 50 ⭐</small></button>
-        <button class="stage-btn gold" id="stageBoostBtn" onclick="activateSceneBoost()">🚀<small id="stageBoostLabel">Бусты Сцены: 0 шт. · купить за 50 ⭐</small></button>
+        <button class="stage-btn gold" id="stageBoostBtn" onclick="activateSceneBoost()">🚀<small id="stageBoostLabel">Буст · 50 ⭐</small></button>
       </div>
-      <div class="sub" style="margin-top:10px;">Реакции от реальных игроков приносят автору +1 XP. Боты-зрители создают атмосферу, но XP не дают.</div>
     </div>
   </div>
 
@@ -1011,6 +1030,36 @@
   </div>
 </div>
 
+<!-- Меню управления постом «⋮» (компактная замена рядам кнопок на карточке) -->
+<div id="postMenuModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title">Публикация</div>
+      <button class="btn btn-ghost btn-sm" onclick="closePostMenu()">✕</button>
+    </div>
+    <div id="postMenuBody"></div>
+  </div>
+</div>
+
+<!-- Общий чат стола (table_messages) -->
+<div id="tableChatModal" class="modal">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title">💬 Общий чат стола</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeTableChat()">✕</button>
+    </div>
+    <div class="sub" id="tcRoomLabel" style="margin-bottom:8px;"></div>
+    <div class="tc-box">
+      <div class="tc-list" id="tcList"></div>
+      <div id="tcMutedNote"></div>
+      <div class="tc-input-row" id="tcInputRow">
+        <input type="text" id="tcInput" placeholder="Сообщение за столом..." maxlength="300" onkeydown="if(event.key==='Enter')sendTableChat()">
+        <button class="btn btn-primary btn-sm" style="width:auto;padding:10px 16px;" onclick="sendTableChat()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="reportModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:8px;">
@@ -1153,10 +1202,12 @@
     <div class="mod-tabs">
       <div class="mod-tab active" data-tab="feedback" onclick="setModTab('feedback')">🛟 Обращения</div>
       <div class="mod-tab" data-tab="reports" onclick="setModTab('reports')">🚨 Жалобы (<span id="modReportsCount">0</span>)</div>
+      <div class="mod-tab" data-tab="tables" onclick="setModTab('tables')">👁 Столы</div>
       <div class="mod-tab" data-tab="points" onclick="setModTab('points')">⚡ Награды</div>
     </div>
     <div id="modFeedbackPane"></div>
     <div id="modReportsPane" style="display:none;"></div>
+    <div id="modTablesPane" style="display:none;"></div>
     <div id="modPointsPane" style="display:none;">
       <div class="settings-block">
         <div class="settings-block-title">Игрок</div>
@@ -1388,6 +1439,36 @@
    );
    -- Одна жалоба от игрока на пост (уникальность пары):
    -- create unique index if not exists reports_post_reporter_uniq on reports (post_id, reporter_id);
+
+   -- Столы друзей (без лимита участников) и их состав:
+   create table if not exists friend_tables (
+     id uuid primary key default gen_random_uuid(),
+     code text unique not null,
+     name text,
+     owner_id text not null,
+     created_at timestamptz not null default now()
+   );
+   create table if not exists friend_table_members (
+     id uuid primary key default gen_random_uuid(),
+     table_id uuid not null references friend_tables(id) on delete cascade,
+     user_id text not null,
+     user_name text,
+     joined_at timestamptz not null default now(),
+     unique (table_id, user_id)
+   );
+   -- Общий чат стола (Общая Сцена: room_key='global_<Лига>', Стол друзей: room_key='table_<tableId>'):
+   create table if not exists table_messages (
+     id uuid primary key default gen_random_uuid(),
+     room_key text not null,
+     user_id text not null,
+     user_name text,
+     user_avatar text,
+     text text not null default '',
+     created_at timestamptz not null default now()
+   );
+   -- Мут чата (выдаёт админ):
+   -- alter table profiles add column if not exists muted_until timestamptz;
+   -- alter table profiles add column if not exists mute_reason text;
 
    -- Новая экономика (добавьте колонки, если таблицы уже созданы):
    -- alter table profiles add column if not exists stars_balance integer not null default 0;
@@ -1652,12 +1733,15 @@ function setModTab(t){
   document.querySelectorAll('.mod-tab').forEach(x=>x.classList.toggle('active', x.dataset.tab === t));
   const fp = document.getElementById('modFeedbackPane');
   const rp = document.getElementById('modReportsPane');
+  const tp = document.getElementById('modTablesPane');
   const pp = document.getElementById('modPointsPane');
   if (fp) fp.style.display = t === 'feedback' ? 'block' : 'none';
   if (rp) rp.style.display = t === 'reports' ? 'block' : 'none';
+  if (tp) tp.style.display = t === 'tables' ? 'block' : 'none';
   if (pp) pp.style.display = t === 'points' ? 'block' : 'none';
   if (t === 'feedback') renderModFeedback();
   else if (t === 'reports'){ loadReports().then(()=>renderModReports()).catch(()=>renderModReports()); }
+  else if (t === 'tables'){ loadFriendTables().then(()=>renderModTables()).catch(()=>renderModTables()); }
   else renderModPoints();
 }
 /* Вкладка «Обращения»: диалоги игроков с поддержкой */
@@ -2047,6 +2131,117 @@ function renderModReports(){
     <div class="fb-note">Снимает is_banned и очищает ban_reason в profiles.</div>`;
   box.appendChild(unban);
 }
+/* ================= АДМИН: КОНТРОЛЬ СТОЛОВ И ЧАТОВ + МУТ ================= */
+function renderModTables(){
+  if (!IS_ADMIN) return;
+  const box=document.getElementById('modTablesPane');
+  if (!box) return;
+  /* Общие Лиги: количество игроков каждого стола */
+  const L=stageLeagues();
+  let leaguesHtml=L.map((r,i)=>{
+    const hi=L[i+1]?L[i+1].min-1:Infinity;
+    const n=profilesCache.filter(p=>{
+      const lv=p.level||levelFromXP(p.xp||0);
+      return !p.is_banned && lv>=r.min && lv<=hi;
+    }).length;
+    return `<div class="friend-row"><div class="friend-info"><div class="friend-name">${r.i} ${r.t}</div><div class="friend-tag">Общая Сцена · игроков: ${n}</div></div><button class="btn btn-ghost btn-sm" onclick="adminGoGlobal()">Войти за стол</button></div>`;
+  }).join('');
+  /* Столы друзей: список всех с количеством участников */
+  let tablesHtml='';
+  if (!friendTablesCache.length){
+    tablesHtml='<div class="sub" style="text-align:center;padding:10px;">Столов друзей пока нет</div>';
+  } else {
+    tablesHtml=friendTablesCache.map(t=>{
+      const members=friendTableMembers(t.id);
+      const owner=profilesCache.find(p=>String(p.id)===String(t.owner_id));
+      const avList=members.slice(0,6).map(m=>{
+        const p=profileById(m.user_id);
+        return p&&p.avatar_url?`<img src="${p.avatar_url}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">`:escapeHtml((m.user_name||'И')[0]);
+      }).join(' ');
+      return `<div class="friend-row">
+        <div class="friend-info">
+          <div class="friend-name">${escapeHtml(t.name||('Стол '+t.code))} <span class="sub">· код ${escapeHtml(t.code)}</span></div>
+          <div class="friend-tag">Участников: ${members.length} · владелец: ${owner?escapeHtml(profileName(owner)):escapeHtml(t.owner_id||'?')}</div>
+          <div class="sub">${avList}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="adminEnterTable('${t.id}')">Войти за стол</button>
+      </div>`;
+    }).join('');
+  }
+  box.innerHTML=`
+    <div class="settings-block">
+      <div class="settings-block-title">👁 Общие Лиги</div>
+      ${leaguesHtml}
+      <div class="fb-note">«Войти за стол» переключает Сцену в выбранный режим — можно читать общий чат и удалять сообщения.</div>
+    </div>
+    <div class="settings-block">
+      <div class="settings-block-title">🍻 Столы друзей (${friendTablesCache.length})</div>
+      ${tablesHtml}
+    </div>
+    <div class="settings-block">
+      <div class="settings-block-title">🔇 Мут игрока по ID</div>
+      <input type="text" id="modMuteIdInput" placeholder="ID игрока (Telegram ID)">
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="modMuteById(1)">1 час</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="modMuteById(24)">24 часа</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="modMuteById(168)">7 дней</button>
+      </div>
+      <input type="text" id="modMuteReasonInput" placeholder="Причина мута" style="margin-top:8px;">
+      <button class="btn btn-primary" style="margin-top:8px;" onclick="modUnmuteById()">🔊 Снять мут</button>
+      <div class="fb-note">Мут блокирует ввод в общем чате стола (profiles.muted_until + mute_reason).</div>
+    </div>`;
+}
+function adminGoGlobal(){
+  closeModPanel();
+  sceneMode='global';
+  go('check');
+  toast('👁 Режим контроля: Общая Сцена');
+}
+async function adminEnterTable(tableId){
+  closeModPanel();
+  await loadFriendTables();
+  setActiveFriendTable(tableId);
+  sceneMode='friends';
+  go('check');
+  toast('👁 Режим контроля: стол друзей (читай чат 💬)');
+}
+/* Мут по ID из Панели модерации */
+async function modMuteById(hours){
+  if (!IS_ADMIN) return;
+  const inp=document.getElementById('modMuteIdInput');
+  const rin=document.getElementById('modMuteReasonInput');
+  const pid=(inp&&inp.value||'').trim();
+  if (!pid){ toast('Введите ID игрока'); playSound('error'); return; }
+  const reason=(rin&&rin.value||'').trim()||'нарушение правил чата';
+  await setPlayerMute(pid, hours, reason);
+  inp.value=''; if (rin) rin.value='';
+  renderModTables();
+}
+async function modUnmuteById(){
+  if (!IS_ADMIN) return;
+  const inp=document.getElementById('modMuteIdInput');
+  const pid=(inp&&inp.value||'').trim();
+  if (!pid){ toast('Введите ID игрока'); playSound('error'); return; }
+  await setPlayerMute(pid, 0, null);
+  inp.value='';
+  renderModTables();
+}
+/* Запись muted_until / mute_reason в profiles (hours=0 — снять мут) */
+async function setPlayerMute(pid, hours, reason){
+  if (!IS_ADMIN || !sb) return;
+  const until = hours>0 ? new Date(Date.now()+hours*3600000).toISOString() : null;
+  const r=await dbq(sb.from('profiles').update({muted_until:until, mute_reason:reason}).eq('id',String(pid)));
+  if (r && r.error){ toast('Не удалось изменить мут'); playSound('error'); return; }
+  const p=profileById(pid);
+  if (p){ p.muted_until=until; p.mute_reason=reason; }
+  if (String(pid)===String(ME.id)){ ME.muted_until=until; ME.mute_reason=reason; }
+  if (hours>0){ toast(`🔇 Мут на ${hours} ч. выдан (${reason})`); playSound('success'); }
+  else { toast('🔊 Мут снят'); playSound('success'); }
+  if (tableChatOpen) renderTableChat();
+  render();
+}
+/* Мут прямо из чата стола: клик по нику открывает профиль, там кнопки для админа */
+
 async function closeReportById(id, status){
   const r=await dbq(sb.from('reports').update({status}).eq('id',id));
   if (r && r.error){ playSound('error'); return false; }
@@ -2501,6 +2696,35 @@ function shelfOf(uid){
   const p=profileById(uid);
   return p && Array.isArray(p.shelf_items) ? p.shelf_items : [];
 }
+/* Блок мута в карточке игрока (только для админа, не для себя) */
+function adminMuteBlock(uid, isMe){
+  if (!IS_ADMIN || isMe) return '';
+  const p=profileById(uid);
+  const mutedUntil=p&&p.muted_until?new Date(p.muted_until).getTime():0;
+  const muted=mutedUntil>Date.now();
+  if (muted){
+    return `<div class="settings-block" style="margin-top:12px;">
+      <div class="settings-block-title">🔇 Игрок в муте</div>
+      <div class="sub" style="margin-bottom:8px;">До ${fmtDateTime(mutedUntil)}. Причина: ${escapeHtml((p&&p.mute_reason)||'нарушение правил')}</div>
+      <button class="btn btn-primary btn-sm" onclick="setPlayerMute('${uid}',0,null).then(()=>openPlayerCard('${uid}'))">🔊 Снять мут</button>
+    </div>`;
+  }
+  return `<div class="settings-block" style="margin-top:12px;">
+    <div class="settings-block-title">🔇 Выдать мут (чат стола)</div>
+    <input type="text" id="cardMuteReason" placeholder="Причина мута" style="margin-bottom:8px;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="cardMute('${uid}',1)">1 час</button>
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="cardMute('${uid}',24)">24 часа</button>
+      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="cardMute('${uid}',168)">7 дней</button>
+    </div>
+  </div>`;
+}
+async function cardMute(uid, hours){
+  const inp=document.getElementById('cardMuteReason');
+  const reason=(inp&&inp.value||'').trim()||'нарушение правил чата';
+  await setPlayerMute(uid, hours, reason);
+  openPlayerCard(uid);
+}
 function openPlayerCard(uid){
   const isMe = uid===ME.id;
   const p = isMe
@@ -2596,6 +2820,7 @@ function openPlayerCard(uid){
     <div class="sub" style="margin-top:12px;">🏛️ Полка трофеев:</div>
     <div class="pc-shelf shelf-row">${shelfHtml}</div>
     ${archHtml}
+    ${adminMuteBlock(uid, isMe)}
   `;
   document.getElementById('playerModal').classList.add('open');
 }
@@ -2692,7 +2917,8 @@ const DEFAULT_STATE = {
   peopleTab: 'all',
   readAt: {},
   tasksDate: null,
-  dismissedDuels: {}
+  dismissedDuels: {},
+  friendTableId: null   /* активный стол друзей */
 };
 
 function mergeState(saved) {
@@ -2801,6 +3027,9 @@ async function loadProfiles(){
     ME.streak = mine.streak || 0;
     ME.last_streak_date = mine.last_streak_date || null;
     ME.streak_shields = mine.streak_shields || 0;
+    /* Мут чата (выдаётся админом): muted_until + mute_reason */
+    ME.muted_until = mine.muted_until || null;
+    ME.mute_reason = mine.mute_reason || null;
     /* Огонёк погас: бэкап серии для восстановления + флаг */
     ME.fire_lost = !!mine.fire_lost;
     ME.lost_streak_backup = mine.lost_streak_backup || 0;
@@ -3882,26 +4111,354 @@ function buildStageList(){
     });
   if (stageIdx>=stageList.length) stageIdx=0;
 }
-function renderScene(){
-  buildStageList();
-  const {cur,next}=stageLeagueBounds();
-  const lt=document.getElementById('stageLeagueTitle');
-  if (lt) lt.textContent=`${cur.i} ${cur.t}`;
-  const lx=document.getElementById('stageLeagueXp');
-  const lvlNow=myLeagueLevel();
-  const levelXP=(ME.xp||0)%XP_PER_LEVEL;
-  if (lx) lx.textContent=`${levelXP} / ${XP_PER_LEVEL} XP · LVL ${lvlNow}`;
-  const fill=document.getElementById('stageBarFill');
-  const prog=document.getElementById('stageLeagueProgress');
-  /* Шкала Сцены = шкала Профиля: прогресс текущего уровня строго до 100 XP (ширина ровно levelXP %) */
-  if (fill) fill.style.width=Math.min(100, levelXP)+'%';
-  if (prog){
-    if (next) prog.textContent=`${levelXP} / ${XP_PER_LEVEL} XP до ${lvlNow+1} уровня (стол «${next.i} ${next.t}» с ${next.min} LVL)`;
-    else prog.textContent=`${levelXP} / ${XP_PER_LEVEL} XP до ${lvlNow+1} уровня — высший стол, ты на вершине!`;
+/* ================= РЕЖИМЫ СЦЕНЫ: ОБЩАЯ / СТОЛ ДРУЗЕЙ ================= */
+let sceneMode='global';                 /* 'global' | 'friends' */
+let friendTablesCache=[];               /* все столы (для админ-обзора) */
+let friendMembersCache=[];              /* все участники столов */
+let myFriendTables=[];                  /* столы, где я состою */
+let myFriendTable=null;                 /* активный стол друзей */
+function activeFriendTableId(){ return (st && st.friendTableId) || null; }
+function setActiveFriendTable(id){
+  st.friendTableId=id || null; save();
+  myFriendTable=friendTablesCache.find(t=>String(t.id)===String(id)) || null;
+}
+async function loadFriendTables(){
+  if (!sb) return;
+  const rt=await dbq(sb.from('friend_tables').select('*').order('created_at',{ascending:false}).limit(100));
+  friendTablesCache=rt.data||[];
+  const rm=await dbq(sb.from('friend_table_members').select('*').order('joined_at',{ascending:true}).limit(1000));
+  friendMembersCache=rm.data||[];
+  const myId=String(ME.id);
+  const mineIds=friendMembersCache.filter(m=>String(m.user_id)===myId).map(m=>String(m.table_id));
+  myFriendTables=friendTablesCache.filter(t=>mineIds.includes(String(t.id)));
+  const act=activeFriendTableId();
+  myFriendTable=myFriendTables.find(t=>String(t.id)===String(act)) || myFriendTables[0] || null;
+  if ((myFriendTable?String(myFriendTable.id):null)!==act) setActiveFriendTable(myFriendTable?myFriendTable.id:null);
+}
+function friendTableMembers(tableId){
+  return friendMembersCache.filter(m=>String(m.table_id)===String(tableId));
+}
+function friendTableCode(){ return myFriendTable ? (myFriendTable.code||'') : ''; }
+function tableInviteLink(code){ return 'https://t.me/TikiDonApp_bot?startapp=table_' + code; }
+function genTableCode(){
+  const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c=''; for (let i=0;i<6;i++) c+=abc[Math.floor(Math.random()*abc.length)];
+  return c;
+}
+async function createFriendTable(){
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  playSound('click');
+  const code=genTableCode();
+  const name='🍻 Стол '+myDisplayName();
+  const r=await dbq(sb.from('friend_tables').insert({code, name, owner_id:String(ME.id)}).select().single());
+  if (!r.data){ toast('Не удалось создать стол'); playSound('error'); return; }
+  await dbq(sb.from('friend_table_members').insert({table_id:r.data.id, user_id:String(ME.id), user_name:myDisplayName()}));
+  await loadFriendTables();
+  setActiveFriendTable(r.data.id);
+  playSound('success');
+  toast('🍻 Стол создан! Приглашай друзей по ссылке');
+  renderScene();
+}
+async function selectFriendTable(id){
+  setActiveFriendTable(id);
+  playSound('click');
+  renderScene();
+}
+async function joinTableByCode(code){
+  if (!sb || !code) return;
+  await loadFriendTables();
+  const t=friendTablesCache.find(x=>String(x.code).toUpperCase()===String(code).toUpperCase());
+  if (!t){ toast('Стол не найден (код: '+code+')'); return; }
+  const already=friendMembersCache.some(m=>String(m.table_id)===String(t.id) && String(m.user_id)===String(ME.id));
+  if (!already){
+    await dbq(sb.from('friend_table_members').insert({table_id:t.id, user_id:String(ME.id), user_name:myDisplayName()}));
+    await loadFriendTables();
+    toast('🍻 Ты за столом «'+(t.name||t.code)+'»!');
+  } else {
+    toast('🍻 Ты уже за столом «'+(t.name||t.code)+'»');
   }
-  renderTableNow();
+  setActiveFriendTable(t.id);
+  sceneMode='friends';
+  renderScene();
+}
+function copyTableInvite(){
+  if (!myFriendTable){ toast('Сначала создай или выбери стол'); return; }
+  const link=tableInviteLink(friendTableCode());
+  if (navigator.clipboard){ navigator.clipboard.writeText(link).then(()=>toast('📋 Ссылка на стол скопирована!')).catch(()=>{}); }
+  else toast(link);
+  playSound('click');
+}
+/* Приглашение из списка «Люди»: отправляем ссылку стола в личный чат */
+async function inviteToTable(userId){
+  if (!myFriendTable){ toast('Сначала создай или выбери стол на Сцене'); playSound('error'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  playSound('click');
+  const link=tableInviteLink(friendTableCode());
+  await dbq(sb.from('messages').insert({
+    from_id:ME.id, from_name:myDisplayName(), to_id:String(userId),
+    body:'🍻 Приглашаю за стол друзей в TikiDon! Заходи по ссылке: '+link
+  }));
+  toast('📩 Приглашение за стол отправлено!');
+  playSound('success');
+}
+/* Обработчик deep-link startapp=table_КОД (после загрузки столов) */
+async function handleStartParam(){
+  try {
+    const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+    if (sp && String(sp).indexOf('table_')===0){
+      await joinTableByCode(String(sp).slice(6));
+    }
+  } catch(e){}
+}
+function setStageMode(mode){
+  sceneMode = (mode==='friends') ? 'friends' : 'global';
+  playSound('click');
+  renderScene();
+}
+function buildFriendsStageList(){
+  const members=friendTableMembers(myFriendTable ? myFriendTable.id : null).map(m=>String(m.user_id));
+  const now=Date.now();
+  /* Только одобренные посты участников стола, по одному на игрока (анти-флуд), без XP */
+  const pool=subsCache.filter(v=>
+    members.includes(String(v.user_id)) &&
+    v.status==='approved' &&
+    v.show_on_stage!==false &&
+    !isProfileBanned(v.user_id)
+  );
+  const byUser={};
+  pool.forEach(v=>{
+    const cur2=byUser[v.user_id];
+    if (!cur2){ byUser[v.user_id]=v; return; }
+    const vBoost=v.boosted_until && new Date(v.boosted_until).getTime()>now;
+    const cBoost=cur2.boosted_until && new Date(cur2.boosted_until).getTime()>now;
+    if ((vBoost && !cBoost) || (vBoost===cBoost && new Date(v.created_at).getTime()>new Date(cur2.created_at).getTime())){
+      byUser[v.user_id]=v;
+    }
+  });
+  stageList=Object.values(byUser)
+    .sort((a,b)=>{
+      const ab=(a.boosted_until && new Date(a.boosted_until).getTime()>now)?1:0;
+      const bb=(b.boosted_until && new Date(b.boosted_until).getTime()>now)?1:0;
+      if (ab!==bb) return bb-ab;
+      return new Date(b.created_at).getTime()-new Date(a.created_at).getTime();
+    });
+  if (stageIdx>=stageList.length) stageIdx=0;
+}
+function renderFriendsTableView(){
+  const box=document.getElementById('stageFriendsView');
+  if (!box) return;
+  if (!sb){
+    box.innerHTML='<div class="glass"><div class="sub" style="text-align:center;">База не подключена</div></div>';
+    return;
+  }
+  if (!myFriendTable){
+    /* Игрок ещё не создал и не выбрал стол */
+    let others='';
+    if (myFriendTables.length){
+      others=myFriendTables.map(t=>{
+        const n=friendTableMembers(t.id).length;
+        return `<button class="btn btn-ghost" style="margin-bottom:6px;" onclick="selectFriendTable('${t.id}')">${escapeHtml(t.name||('Стол '+t.code))} · ${n} чел.</button>`;
+      }).join('');
+    }
+    box.innerHTML=`
+      <div class="glass">
+        <div class="title" style="margin-bottom:6px;">🍻 Стол друзей</div>
+        <div class="sub" style="margin-bottom:10px;">Приватный стол без лимита участников: крутите свои посты, общайтесь в чате. Реакции и действия за столом не начисляют XP.</div>
+        <button class="btn btn-primary" onclick="createFriendTable()">➕ Создать стол для друзей</button>
+        ${others?`<div class="sub" style="margin:10px 0 6px;">Мои столы:</div>${others}`:''}
+      </div>`;
+    return;
+  }
+  const members=friendTableMembers(myFriendTable.id);
+  const isOwner=String(myFriendTable.owner_id)===String(ME.id);
+  const avatars=members.slice(0,8).map(m=>{
+    const p=profileById(m.user_id);
+    const av=p&&p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml((m.user_name||(p?profileName(p):'И')||'И')[0]);
+    return `<div class="table-av ${m.user_id===ME.id?'online':''} clickable-av" onclick="openPlayerCard('${m.user_id}')" title="${escapeHtml(m.user_name||'')}">${av}</div>`;
+  }).join('');
+  box.innerHTML=`
+    <div class="glass">
+      <div class="stage-league">
+        <div class="stage-league-title">🍻 ${escapeHtml(myFriendTable.name||('Стол '+myFriendTable.code))}</div>
+        <div class="sub">Код: <b style="color:var(--text);">${escapeHtml(myFriendTable.code)}</b> · ${members.length} чел.</div>
+      </div>
+      <div class="stage-boosted" style="display:inline-block;margin-top:8px;">🍻 Дружеский стол · Без начисления XP</div>
+      <div class="table-now" style="margin-top:10px;">${avatars}</div>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="copyTableInvite()">📩 Пригласить за стол</button>
+      <div class="sub" style="margin-top:6px;">Ссылка: ${escapeHtml(tableInviteLink(myFriendTable.code))}</div>
+      ${myFriendTables.length>1?`<div class="sub" style="margin:10px 0 6px;">Мои другие столы:</div>${myFriendTables.filter(t=>String(t.id)!==String(myFriendTable.id)).map(t=>`<button class="btn btn-ghost" style="margin-bottom:6px;" onclick="selectFriendTable('${t.id}')">${escapeHtml(t.name||('Стол '+t.code))} · ${friendTableMembers(t.id).length} чел.</button>`).join('')}`:''}
+      ${isOwner?'<div class="sub" style="margin-top:4px;">👑 Ты создатель этого стола</div>':''}
+    </div>`;
+}
+
+/* ================= ОБЩИЙ ЧАТ СТОЛА (Supabase: table_messages) ================= */
+let tableChatOpen=false;
+let tableChatMessages=[];
+let tableChatTimer=null;
+function currentRoomKey(){
+  if (sceneMode==='friends' && myFriendTable) return 'table_'+myFriendTable.id;
+  return 'global_'+(stageLeagueBounds().cur.t || 'Новичок');
+}
+function roomDisplayName(){
+  if (sceneMode==='friends' && myFriendTable) return '🍻 '+(myFriendTable.name||('Стол '+myFriendTable.code));
+  return '🔥 Стол «'+(stageLeagueBounds().cur.i+' '+stageLeagueBounds().cur.t)+'»';
+}
+function isMuted(){
+  return !!(ME.muted_until && new Date(ME.muted_until).getTime()>Date.now());
+}
+async function loadTableChat(){
+  if (!sb) return;
+  const r=await dbq(sb.from('table_messages').select('*').eq('room_key',currentRoomKey()).order('created_at',{ascending:false}).limit(60));
+  tableChatMessages=(r.data||[]).reverse();
+  const cnt=document.getElementById('tableChatCount');
+  if (cnt) cnt.textContent=tableChatMessages.length+(tableChatMessages.length===1?' сообщение':' сообщений');
+  if (tableChatOpen) renderTableChat();
+}
+function renderTableChat(){
+  const list=document.getElementById('tcList');
+  if (!list) return;
+  if (!tableChatMessages.length){
+    list.innerHTML='<div class="sub" style="text-align:center;padding:14px;">Чат пока пуст — напиши первым!</div>';
+  } else {
+    list.innerHTML=tableChatMessages.map(m=>{
+      const mine=String(m.user_id)===String(ME.id);
+      const av=m.user_avatar?`<img src="${m.user_avatar}" alt="">`:escapeHtml((m.user_name||'И')[0]);
+      const del=IS_ADMIN?`<button class="tc-del" title="Удалить сообщение" onclick="delTableChatMsg('${m.id}')">🗑</button>`:'';
+      return `<div class="tc-msg${mine?' mine':''}">
+        <div class="tc-av clickable-av" onclick="openPlayerCard('${m.user_id}')">${av}</div>
+        <div class="tc-body">
+          <div class="tc-name clickable-nick" onclick="openPlayerCard('${m.user_id}')">${escapeHtml(m.user_name||'Игрок')}</div>
+          <div class="tc-text">${escapeHtml(m.text||'')}</div>
+        </div>${del}
+      </div>`;
+    }).join('');
+    list.scrollTop=list.scrollHeight;
+  }
+  /* Мут: блокируем ввод и показываем причину/срок */
+  const note=document.getElementById('tcMutedNote');
+  const row=document.getElementById('tcInputRow');
+  if (isMuted()){
+    if (note) note.innerHTML=`🔇 Вам выдан мут до ${fmtDateTime(new Date(ME.muted_until).getTime())}. Причина: ${escapeHtml(ME.mute_reason||'нарушение правил')}`;
+    if (row) row.style.display='none';
+  } else {
+    if (note) note.innerHTML='';
+    if (row) row.style.display='';
+  }
+}
+async function sendTableChat(){
+  const inp=document.getElementById('tcInput');
+  if (!inp) return;
+  const txt=(inp.value||'').trim();
+  if (!txt) return;
+  if (isMuted()){ toast('🔇 Мут ещё действует'); playSound('error'); renderTableChat(); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  inp.value='';
+  await dbq(sb.from('table_messages').insert({
+    room_key:currentRoomKey(), user_id:String(ME.id), user_name:myDisplayName(),
+    user_avatar:ME.avatar_url||null, text:txt.slice(0,300)
+  }));
+  playSound('click');
+  await loadTableChat();
+}
+async function delTableChatMsg(id){
+  if (!IS_ADMIN) return;
+  await dbq(sb.from('table_messages').delete().eq('id',id));
+  playSound('delete');
+  await loadTableChat();
+}
+async function openTableChat(){
+  if (sceneMode==='friends' && !myFriendTable){ toast('Сначала создай или выбери стол друзей'); playSound('error'); return; }
+  playSound('click');
+  tableChatOpen=true;
+  const lbl=document.getElementById('tcRoomLabel');
+  if (lbl) lbl.textContent=roomDisplayName();
+  document.getElementById('tableChatModal').classList.add('open');
+  await loadTableChat();
+  renderTableChat();
+  if (tableChatTimer) clearInterval(tableChatTimer);
+  tableChatTimer=setInterval(()=>{ if (tableChatOpen) loadTableChat(); }, 4000);
+}
+function closeTableChat(){
+  playSound('click');
+  tableChatOpen=false;
+  document.getElementById('tableChatModal').classList.remove('open');
+  if (tableChatTimer){ clearInterval(tableChatTimer); tableChatTimer=null; }
+}
+
+/* ================= МЕНЮ ПОСТА «⋮» (компактное управление) ================= */
+let postMenuId=null;
+function findPostById(id){ return subsCache.find(v=>String(v.id)===String(id)) || null; }
+function openPostMenu(id){
+  const v=findPostById(id);
+  if (!v) return;
+  postMenuId=String(id);
+  playSound('click');
+  const body=document.getElementById('postMenuBody');
+  if (!body) return;
+  const isMine=String(v.user_id)===String(ME.id);
+  const onStage=v.show_on_stage!==false;
+  let html='';
+  if (isMine){
+    html+=`<button class="fm-btn" onclick="closePostMenu();${onStage?`hideFromStage('${postMenuId}')`:`restoreToStage('${postMenuId}')`}">${onStage?'🙈 Убрать со Сцены':'📢 Вернуть на Сцену'}</button>`;
+    html+=`<button class="fm-btn" style="color:#ff5d5d;" onclick="closePostMenu();deleteMyPostForever('${postMenuId}')">🗑 Удалить навсегда</button>`;
+  } else {
+    const alreadyReported=myReportedPostIds.has(postMenuId);
+    html+=`<button class="fm-btn" ${alreadyReported?'disabled':''} onclick="closePostMenu();openReportModal('${postMenuId}')">${alreadyReported?'⚠️ Жалоба уже отправлена':'⚠️ Пожаловаться'}</button>`;
+    const following=isFollowingUser(v.user_id);
+    html+=`<button class="fm-btn" onclick="closePostMenu();toggleFollowUser('${v.user_id}')">${following?'✓ Вы подписаны':'➕ Подписаться'}</button>`;
+    if (IS_ADMIN){
+      html+=`<button class="fm-btn" onclick="closePostMenu();openPlayerCard('${v.user_id}')">🔇 Мут / профиль автора</button>`;
+    }
+  }
+  if (IS_MOD){
+    html+=`<button class="fm-btn" style="color:#ff5d5d;" onclick="closePostMenu();modDeletePost('${postMenuId}')">🗑 Удалить (Мод)</button>`;
+  }
+  body.innerHTML=html;
+  document.getElementById('postMenuModal').classList.add('open');
+}
+function closePostMenu(){
+  playSound('click');
+  document.getElementById('postMenuModal').classList.remove('open');
+}
+
+function renderScene(){
+  const friends=(sceneMode==='friends');
+  const gv=document.getElementById('stageGlobalView');
+  const fv=document.getElementById('stageFriendsView');
+  const gt=document.getElementById('modeGlobalTab');
+  const ft=document.getElementById('modeFriendsTab');
+  if (gt) gt.classList.toggle('active', !friends);
+  if (ft) ft.classList.toggle('active', friends);
+  if (gv) gv.style.display=friends?'none':'';
+  if (fv) fv.style.display=friends?'':'none';
+  /* Корона и Буст — только на Общей Сцене (за дружеским столом XP не начисляются) */
+  const gold=document.getElementById('goldActionsRow');
+  if (gold) gold.style.display=friends?'none':'';
+  if (friends){
+    renderFriendsTableView();
+    buildFriendsStageList();
+  } else {
+    const {cur,next}=stageLeagueBounds();
+    const lt=document.getElementById('stageLeagueTitle');
+    if (lt) lt.textContent=`${cur.i} ${cur.t}`;
+    const lx=document.getElementById('stageLeagueXp');
+    const lvlNow=myLeagueLevel();
+    const levelXP=(ME.xp||0)%XP_PER_LEVEL;
+    if (lx) lx.textContent=`${levelXP} / ${XP_PER_LEVEL} XP · LVL ${lvlNow}`;
+    const fill=document.getElementById('stageBarFill');
+    const prog=document.getElementById('stageLeagueProgress');
+    /* Шкала Сцены = шкала Профиля: прогресс текущего уровня строго до 100 XP (ширина ровно levelXP %) */
+    if (fill) fill.style.width=Math.min(100, levelXP)+'%';
+    if (prog){
+      if (next) prog.textContent=`${levelXP} / ${XP_PER_LEVEL} XP до ${lvlNow+1} уровня (стол «${next.i} ${next.t}» с ${next.min} LVL)`;
+      else prog.textContent=`${levelXP} / ${XP_PER_LEVEL} XP до ${lvlNow+1} уровня — высший стол, ты на вершине!`;
+    }
+    renderTableNow();
+    buildStageList();
+  }
   renderStageCard();
   startStageTimer();
+  loadTableChat();
 }
 /* Блок «За столом сейчас»: реальные игроки лиги + боты-зрители до 8 мест */
 function renderTableNow(){
@@ -3936,15 +4493,12 @@ function renderStageCard(){
   const box=document.getElementById('stageCard');
   if (!box) return;
   if (!stageList.length){
-    box.innerHTML='<div class="sub" style="text-align:center;padding:20px;">Стол пока тихий... Выполни задание во вкладке 🎯 Задание — и выйди на Сцену первым!</div>';
-    const subBtn=document.getElementById('stageSubBtn');
-    if (subBtn) subBtn.style.display='none';
+    const emptyTxt=sceneMode==='friends'
+      ? 'Стол пока тихий... Позови друзей по ссылке «📩 Пригласить за стол»!'
+      : 'Стол пока тихий... Выполни задание во вкладке 🎯 Задание — и выйди на Сцену первым!';
+    box.innerHTML=`<div class="sub" style="text-align:center;padding:20px;">${emptyTxt}</div>`;
     const rr0=document.getElementById('stageReactRow');
     if (rr0) rr0.innerHTML='';
-    const cc0=document.getElementById('stageCommentsCount');
-    if (cc0) cc0.textContent='0';
-    const cb0=document.getElementById('stageComments');
-    if (cb0){ cb0.style.display='none'; cb0.innerHTML=''; }
     updateStageBoostBtn();
     return;
   }
@@ -3980,23 +4534,10 @@ function renderStageCard(){
     if (t.indexOf('Заказ от ')===0 && t.indexOf(': ')>9) customer=t.slice(9, t.indexOf(': '));
     orderBadge=`<div style="margin-bottom:8px;"><span class="stage-boosted" style="color:var(--accent);border-color:var(--accent);">💎 Выполнено по заказу подписчика${customer?' · '+escapeHtml(customer):''}</span></div>`;
   }
-  /* Управление постом: автор — скрыть/вернуть, чужой — жалоба, мод — удаление */
-  let manageRow='';
-  if (isMe){
-    const onStage=v.show_on_stage!==false;
-    manageRow=`<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
-      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="${onStage?`hideFromStage('${v.id}')`:`restoreToStage('${v.id}')`}">${onStage?'🙈 Убрать со Сцены':'📢 Вернуть на Сцену'}</button>
-    </div>`;
-  } else {
-    manageRow=`<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
-      <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="openReportModal('${v.id}')">⚠️ Пожаловаться</button>
-      ${IS_MOD?`<button class="mod-del-btn" style="flex:1;padding:9px 8px;text-align:center;" onclick="modDeletePost('${v.id}')">🗑 Удалить (Мод)</button>`:''}
-    </div>`;
-  }
-  const fireN=reactionCountFor(v,'fire'), laughN=reactionCountFor(v,'laugh'), clapN=reactionCountFor(v,'clap');
-  const subCount=countFollowers(v.user_id);
-  const isFollowing=isFollowingUser(v.user_id);
+  /* Компактное меню «⋮» вместо рядов кнопок на карточке */
+  const menuBtn=`<button class="post-menu-btn" title="Действия" onclick="openPostMenu('${v.id}')">⋮</button>`;
   box.innerHTML=`
+    ${menuBtn}
     ${boosted?'<div style="margin-bottom:8px;"><span class="stage-boosted">🚀 НА СЦЕНЕ ВНЕ ОЧЕРЕДИ</span></div>':''}
     ${orderBadge}
     <div class="stage-head">
@@ -4008,52 +4549,25 @@ function renderStageCard(){
       </div>
     </div>
     ${media}
-    ${manageRow}
-    <div class="sub" style="margin-top:8px;">🔥 ${fireN} · 😂 ${laughN} · 👏 ${clapN} · реакция = +1 XP автору</div>
   `;
-  const subBtn=document.getElementById('stageSubBtn');
-  if (subBtn){
-    subBtn.style.display='';
-    if (isMe){ subBtn.style.display='none'; }
-    else {
-      subBtn.innerHTML = isFollowing
-        ? `✓ Вы подписаны<small>${subCount} подписчиков</small>`
-        : `➕ Подписаться<small>${subCount} подписчиков</small>`;
-      subBtn.classList.toggle('subscribed', isFollowing);
-    }
-  }
   updateStageBoostBtn();
-  /* Компактные реакции с подсветкой выбранной */
+  /* Компактные реакции с подсветкой выбранной (счётчики прямо на кнопках) */
   const reactRow=document.getElementById('stageReactRow');
   if (reactRow){
     reactRow.innerHTML = ['fire','laugh','clap'].map(e=>{
       const mine=!!myReactionIdFor(v, e);
-      return `<button class="stage-react-btn${mine?' mine':''}" onclick="stageReact('${e}')" title="${mine?'Убрать реакцию':'Поставить реакцию · автору +1 XP'}">${emojiToChar(e)} <b>${reactionCountFor(v, e)}</b></button>`;
+      const tip=sceneMode==='friends'
+        ? (mine?'Убрать реакцию':'Поставить реакцию · дружеский стол, без XP')
+        : (mine?'Убрать реакцию':'Поставить реакцию · автору +1 XP');
+      return `<button class="stage-react-btn${mine?' mine':''}" onclick="stageReact('${e}')" title="${tip}">${emojiToChar(e)} <b>${reactionCountFor(v, e)}</b></button>`;
     }).join('');
   }
-  /* Комментарии под карточкой */
-  const cmts=commentsCache[v.id]||[];
-  const cCount=document.getElementById('stageCommentsCount');
-  if (cCount) cCount.textContent=String(cmts.length);
-  const cBox=document.getElementById('stageComments');
-  if (cBox){
-    if (!stageCommentsOpen){ cBox.style.display='none'; cBox.innerHTML=''; }
-    else { cBox.style.display=''; cBox.innerHTML=renderCommentsBlock(v); }
-  }
 }
-let stageCommentsOpen=false;
-function toggleStageComments(){
-  stageCommentsOpen=!stageCommentsOpen;
-  const v=stageList[stageIdx];
-  if (!v){ renderStageCard(); return; }
-  loadCommentsFor(v.id).then(()=>renderStageCard()).catch(()=>renderStageCard());
-}
+/* Комментарии поста теперь доступны в полном просмотре публикации; на Сцене — общий чат стола */
 function startStageTimer(){
   if (stageTimerIv) { clearInterval(stageTimerIv); stageTimerIv=null; }
   stageLeft=STAGE_ROTATE_SEC;
-  const label=document.getElementById('stageTimerLabel');
   const bar=document.getElementById('stageTimerBar');
-  if (label) label.textContent='Выступление · 20 сек';
   if (bar) bar.style.width='100%';
   stageTimerIv=setInterval(()=>{
     if (!document.getElementById('s-check') || !document.getElementById('s-check').classList.contains('active')){
@@ -4061,7 +4575,6 @@ function startStageTimer(){
     }
     stageLeft--;
     if (bar) bar.style.width=Math.max(0, stageLeft/STAGE_ROTATE_SEC*100)+'%';
-    if (label) label.textContent=`Выступление · ${stageLeft} сек`;
     if (stageLeft<=0){ stageNext(); }
   }, 1000);
   /* Боты-зрители: живая активность без XP */
@@ -4078,13 +4591,7 @@ function startStageTimer(){
       if (v){
         const key=e==='🔥'?'fire':e==='😂'?'laugh':'clap';
         reactionsCache[v.id]=(reactionsCache[v.id]||[]).concat([{id:'bot_'+Date.now()+'_'+Math.random(), user_id:'bot_'+botIdx, emoji:key}]);
-        const card=document.querySelector('.stage-card .sub');
-        if (card && stageList.length){
-          const f=(reactionsCache[v.id]||[]).filter(r=>r.emoji==='fire').length;
-          const l=(reactionsCache[v.id]||[]).filter(r=>r.emoji==='laugh').length;
-          const c=(reactionsCache[v.id]||[]).filter(r=>r.emoji==='clap').length;
-          card.textContent=`🔥 ${f} · 😂 ${l} · 👏 ${c} · реакция = +1 XP автору`;
-        }
+        /* Счётчики уже показаны на кнопках реакций — отдельная строка не нужна */
       }
     }
   }, 6000);
@@ -4111,10 +4618,15 @@ async function stageReact(emoji){
     const r=await dbq(sb.from('reactions').insert({submission_id:v.id, user_id:ME.id, emoji}).select().single());
     if (!r.error && r.data){
       reactionsCache[v.id]=(reactionsCache[v.id]||[]).concat([r.data]);
-      playSound('click');
+      playSound('reaction');
       floatEmoji(emojiToChar(emoji), null, true);
-      await grantXPToPlayer(v.user_id, 1);
-      toast('Реакция отправлена: автору +1 XP');
+      /* Дружеский стол: реакции строго НЕ начисляют XP */
+      if (sceneMode!=='friends'){
+        await grantXPToPlayer(v.user_id, 1);
+        toast('Реакция отправлена: автору +1 XP');
+      } else {
+        toast('🍻 Реакция отправлена (дружеский стол — без XP)');
+      }
     } else playSound('error');
   }
   renderStageCard();
@@ -4190,6 +4702,8 @@ async function giveCrown(){
   const v=stageList[stageIdx];
   if (!v){ toast('Нет поста на Сцене'); return; }
   if (v.user_id===ME.id){ toast('Себе Корону не подарить 🙂'); return; }
+  /* Дружеский стол: любые действия строго без XP — Корона доступна на Общей Сцене */
+  if (sceneMode==='friends'){ toast('🍻 На дружеском столе XP не начисляются — подари Корону на Общей Сцене'); playSound('error'); return; }
   /* Быстрая отправка Короны (50 ⭐) через общую систему подарков */
   await sendGiftTo(v.user_id, 'crown', v.id);
 }
@@ -4501,9 +5015,8 @@ function updateStageBoostBtn(){
   const lbl=document.getElementById('stageBoostLabel');
   if (!lbl) return;
   const n=sceneBoostsAvail();
-  const used=sceneBoostsUsedToday();
-  if (n>0) lbl.textContent=`Бусты Сцены: ${n} шт. · активировать на 1 мин (${used}/5)`;
-  else lbl.textContent=`Купить буст · 50 ⭐ (${used}/5 сегодня)`;
+  if (n>0) lbl.textContent=`Буст · активировать (${n} шт.)`;
+  else lbl.textContent='Буст · 50 ⭐';
 }
 /* ================= РЕЙТИНГ (модалка: Лиги + Короны) ================= */
 function crownsCountFor(uid){
@@ -4740,6 +5253,7 @@ function renderFriendMenuMain(){
     <button class="fm-btn" onclick="fmAction('chat')">💬 Написать сообщение</button>
     <button class="fm-btn" onclick="fmAction('profile')">👤 Посмотреть профиль</button>
     <button class="fm-btn" onclick="fmAction('order')">🎯 Заказать задание (50 ⭐)</button>
+    <button class="fm-btn" onclick="fmAction('inviteTable')">🍻 Пригласить за стол</button>
   `;
 }
 function fmAction(a){
@@ -4748,6 +5262,7 @@ function fmAction(a){
   if (a==='chat'){ closeFriendMenu(); openChat(id); }
   else if (a==='profile'){ closeFriendMenu(); openPlayerCard(id); }
   else if (a==='order'){ closeFriendMenu(); openOrderTaskModal(id); }
+  else if (a==='inviteTable'){ closeFriendMenu(); inviteToTable(id); }
 }
 
 /* ================= ЛЮДИ: подписчики / подписки / все игроки ================= */
@@ -4958,13 +5473,20 @@ function startPolling(){
   }, 4000);
   /* Общие данные: каждые 20 секунд */
   setInterval(async ()=>{
-    await Promise.all([loadProfiles(), loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks()]);
+    await Promise.all([loadProfiles(), loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks(), loadFriendTables()]);
     /* Бан может быть выдан в любой момент — проверяем при каждой синхронизации */
     if (ME.is_banned){ return; }
     if (IS_MOD) await loadReports();
     await loadMyReports();
+    /* Бейдж чата стола (если сам чат закрыт) */
+    if (!tableChatOpen) await loadTableChat();
     render();
   }, 20000);
+  /* Чат стола: автообновление каждые 5 секунд (в т.ч. когда открыт) */
+  setInterval(async ()=>{
+    if (!tableChatOpen) return;
+    await loadTableChat();
+  }, 5000);
   /* Просроченные задания помечаются expired: каждые 30 секунд */
   setInterval(async ()=>{
     await resolveExpiredTasks();
@@ -4994,6 +5516,14 @@ function startPolling(){
       .on('postgres_changes',{event:'*',schema:'public',table:'gifts'}, async ()=>{ await loadGifts(); render(); })
       .on('postgres_changes',{event:'*',schema:'public',table:'friend_tasks'}, async ()=>{ await loadFriendTasks(); render(); })
       .subscribe();
+    /* Realtime: общий чат стола */
+    try {
+      sb.channel('tikidon-table-chat')
+        .on('postgres_changes',{event:'*',schema:'public',table:'table_messages'}, async ()=>{
+          await loadTableChat();
+        })
+        .subscribe();
+    } catch(e){}
   } catch(e){}
 }
 
@@ -5046,12 +5576,14 @@ async function payReferralBonus(refId){
     /* Проверка бана: заблокированному игроку не загружаем остальное и не запускаем приложение */
     if (ME.is_banned){ return; }
     await loadMyReports();
-    await Promise.all([loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks(), loadChatPreviews()]);
+    await Promise.all([loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks(), loadChatPreviews(), loadFriendTables()]);
     if (IS_ADMIN) await loadAdminFeedback();
     if (IS_MOD) await loadReports();
     dbReady=true;
     render();
     startPolling();
+    /* Deep-link: startapp=table_КОД — автодобавление за стол друзей */
+    handleStartParam();
     /* Догоняем истёкшие заказы */
     await resolveExpiredTasks();
     /* Онбординг: пошаговая инструкция для новых игроков (tutorial_v1_done = false) */
