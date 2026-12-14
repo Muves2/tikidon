@@ -3993,11 +3993,14 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     /* Платный заказ от подписчика: +10 XP исполнителю */
     metaTitle='Заказ от '+meta.fromName+': '+meta.text; metaPoints=10; kind='mission'; taskId=meta.taskId;
   }
-  /* Любой отчёт засчитывается мгновенно и попадает в общую ленту (show_on_stage=true — занимает слот на Сцене) */
+  /* Любой отчёт засчитывается мгновенно и попадает в общую ленту (show_on_stage=true — занимает слот на Сцене).
+     Строгая локация: на Общей Сцене (active_friend_table_id === null) room_key = 'global_<Лига>',
+     за Столом друзей — 'table_<id>'. */
   const r=await dbq(sb.from('submissions').insert({
     user_id:ME.id, user_name:myDisplayName(), title:metaTitle, points:metaPoints,
     media_url:mediaUrl, media_type:mediaType, duration_sec:durationSec,
-    kind:kind, task_id:taskId, status:'approved', show_on_stage:true
+    kind:kind, task_id:taskId, status:'approved', show_on_stage:true,
+    room_key:myPostRoomKey()
   }).select().single());
   if (r.error || !r.data){
     toast('Не удалось сохранить отчёт');
@@ -4030,6 +4033,8 @@ async function uploadAndSubmit(file, mediaType, durationSec, inputEl){
     playSound('fire');
   }
   await loadSubmissions();
+  /* Свежий пост — первым в очереди Сцены (индекс 0) + перезапуск 20-секундного таймера */
+  if (sceneMode==='global') promoteMyFreshPost(v.id);
   render();
 }
 
@@ -4072,12 +4077,14 @@ async function submitTextTask(){
   if (!txt || txt.length<5){ toast('Минимум 5 символов'); return; }
   if (!sb){ toast('База не подключена'); playSound('error'); return; }
   const t=pendingTextTask.t;
-  /* Публикация на Сцену без XP — XP приносят реакции и Короны */
+  /* Публикация на Сцену без XP — XP приносят реакции и Короны.
+     Строгая локация: на Общей Сцене (active_friend_table_id === null) room_key = 'global_<Лига>' */
   const r=await dbq(sb.from('submissions').insert({
     user_id:ME.id, user_name:myDisplayName(),
     title:t.t+': '+txt.slice(0,200),
     points:0, media_url:null, media_type:'text', duration_sec:0,
-    kind:'task', task_id:String(t.id), status:'approved', show_on_stage:true
+    kind:'task', task_id:String(t.id), status:'approved', show_on_stage:true,
+    room_key:myPostRoomKey()
   }).select().single());
   if (r.error || !r.data){
     toast('Не удалось сохранить запись');
@@ -4095,6 +4102,8 @@ async function submitTextTask(){
   save();
   toast('Опубликовано на Сцену! Реакции игроков принесут XP');
   await loadSubmissions();
+  /* Свежий пост — первым в очереди Сцены (индекс 0) + перезапуск 20-секундного таймера */
+  if (sceneMode==='global') promoteMyFreshPost(r.data.id);
   render();
 }
 
@@ -4125,31 +4134,52 @@ function stageLeagueBounds(){
   L.forEach((r,i)=>{ if (lvl>=r.min) { cur=r; next=L[i+1]||null; } });
   return {cur, next};
 }
-/* Очередь Сцены: посты игроков моей лиги; boosted_until > now — первыми.
+/* Очередь Сцены: посты ТОЛЬКО живых реальных игроков моего стола; boosted_until > now — первыми.
    Анти-флуд: от каждого игрока на Сцене крутится только ОДИН активный пост
    (show_on_stage=true) — самый свежий или продвинутый через boosted_until.
    Остальные посты игрока остаются в его Архиве. */
+const STAGE_ACTIVE_WINDOW_MS=5*60*1000; /* живой игрок: last_seen свежее 5 минут */
 function isProfileBanned(uid){
   const p=profileById(uid);
   return !!(p && p.is_banned);
 }
-function buildStageList(){
-  /* Очередь выступлений: игроки моего стола Лиги (current_table_num), по одному посту на игрока */
+/* Живые участники ТЕКУЩЕГО стола Общей Сцены: та же Лига, тот же current_table_num,
+   только реальные игроки (без ботов), last_seen свежее 5 минут; я — всегда в списке */
+function liveTablePlayerIds(){
   const tnum=sceneTableNum();
   const leagueName=sceneLeagueInfo().t;
-  const tableIds=leaguePlayers(leagueName)
-    .filter(p=>(p.current_table_num||1)===tnum)
-    .map(p=>p.id);
-  if (adminTableView && adminTableView.mode==='participant' && !tableIds.includes(String(ME.id))) tableIds.push(String(ME.id));
   const now=Date.now();
-  /* Строгая изоляция: на Общей Сцене — только посты с room_key 'global_...',
+  const ids=leaguePlayers(leagueName)
+    .filter(p=>{
+      const pid=String(p.id||'');
+      /* Боты не участвуют в ротации Сцены */
+      if (pid.indexOf('bot_')===0 || p.is_bot===true) return false;
+      if (p.is_banned) return false;
+      /* Тот же номер стола */
+      if ((p.current_table_num||1)!==tnum) return false;
+      /* Живой: заходил не позднее 5 минут назад */
+      if (!p.last_seen || (now-new Date(p.last_seen).getTime())>STAGE_ACTIVE_WINDOW_MS) return false;
+      return true;
+    })
+    .map(p=>String(p.id));
+  const myId=String(ME.id);
+  if (!ids.includes(myId)) ids.push(myId);
+  return ids;
+}
+function buildStageList(){
+  const leagueName=sceneLeagueInfo().t;
+  const liveIds=liveTablePlayerIds();
+  if (adminTableView && adminTableView.mode==='participant' && !liveIds.includes(String(ME.id))) liveIds.push(String(ME.id));
+  const now=Date.now();
+  /* Строгая изоляция Общей Сцены: строго room_key === 'global_<моя Лига>',
+     посты игроков других столов и оффлайн-игроков не выводятся никогда,
      а игроки за «Столом друзей» (active_friend_table_id) здесь не активны */
   const pool=subsCache.filter(v=>
-    tableIds.includes(v.user_id) &&
+    liveIds.includes(String(v.user_id)) &&
     v.status==='approved' &&
-    v.show_on_stage!==false &&
+    v.show_on_stage===true &&
     !isProfileBanned(v.user_id) &&
-    String(v.room_key||'').indexOf('global_')===0 &&
+    v.room_key===('global_'+leagueName) &&
     !userAtFriendTable(v.user_id)
   );
   const byUser={};
@@ -4263,7 +4293,7 @@ async function joinTableByCode(code){
   setActiveFriendTable(t.id);
   await persistActiveTable(t.id);
   sceneMode='friends';
-  renderScene();
+  renderScene(true);
 }
 /* 🚪 Выйти со стола друзей на Общую Сцену: сбрасывает active_friend_table_id = null */
 async function leaveFriendTableToGlobal(){
@@ -4271,7 +4301,7 @@ async function leaveFriendTableToGlobal(){
   await persistActiveTable(null);
   myFriendTable=null;
   sceneMode='global';
-  renderScene();
+  renderScene(true);
   toast('🚪 Ты на 🔥 Общей Сцене своей Лиги');
 }
 function copyTableInvite(){
@@ -4306,7 +4336,7 @@ async function handleStartParam(){
 function setStageMode(mode){
   sceneMode = (mode==='friends') ? 'friends' : 'global';
   playSound('click');
-  renderScene();
+  renderScene(true);
 }
 function buildFriendsStageList(){
   const viewT=viewedFriendTable();
@@ -4478,7 +4508,7 @@ async function moveTable(tnum, announce){
   const p=profileById(ME.id);
   if (p) p.current_table_num=t;
   if (announce){ toast('🔄 Вы пересели за Стол #'+t); playSound('success'); }
-  renderScene();
+  renderScene(true);
   loadTableChat();
 }
 /* Поиск свободного места при входе: если мой стол переполнен (10+ активных) —
@@ -4658,7 +4688,7 @@ function closePostMenu(){
   document.getElementById('postMenuModal').classList.remove('open');
 }
 
-function renderScene(){
+function renderScene(forceTimer){
   renderAdminModeBanner();
   const friends=(sceneMode==='friends');
   const gv=document.getElementById('stageGlobalView');
@@ -4703,8 +4733,28 @@ function renderScene(){
     }
   }
   renderStageCard();
-  startStageTimer();
+  /* forceTimer=true — явная смена сцены/стола/режима: перезапускаем таймер с 20 сек.
+     Во всех остальных случаях (фоновые обновления) таймер не трогаем. */
+  if (forceTimer===true) startStageTimer();
+  else ensureStageTimerRunning();
   loadTableChat();
+}
+/* Фоновые обновления (чат, онлайн, лайки) НЕ должны перезапускать таймер и сбрасывать индекс:
+   если 20-секундный таймер уже тикает — оставляем его как есть; запускаем только если он остановлен
+   (например, вкладка Сцены была неактивна и интервал самоочистился) */
+function ensureStageTimerRunning(){
+  if (stageTimerIv) return;
+  startStageTimer();
+}
+/* Публикация нового поста: пересобираем очередь Сцены, свежий пост игрока — строго первым (индекс 0),
+   и перезапускаем 20-секундный таймер, чтобы игрок сразу увидел своё выступление */
+function promoteMyFreshPost(postId){
+  buildStageList();
+  const idx=stageList.findIndex(v=>String(v.id)===String(postId));
+  if (idx>0){ const v=stageList.splice(idx,1)[0]; stageList.unshift(v); }
+  stageIdx=0;
+  renderStageCard();
+  startStageTimer();
 }
 /* Блок «За столом сейчас»: реальные игроки моего стола Лиги + боты-зрители до 10 мест */
 function renderTableNow(){
@@ -4739,8 +4789,10 @@ function renderStageCard(){
   if (!stageList.length){
     const emptyTxt=sceneMode==='friends'
       ? 'Стол пока тихий... Позови друзей по ссылке «📩 Пригласить за стол»!'
-      : 'Стол пока тихий... Выполни задание во вкладке 🎯 Задание — и выйди на Сцену первым!';
-    box.innerHTML=`<div class="sub" style="text-align:center;padding:20px;">${emptyTxt}</div>`;
+      : '🎤 Сцена свободна! Выполни любое задание или нажми «🔄 Сменить стол», чтобы найти компанию';
+    box.innerHTML=`<div class="glass" style="text-align:center;padding:20px;">
+      <div class="sub" style="font-size:15px;line-height:1.5;">${emptyTxt}</div>
+    </div>`;
     const rr0=document.getElementById('stageReactRow');
     if (rr0) rr0.innerHTML='';
     updateStageBoostBtn();
