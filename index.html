@@ -641,6 +641,32 @@
   /* Заказ задания */
   .order-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
   .order-hint b { color: var(--accent); }
+
+  /* ================= ОНБОРДИНГ (пошаговая инструкция) ================= */
+  #tourOverlay { display: none; }
+  #tourOverlay.open { display: block; }
+  #tourDim { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 400; pointer-events: none; }
+  #tourHighlight {
+    position: fixed; z-index: 401; display: none; pointer-events: none;
+    border: 3px solid var(--accent); border-radius: 16px;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,0.82), 0 0 24px var(--accent-glow);
+    transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease;
+  }
+  #tourArrow {
+    position: fixed; z-index: 402; display: none; pointer-events: none;
+    font-size: 34px; line-height: 1; animation: tourArrowBounce 1s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(255,214,0,0.8));
+  }
+  @keyframes tourArrowBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  #tourCard {
+    position: fixed; left: 16px; right: 16px; bottom: 120px; z-index: 403;
+    max-width: 428px; margin: 0 auto;
+    background: var(--surface); border: 2px solid var(--accent); border-radius: 20px;
+    padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    animation: settingsIn 0.22s ease;
+  }
+  .tour-steps { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 700; }
+  .tour-text { font-size: 14px; line-height: 1.5; margin-bottom: 12px; color: var(--text); }
 </style>
 </head>
 <body data-theme="dark">
@@ -667,6 +693,11 @@
       <div class="bp-bar"><div class="bp-bar-fill" id="bpBarFill" style="width:0%;"></div></div>
       <div class="sub" style="margin-top:6px;" id="bpXpText">0 / 100 XP до следующего уровня</div>
       <div class="prof-fire" id="profFire">🔥 0 дней подряд • 🧊 Щитов: 0</div>
+      <!-- Плашка восстановления погасшего Огонька -->
+      <div id="fireRestorePlate" style="display:none; margin-top:10px; padding:12px 14px; border-radius:14px; background:rgba(255,77,77,0.10); border:1.5px solid var(--danger);">
+        <div style="font-size:13px; font-weight:700; margin-bottom:8px;">💨 Твой огонёк погас, восстанови его!</div>
+        <button class="btn btn-danger" style="width:100%;" id="fireRestoreBtn" onclick="restoreFire()">🔥 Восстановить за 50 ⭐</button>
+      </div>
 
       <!-- Статистика автора -->
       <div class="prof-stats">
@@ -1097,7 +1128,12 @@
       <div class="fb-note">Сообщение придёт напрямую разработчику TikiDon.</div>
     </div>
 
-    <!-- 5. Панель модерации (только для администраторов) -->
+    <!-- 5. Обучение (онбординг) -->
+    <div class="settings-block">
+      <button class="btn btn-ghost" style="width:100%;" onclick="restartTour()">📖 Пройти обучение заново</button>
+    </div>
+
+    <!-- 6. Панель модерации (только для администраторов) -->
     <div class="settings-block" id="adminBlock" style="display:none;">
       <button class="btn btn-duel" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="closeSettings();openModPanel();">
         <span>🛡️ Панель модерации</span>
@@ -1173,16 +1209,24 @@
   </div>
 </div>
 
+<!-- ОНБОРДИНГ: пошаговая инструкция при первом входе -->
+<div id="tourOverlay">
+  <div id="tourDim"></div>
+  <div id="tourHighlight"></div>
+  <div id="tourArrow">👇</div>
+  <div id="tourCard"></div>
+</div>
+
 <!-- НИЖНЯЯ НАВИГАЦИЯ: 4 вкладки, центр — Сцена -->
 <div class="dock-wrap">
   <div class="dock">
-    <button class="nav-btn" onclick="go('today',this)"><span class="nav-ico">👤</span>Профиль</button>
-    <button class="nav-btn" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание<span class="nav-badge" id="missionNavBadge" style="display:none;">0</span></button>
-    <button class="nav-btn nav-btn-accent active" onclick="go('check',this)">
+    <button class="nav-btn" id="tourNavToday" onclick="go('today',this)"><span class="nav-ico">👤</span>Профиль</button>
+    <button class="nav-btn" id="tourNavMission" onclick="go('mission',this)"><span class="nav-ico">🎯</span>Задание<span class="nav-badge" id="missionNavBadge" style="display:none;">0</span></button>
+    <button class="nav-btn nav-btn-accent active" id="tourNavScene" onclick="go('check',this)">
       <span class="nav-ico">🔥</span>
       <span>Сцена</span>
     </button>
-    <button class="nav-btn" onclick="go('friends',this)"><span class="nav-ico">👥</span>Люди<span class="nav-badge" id="friendsNavBadge" style="display:none;">0</span></button>
+    <button class="nav-btn" id="tourNavPeople" onclick="go('friends',this)"><span class="nav-ico">👥</span>Люди<span class="nav-badge" id="friendsNavBadge" style="display:none;">0</span></button>
     <button class="nav-btn" onclick="openSettings()"><span class="nav-ico">⚙️</span>Настройки<span class="admin-badge" id="gearAdminBadge" style="display:none;">0</span></button>
   </div>
 </div>
@@ -1363,6 +1407,11 @@
    -- alter table submissions add column if not exists show_on_stage boolean not null default true;
    -- alter table profiles add column if not exists is_banned boolean not null default false;
    -- alter table profiles add column if not exists ban_reason text;
+   -- Огонёк: бэкап погасшей серии (для восстановления) и флаг «огонёк погас»:
+   -- alter table profiles add column if not exists lost_streak_backup integer not null default 0;
+   -- alter table profiles add column if not exists fire_lost boolean not null default false;
+   -- Онбординг: пошаговая инструкция показывается, пока tutorial_v1_done = false:
+   -- alter table profiles add column if not exists tutorial_v1_done boolean not null default false;
 
    -- Открытые политики (авторизация идёт через Telegram initData,
    -- поэтому для MVP доступ анонимный; для продакшена ограничьте его):
@@ -2087,7 +2136,7 @@ let tgUser = null;
 })();
 
 /* ================= ТЕКУЩИЙ ПОЛЬЗОВАТЕЛЬ ================= */
-let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, xp:0, level:1, cases_count:0, bonus_cases:0, streak:0, last_streak_date:null, streak_shields:0, stars:0, crowns_count:0 };
+let ME = { id:'demo_user', name:'Демо игрок', username:null, avatar_url:null, xp:0, level:1, cases_count:0, bonus_cases:0, streak:0, last_streak_date:null, streak_shields:0, stars:0, crowns_count:0, fire_lost:false, lost_streak_backup:0, tutorial_v1_done:null };
 (function initMe(){
   if (tgUser && tgUser.id) {
     ME.id = String(tgUser.id);
@@ -2752,6 +2801,11 @@ async function loadProfiles(){
     ME.streak = mine.streak || 0;
     ME.last_streak_date = mine.last_streak_date || null;
     ME.streak_shields = mine.streak_shields || 0;
+    /* Огонёк погас: бэкап серии для восстановления + флаг */
+    ME.fire_lost = !!mine.fire_lost;
+    ME.lost_streak_backup = mine.lost_streak_backup || 0;
+    /* Онбординг: инструкция показывается, пока tutorial_v1_done === false */
+    ME.tutorial_v1_done = mine.tutorial_v1_done;
     /* Новая экономика: Stars и Короны */
     ME.stars = (mine.stars_balance !== undefined && mine.stars_balance !== null) ? mine.stars_balance : (ME.stars||0);
     ME.crowns_count = mine.crowns_count || 0;
@@ -2803,19 +2857,66 @@ function checkStreakOnLoad(){
       toast(`🧊 Сработал Щит огонька! Твоя серия из ${ME.streak} дн. спасена (осталось щитов: ${ME.streak_shields})`);
       playSound('success');
     } else {
-      ME.streak=0; ME.last_streak_date=null;
-      persistStreak();
-      toast('💨 Огонёк погас из-за пропуска дня');
-      playSound('error');
+      loseStreakFire();
     }
     render();
     return;
   }
   /* Пропущено 2 и более дней — серия сгорает (щит спасает только 1 день) */
+  loseStreakFire();
+  render();
+}
+/* Потеря Огонька: бэкап серии в profiles.lost_streak_backup (+localStorage),
+   обнуление серии, серая иконка, плашка восстановления и уведомление в бот */
+async function loseStreakFire(){
+  const lost=(ME.streak||0);
+  if (lost>0){
+    ME.lost_streak_backup=lost;
+    ME.fire_lost=true;
+  }
   ME.streak=0; ME.last_streak_date=null;
-  persistStreak();
-  toast('💨 Огонёк погас из-за пропуска дня');
+  await persistStreak();
+  await persistFireLost();
+  toast('💨 Твой огонёк погас, восстанови его!');
   playSound('error');
+  tgNotify('💨 Твой огонёк погас, восстанови его!');
+}
+/* Сохранение состояния погасшего Огонька (БД + localStorage) */
+async function persistFireLost(){
+  try {
+    localStorage.setItem('tikidon_fire_lost', ME.fire_lost ? '1' : '0');
+    localStorage.setItem('tikidon_fire_backup', String(ME.lost_streak_backup||0));
+  } catch(e){}
+  if (sb) await dbq(sb.from('profiles').update({
+    lost_streak_backup: ME.lost_streak_backup||0,
+    fire_lost: !!ME.fire_lost
+  }).eq('id',ME.id));
+}
+/* Уведомление в бот через Edge Function tg-notify (если подключена) */
+async function tgNotify(text){
+  if (!text || !sb) return;
+  try {
+    await fetch(SUPABASE_URL + '/functions/v1/tg-notify', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
+      body:JSON.stringify({user_id:String(ME.id), text:text})
+    });
+  } catch(e){ /* tg-notify не подключена — тихо пропускаем */ }
+}
+/* Восстановление Огонька из бэкапа за Stars */
+const FIRE_RESTORE_COST = 50;
+async function restoreFire(){
+  if (!(ME.lost_streak_backup>0)){ toast('Огонёк уже горит 🔥'); return; }
+  const ok=await spendStars(FIRE_RESTORE_COST);
+  if (!ok) return;
+  ME.streak=ME.lost_streak_backup;
+  ME.last_streak_date=getMskDateStr();
+  ME.lost_streak_backup=0;
+  ME.fire_lost=false;
+  await persistStreak();
+  await persistFireLost();
+  toast(`🔥 Огонёк восстановлен! Серия: ${ME.streak} ${pluralDays(ME.streak)}`);
+  playSound('fire');
   render();
 }
 /* Продление Огонька (+1 день). Главный триггер — публикация задания в submissions */
@@ -2823,6 +2924,12 @@ function incrementDailyStreak(){
   const today=getMskDateStr();
   const last=ME.last_streak_date;
   if (last===today) return; /* за сегодня огонёк уже зажжён */
+  /* Новое задание без восстановления: серия начинается с 1, Огонёк снова ярко-оранжевый */
+  if (ME.fire_lost || (ME.lost_streak_backup||0)>0){
+    ME.fire_lost=false;
+    ME.lost_streak_backup=0;
+    persistFireLost();
+  }
   const yesterday=getMskDateStr(-1);
   if (last===yesterday){
     ME.streak=(ME.streak||0)+1;
@@ -2869,6 +2976,13 @@ function go(id, btn){
   document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
   if (btn) btn.classList.add('active');
   render();
+  /* Онбординг: если игрок сам нажал подсвеченную вкладку — переходим к следующему шагу */
+  if (tourActive()){
+    const step=TOUR_STEPS[tourIdx];
+    if (step && step.nav===id){
+      setTimeout(()=>{ if (tourActive() && TOUR_STEPS[tourIdx] && TOUR_STEPS[tourIdx].nav===id) tourNext(); }, 500);
+    }
+  }
 }
 function openScreen(id){
   playSound('click');
@@ -3380,9 +3494,20 @@ function renderBattlePass(){
   if (barEl) barEl.style.width=Math.min(100, inLvl)+'%';
   const txtEl=document.getElementById('bpXpText');
   if (txtEl) txtEl.textContent=`${inLvl} / ${XP_PER_LEVEL} XP до ${lvl+1} уровня`;
-  /* Огонёк встроен в карточку профиля (+ количество щитов) */
+  /* Огонёк встроен в карточку профиля (+ количество щитов).
+     Погасший Огонёк: серая иконка (grayscale) и плашка восстановления */
   const pf=document.getElementById('profFire');
-  if (pf) pf.textContent=`🔥 ${ME.streak||0} ${pluralDays(ME.streak||0)} подряд • 🧊 Щитов: ${ME.streak_shields||0}`;
+  if (pf){
+    pf.textContent=`🔥 ${ME.streak||0} ${pluralDays(ME.streak||0)} подряд • 🧊 Щитов: ${ME.streak_shields||0}`;
+    pf.style.filter=((ME.streak||0)===0)?'grayscale(1) opacity(0.6)':'';
+  }
+  const plate=document.getElementById('fireRestorePlate');
+  if (plate){
+    const showPlate=ME.fire_lost && (ME.streak||0)===0 && (ME.lost_streak_backup||0)>0;
+    plate.style.display=showPlate?'block':'none';
+    const btn=document.getElementById('fireRestoreBtn');
+    if (btn && showPlate) btn.textContent=`🔥 Восстановить серию (${ME.lost_streak_backup} ${pluralDays(ME.lost_streak_backup)}) за ${FIRE_RESTORE_COST} ⭐`;
+  }
   /* Полка трофеев в профиле */
   const psh=document.getElementById('profShelf');
   if (psh){
@@ -4420,13 +4545,13 @@ function renderRatingModal(){
     const lg=lgFor(p.lvl);
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(p.name[0]);
     const following=isFollowingUser(p.id);
-    html+=`<div class="friend-row">
+    html+=`<div class="friend-row" onclick="openPlayerCard('${p.id}')">
       <div class="friend-av clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')">${av}</div>
       <div class="friend-info" onclick="openPlayerCard('${p.id}')">
         <div class="friend-name clickable-nick ${nickClassOf(p.id)}">#${i+1} · ${escapeHtml(p.name)}${p.me?' (вы)':''}</div>
         <div class="friend-tag">${lg.i} ${lg.t} · ${p.xp} XP · 👑 ${crownsCountFor(p.id)}</div>
       </div>
-      ${p.me?'':`<button class="btn ${following?'btn-ghost':'btn-primary'} btn-sm" onclick="toggleFollowUser('${p.id}')">${following?'✓':'＋'}</button>`}
+      ${p.me?'':`<button class="btn ${following?'btn-ghost':'btn-primary'} btn-sm" onclick="event.stopPropagation();toggleFollowUser('${p.id}')">${following?'✓':'＋'}</button>`}
     </div>`;
   });
   /* Лиги */
@@ -4684,6 +4809,116 @@ async function loadFollows(){
   const r=await dbq(sb.from('follows').select('*').or(`follower_id.eq.${myId},following_id.eq.${myId}`).limit(500));
   followsCache=r.data||[];
 }
+/* ================= ОНБОРДИНГ: пошаговая инструкция ================= */
+let tourIdx=-1;
+let tourAdvLock=0;
+const TOUR_STEPS=[
+  {id:'welcome', nav:null, screen:null, target:null, btn:'Начать 👉',
+   text:'👋 Приветствую тебя в игре TikiDon! Здесь ты выполняешь задания, выходишь на Сцену и становишься популярным'},
+  {id:'mission-tab', nav:'mission', screen:null, target:'#tourNavMission', btn:'Продолжить 👉',
+   text:'Чтобы начать играть, зайди во вкладку «Задание»'},
+  {id:'tasks', nav:null, screen:'mission', target:'#todayList', btn:'Продолжить 👉',
+   text:'Выбери любое задание и загрузи фото или напиши текст. Задания публикуют твой пост на общую Сцену!'},
+  {id:'scene', nav:'check', screen:null, target:'#tourNavScene', btn:'Продолжить 👉',
+   text:'Перейди на «Сцену» — здесь другие игроки смотрят твои посты, ставят реакции (+1 XP) и дарят Короны (+10 XP)!'},
+  {id:'people', nav:'friends', screen:null, target:'#tourNavPeople', btn:'Продолжить 👉',
+   text:'Во вкладке «Люди» можно подписываться на авторов, общаться в чате и заказывать им челленджи за Stars'},
+  {id:'profile', nav:'today', screen:null, target:'#tourNavToday', btn:'Завершить обучение',
+   text:'В «Профиле» открывай Кейсы с редкими рамками и трофеями, следи за Огоньком и смотри своё место в Рейтинге!'}
+];
+function tourActive(){ return tourIdx>=0 && tourIdx<TOUR_STEPS.length; }
+function startTour(force){
+  if (tourActive()) return;
+  if (!force){
+    try { if (localStorage.getItem('tikidon_tour_done')==='true') return; } catch(e){}
+    if (ME.tutorial_v1_done!==false) return;
+  }
+  tourIdx=0;
+  renderTourStep();
+}
+function renderTourStep(){
+  if (!tourActive()){ hideTour(); return; }
+  const step=TOUR_STEPS[tourIdx];
+  const ov=document.getElementById('tourOverlay');
+  const hl=document.getElementById('tourHighlight');
+  const dim=document.getElementById('tourDim');
+  const ar=document.getElementById('tourArrow');
+  const card=document.getElementById('tourCard');
+  if (!ov || !hl || !dim || !card) return;
+  ov.classList.add('open');
+  /* Переходим на нужный экран, если цель находится в нём */
+  if (step.screen){ openScreen(step.screen); }
+  card.innerHTML=`
+    <div class="tour-steps">Шаг ${tourIdx+1} из ${TOUR_STEPS.length}</div>
+    <div class="tour-text">${step.text}</div>
+    <button class="btn btn-primary" style="width:100%;" onclick="tourNext()">${step.btn}</button>`;
+  card.style.top='auto';
+  card.style.transform='none';
+  card.style.bottom='120px';
+  if (!step.target){
+    hl.style.display='none';
+    dim.style.display='block';
+    if (ar) ar.style.display='none';
+    return;
+  }
+  dim.style.display='none';
+  requestAnimationFrame(()=>positionTourStep(step));
+}
+function positionTourStep(step){
+  const el=document.querySelector(step.target);
+  const hl=document.getElementById('tourHighlight');
+  const ar=document.getElementById('tourArrow');
+  if (!el || !hl){ setTimeout(()=>{ if (tourActive()) positionTourStep(TOUR_STEPS[tourIdx]); },300); return; }
+  const r=el.getBoundingClientRect();
+  const pad=8;
+  hl.style.display='block';
+  hl.style.left=(r.left-pad)+'px';
+  hl.style.top=(r.top-pad)+'px';
+  hl.style.width=(r.width+pad*2)+'px';
+  hl.style.height=(r.height+pad*2)+'px';
+  if (ar){
+    ar.style.display='block';
+    ar.style.left=Math.max(8,(r.left+r.width/2-16))+'px';
+    ar.style.top=Math.max(8,(r.top-pad-44))+'px';
+  }
+}
+function tourNext(){
+  if (!tourActive()) return;
+  const now=Date.now();
+  if (now-tourAdvLock<400) return;
+  tourAdvLock=now;
+  tourIdx++;
+  if (tourIdx>=TOUR_STEPS.length){ finishTour(); return; }
+  renderTourStep();
+}
+function finishTour(){
+  hideTour();
+  ME.tutorial_v1_done=true;
+  try { localStorage.setItem('tikidon_tour_done','true'); } catch(e){}
+  if (sb) dbq(sb.from('profiles').update({tutorial_v1_done:true}).eq('id',ME.id));
+  toast('🎓 Обучение завершено! Удачи на Сцене!');
+  playSound('success');
+  render();
+}
+function hideTour(){
+  tourIdx=-1;
+  const ov=document.getElementById('tourOverlay');
+  if (ov) ov.classList.remove('open');
+}
+/* Повторное обучение из «⚙️ Настройки» */
+function restartTour(){
+  playSound('click');
+  closeSettings();
+  ME.tutorial_v1_done=false;
+  try { localStorage.setItem('tikidon_tour_done','false'); } catch(e){}
+  if (sb) dbq(sb.from('profiles').update({tutorial_v1_done:false}).eq('id',ME.id));
+  tourIdx=-1;
+  startTour(true);
+}
+/* Перестановка подсветки при прокрутке/изменении размера */
+window.addEventListener('resize', ()=>{ if (tourActive() && TOUR_STEPS[tourIdx] && TOUR_STEPS[tourIdx].target) positionTourStep(TOUR_STEPS[tourIdx]); });
+window.addEventListener('scroll', ()=>{ if (tourActive() && TOUR_STEPS[tourIdx] && TOUR_STEPS[tourIdx].target) positionTourStep(TOUR_STEPS[tourIdx]); }, {passive:true});
+
 /* ================= СБРОС / РЕНДЕР ================= */
 function resetAll(){
   if (!confirm('Сбросить весь прогресс?')) return;
@@ -4819,6 +5054,8 @@ async function payReferralBonus(refId){
     startPolling();
     /* Догоняем истёкшие заказы */
     await resolveExpiredTasks();
+    /* Онбординг: пошаговая инструкция для новых игроков (tutorial_v1_done = false) */
+    if (ME.tutorial_v1_done===false){ setTimeout(()=>startTour(), 600); }
   } catch(e){ dbErr(e); }
 })();
 </script>
@@ -4982,7 +5219,7 @@ async function payReferralBonus(refId){
   const origFetch = window.fetch;
   window.fetch = async function(...args) {
     const res = await origFetch.apply(this, args);
-    if (!res.ok && String(args[0]).includes('supabase.co')) {
+    if (!res.ok && String(args[0]).includes('supabase.co') && !String(args[0]).includes('tg-notify')) {
       try {
         const clone = res.clone();
         const errData = await clone.json();
