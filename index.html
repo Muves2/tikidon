@@ -800,9 +800,11 @@
     <div id="stageGlobalView">
       <div class="glass">
         <div class="stage-league">
-          <div class="stage-league-title" id="stageLeagueTitle">🪵 Новичок</div>
-          <div class="sub" id="stageLeagueXp">0 / 100 XP · LVL 1</div>
+          <div class="stage-league-title" id="stageLeagueTitle">🪵 Новичок · Стол #1</div>
+          <button class="stage-next" onclick="changeTable()" title="Пересесть за другой стол">🔄 Сменить стол</button>
         </div>
+        <div class="sub" id="stageLeagueXp">0 / 100 XP · LVL 1</div>
+      </div>
         <div class="stage-progress">
           <div class="bp-bar"><div class="bp-bar-fill" id="stageBarFill" style="width:0%;"></div></div>
           <div class="sub" style="margin-top:4px;" id="stageLeagueProgress">0 / 100 XP до 2 уровня</div>
@@ -1469,6 +1471,10 @@
    -- Мут чата (выдаёт админ):
    -- alter table profiles add column if not exists muted_until timestamptz;
    -- alter table profiles add column if not exists mute_reason text;
+   -- Автоматическая рассадка по столам Лиги (максимум 10 человек за столом):
+   -- alter table profiles add column if not exists current_table_num integer not null default 1;
+   -- alter table profiles add column if not exists last_seen timestamptz;
+   -- Активные за столом: last_seen > now() - interval '3 minutes'
 
    -- Новая экономика (добавьте колонки, если таблицы уже созданы):
    -- alter table profiles add column if not exists stars_balance integer not null default 0;
@@ -2136,15 +2142,19 @@ function renderModTables(){
   if (!IS_ADMIN) return;
   const box=document.getElementById('modTablesPane');
   if (!box) return;
-  /* Общие Лиги: количество игроков каждого стола */
+  /* Общие Лиги: активные столы с номерами и заполненностью (X / 10) */
   const L=stageLeagues();
-  let leaguesHtml=L.map((r,i)=>{
-    const hi=L[i+1]?L[i+1].min-1:Infinity;
-    const n=profilesCache.filter(p=>{
-      const lv=p.level||levelFromXP(p.xp||0);
-      return !p.is_banned && lv>=r.min && lv<=hi;
-    }).length;
-    return `<div class="friend-row"><div class="friend-info"><div class="friend-name">${r.i} ${r.t}</div><div class="friend-tag">Общая Сцена · игроков: ${n}</div></div><button class="btn btn-ghost btn-sm" onclick="adminGoGlobal()">Войти за стол</button></div>`;
+  const now=Date.now();
+  let leaguesHtml=L.map(r=>{
+    const players=leaguePlayers(r.t);
+    const active=players.filter(isActiveRecently);
+    const byTable={};
+    active.forEach(p=>{ const t=p.current_table_num||1; byTable[t]=(byTable[t]||0)+1; });
+    const nums=Object.keys(byTable).map(Number).sort((a,b)=>a-b);
+    const rows=nums.length
+      ? nums.map(t=>`<div class="friend-row"><div class="friend-info"><div class="friend-name">${r.i} ${r.t} · Стол #${t}</div><div class="friend-tag">Активных: ${byTable[t]} / ${TABLE_SEATS}</div></div><button class="btn btn-ghost btn-sm" onclick="adminEnterGlobalTable('${r.t}',${t})">Войти за стол</button></div>`).join('')
+      : `<div class="sub" style="padding:4px 0;">${r.i} ${r.t} · нет активных столов</div>`;
+    return `<div class="settings-block-title" style="margin-top:8px;">${r.i} ${r.t} · игроков всего: ${players.length}</div>${rows}`;
   }).join('');
   /* Столы друзей: список всех с количеством участников */
   let tablesHtml='';
@@ -2193,9 +2203,18 @@ function renderModTables(){
 }
 function adminGoGlobal(){
   closeModPanel();
+  adminTableView=null;
   sceneMode='global';
   go('check');
   toast('👁 Режим контроля: Общая Сцена');
+}
+/* Админ входит за любой стол Лиги (даже не своей) */
+function adminEnterGlobalTable(league, num){
+  closeModPanel();
+  adminTableView={league:league, num:num};
+  sceneMode='global';
+  go('check');
+  toast('👁 Режим контроля: '+league+' · Стол #'+num);
 }
 async function adminEnterTable(tableId){
   closeModPanel();
@@ -3030,6 +3049,9 @@ async function loadProfiles(){
     /* Мут чата (выдаётся админом): muted_until + mute_reason */
     ME.muted_until = mine.muted_until || null;
     ME.mute_reason = mine.mute_reason || null;
+    /* Рассадка по столам: current_table_num + last_seen */
+    ME.current_table_num = mine.current_table_num || 1;
+    ME.last_seen = mine.last_seen || null;
     /* Огонёк погас: бэкап серии для восстановления + флаг */
     ME.fire_lost = !!mine.fire_lost;
     ME.lost_streak_backup = mine.lost_streak_backup || 0;
@@ -4075,19 +4097,16 @@ function isProfileBanned(uid){
   return !!(p && p.is_banned);
 }
 function buildStageList(){
-  const {cur}=stageLeagueBounds();
-  const myLvl=myLeagueLevel();
-  const leagueIds=profilesCache.filter(p=>{
-    const lv=p.level || levelFromXP(p.xp||0);
-    let lo=cur.min, hi=Infinity;
-    const L=stageLeagues(); const idx=L.findIndex(x=>x.t===cur.t);
-    if (idx>-1 && L[idx+1]) hi=L[idx+1].min-1;
-    return lv>=lo && lv<=hi;
-  }).map(p=>p.id);
+  /* Очередь выступлений: игроки моего стола Лиги (current_table_num), по одному посту на игрока */
+  const tnum=sceneTableNum();
+  const leagueName=sceneLeagueInfo().t;
+  const tableIds=leaguePlayers(leagueName)
+    .filter(p=>(p.current_table_num||1)===tnum)
+    .map(p=>p.id);
   const now=Date.now();
   /* Анти-флуд: только посты, разрешённые к показу на Сцене, по одному на игрока */
   const pool=subsCache.filter(v=>
-    leagueIds.includes(v.user_id) &&
+    tableIds.includes(v.user_id) &&
     v.status==='approved' &&
     v.show_on_stage!==false &&
     !isProfileBanned(v.user_id)
@@ -4295,13 +4314,121 @@ function renderFriendsTableView(){
 let tableChatOpen=false;
 let tableChatMessages=[];
 let tableChatTimer=null;
+/* ================= АВТОРАССАДКА ПО СТОЛАМ ЛИГИ (максимум 10 человек) ================= */
+const TABLE_SEATS=10;
+const ACTIVE_WINDOW_MS=3*60*1000;   /* активен: last_seen свежее 3 минут */
+let adminTableView=null;            /* {league:'Новичок', num:2} — режим контроля админа */
+function myTableNum(){ return (ME.current_table_num||1); }
+function isActiveRecently(p){ return !!(p && p.last_seen && (Date.now()-new Date(p.last_seen).getTime())<ACTIVE_WINDOW_MS); }
+/* Текущая Лига/стол с учётом режима контроля админа */
+function sceneLeagueInfo(){
+  if (adminTableView){
+    const L=stageLeagues().find(x=>x.t===adminTableView.league);
+    if (L) return L;
+  }
+  return stageLeagueBounds().cur;
+}
+function sceneTableNum(){ return adminTableView ? adminTableView.num : myTableNum(); }
+/* Все реальные игроки Лиги (по названию), без забаненных */
+function leaguePlayers(leagueName){
+  const L=stageLeagues();
+  const idx=L.findIndex(x=>x.t===leagueName);
+  if (idx<0) return [];
+  const lo=L[idx].min, hi=L[idx+1]?L[idx+1].min-1:Infinity;
+  return profilesCache.filter(p=>{
+    const lv=p.level || levelFromXP(p.xp||0);
+    return !p.is_banned && lv>=lo && lv<=hi;
+  });
+}
+/* Активные (last_seen свежий) реальные игроки стола tnum в Лиге */
+function tableActivePlayers(leagueName, tnum, includeMe){
+  return leaguePlayers(leagueName).filter(p=>{
+    if (!isActiveRecently(p)) return false;
+    if (!includeMe && String(p.id)===String(ME.id)) return false;
+    return (p.current_table_num||1)===tnum;
+  });
+}
+/* Heartbeat: я на Сцене, обновляю last_seen каждые 30 сек */
+async function heartbeat(){
+  if (!sb) return;
+  const nowIso=new Date().toISOString();
+  ME.last_seen=nowIso;
+  await dbq(sb.from('profiles').update({last_seen:nowIso}).eq('id',String(ME.id)));
+}
+/* Пересадка: обновить current_table_num в Supabase и перерисовать */
+async function moveTable(tnum, announce){
+  const t=Math.max(1, tnum|0);
+  ME.current_table_num=t;
+  if (sb) await dbq(sb.from('profiles').update({current_table_num:t}).eq('id',String(ME.id)));
+  const p=profileById(ME.id);
+  if (p) p.current_table_num=t;
+  if (announce){ toast('🔄 Вы пересели за Стол #'+t); playSound('success'); }
+  renderScene();
+  loadTableChat();
+}
+/* Поиск свободного места при входе: если мой стол переполнен (10+ активных) —
+   пересаживаем на стол с наименьшим номером, где меньше 10 человек, иначе создаём новый */
+async function ensureSeat(){
+  if (!sb || adminTableView) return;
+  const league=stageLeagueBounds().cur.t;
+  const active=leaguePlayers(league).filter(isActiveRecently);
+  const byTable={};
+  active.forEach(p=>{ const t=p.current_table_num||1; byTable[t]=(byTable[t]||0)+1; });
+  /* Мой собственный last_seen мог ещё не попасть в кэш — считаю себя на своём столе */
+  const myT=myTableNum();
+  const mineCount=(byTable[myT]||0);
+  if (mineCount<=TABLE_SEATS) return; /* место есть */
+  let target=null;
+  for (let t=1;t<=999;t++){
+    if ((byTable[t]||0)<TABLE_SEATS){ target=t; break; }
+  }
+  if (target==null){
+    const nums=Object.keys(byTable).map(Number);
+    target=Math.max(1, ...(nums.length?nums:[1]))+1;
+  }
+  await moveTable(target, true);
+}
+/* Кнопка «🔄 Сменить стол» в шапке Общей Сцены */
+async function changeTable(){
+  playSound('click');
+  if (adminTableView){ toast('👁 Режим контроля админа — смена стола недоступна'); return; }
+  if (!sb){ toast('База не подключена'); playSound('error'); return; }
+  await heartbeat();
+  await loadProfiles();
+  const league=stageLeagueBounds().cur.t;
+  const active=leaguePlayers(league).filter(p=>isActiveRecently(p) && String(p.id)!==String(ME.id));
+  const byTable={};
+  active.forEach(p=>{ const t=p.current_table_num||1; byTable[t]=(byTable[t]||0)+1; });
+  const myT=myTableNum();
+  /* 1) другой стол, где есть живые люди (1..9) и есть свободное место */
+  let target=null;
+  for (let t=1;t<=999;t++){
+    if (t!==myT && (byTable[t]||0)>=1 && (byTable[t]||0)<TABLE_SEATS){ target=t; break; }
+  }
+  if (target){ await moveTable(target, true); return; }
+  /* 2) живых столов нет: если мой полон (10/10) — пересаживаем на новый */
+  if ((byTable[myT]||0)>=TABLE_SEATS){
+    const nums=Object.keys(byTable).map(Number);
+    await moveTable(Math.max(myT, ...(nums.length?nums:[myT]))+1, true);
+    return;
+  }
+  /* 3) мой стол не полон и других живых столов нет */
+  toast('Сейчас это единственный активный стол в вашей Лиге');
+}
+/* Счётчик реальных игроков моего (или контролируемого) стола */
+function tableRealCount(leagueName, tnum){
+  const list=tableActivePlayers(leagueName, tnum, true);
+  return list.length;
+}
+
 function currentRoomKey(){
   if (sceneMode==='friends' && myFriendTable) return 'table_'+myFriendTable.id;
-  return 'global_'+(stageLeagueBounds().cur.t || 'Новичок');
+  /* Чат привязан к конкретному столу Лиги */
+  return 'global_'+(sceneLeagueInfo().t || 'Новичок')+'_'+sceneTableNum();
 }
 function roomDisplayName(){
   if (sceneMode==='friends' && myFriendTable) return '🍻 '+(myFriendTable.name||('Стол '+myFriendTable.code));
-  return '🔥 Стол «'+(stageLeagueBounds().cur.i+' '+stageLeagueBounds().cur.t)+'»';
+  return '🔥 '+(sceneLeagueInfo().i+' '+sceneLeagueInfo().t)+' · Стол #'+sceneTableNum();
 }
 function isMuted(){
   return !!(ME.muted_until && new Date(ME.muted_until).getTime()>Date.now());
@@ -4440,7 +4567,7 @@ function renderScene(){
   } else {
     const {cur,next}=stageLeagueBounds();
     const lt=document.getElementById('stageLeagueTitle');
-    if (lt) lt.textContent=`${cur.i} ${cur.t}`;
+    if (lt) lt.textContent=`${cur.i} ${cur.t} · Стол #${sceneTableNum()}`;
     const lx=document.getElementById('stageLeagueXp');
     const lvlNow=myLeagueLevel();
     const levelXP=(ME.xp||0)%XP_PER_LEVEL;
@@ -4460,32 +4587,27 @@ function renderScene(){
   startStageTimer();
   loadTableChat();
 }
-/* Блок «За столом сейчас»: реальные игроки лиги + боты-зрители до 8 мест */
+/* Блок «За столом сейчас»: реальные игроки моего стола Лиги + боты-зрители до 10 мест */
 function renderTableNow(){
   const box=document.getElementById('tableNow');
   if (!box) return;
-  const {cur}=stageLeagueBounds();
-  const myLvl=myLeagueLevel();
-  const L=stageLeagues(); const idx=L.findIndex(x=>x.t===cur.t);
-  const hi=L[idx+1]?L[idx+1].min-1:Infinity;
-  const real=profilesCache.filter(p=>{
-    const lv=p.level || levelFromXP(p.xp||0);
-    return lv>=cur.min && lv<=hi;
-  }).slice(0,6);
+  const league=sceneLeagueInfo().t;
+  const tnum=sceneTableNum();
+  /* Реальные активные игроки моего стола (я — первый) */
+  const real=tableActivePlayers(league, tnum, true)
+    .sort((a,b)=>String(a.id)===String(ME.id)?-1:String(b.id)===String(ME.id)?1:0);
   let html='';
-  /* Я — первый за столом */
-  const meAv=ME.avatar_url?`<img src="${ME.avatar_url}" alt="">`:escapeHtml(myAvatarLetter());
-  html+=`<div class="table-av online clickable-av ${frameClassOf(ME.id)}" onclick="openPlayerCard('${ME.id}')" title="Вы">${meAv}</div>`;
-  real.filter(p=>p.id!==ME.id).forEach(p=>{
+  real.forEach(p=>{
+    const isMe=String(p.id)===String(ME.id);
     const av=p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml(profileName(p)[0]);
-    html+=`<div class="table-av online clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')" title="${escapeHtml(profileName(p))}">${av}</div>`;
+    html+=`<div class="table-av online clickable-av ${frameClassOf(p.id)}" onclick="openPlayerCard('${p.id}')" title="${isMe?'Вы':escapeHtml(profileName(p))}">${av}</div>`;
   });
-  /* Боты-зрители: заполняем стол минимум до 6 участников */
-  const need=Math.max(0, 6-1-Math.max(0, real.length-1));
-  for (let i=0;i<need && i<8;i++){
+  /* Свободные места занимают боты-зрители: как только садятся реальные люди — боты уступают */
+  const need=Math.max(0, TABLE_SEATS-real.length);
+  for (let i=0;i<need;i++){
     html+=`<div class="table-av bot" title="Зритель">${BOT_AVATARS[(i+(ME.streak||0))%BOT_AVATARS.length]}</div>`;
   }
-  html+=`<span class="table-count">${1+Math.max(0,real.length-1)+need} за столом</span>`;
+  html+=`<span class="table-count">${real.length} / ${TABLE_SEATS} за столом</span>`;
   box.innerHTML=html;
 }
 /* Центральная карточка выступления */
@@ -5487,6 +5609,13 @@ function startPolling(){
     if (!tableChatOpen) return;
     await loadTableChat();
   }, 5000);
+  /* Heartbeat стола: last_seen каждые 30 секунд + перепроверка рассадки */
+  setInterval(async ()=>{
+    if (ME.is_banned || !sb) return;
+    await heartbeat();
+    await ensureSeat();
+    renderScene();
+  }, 30000);
   /* Просроченные задания помечаются expired: каждые 30 секунд */
   setInterval(async ()=>{
     await resolveExpiredTasks();
@@ -5575,6 +5704,9 @@ async function payReferralBonus(refId){
     await loadProfiles();
     /* Проверка бана: заблокированному игроку не загружаем остальное и не запускаем приложение */
     if (ME.is_banned){ return; }
+    /* Рассадка по столам: heartbeat + поиск свободного места (максимум 10 за столом) */
+    await heartbeat();
+    await ensureSeat();
     await loadMyReports();
     await Promise.all([loadFriends(), loadFollows(), loadSubmissions(), loadGifts(), loadFriendTasks(), loadChatPreviews(), loadFriendTables()]);
     if (IS_ADMIN) await loadAdminFeedback();
