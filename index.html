@@ -85,7 +85,8 @@
   .post-menu-btn:active { transform: scale(0.92); }
   /* Общий чат стола */
   .tc-box { display: flex; flex-direction: column; gap: 6px; }
-  .tc-list { max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+  .tc-list { height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+  .tc-msg .tc-text { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .tc-msg { display: flex; gap: 8px; align-items: flex-start; }
   .tc-msg .tc-av { width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; overflow: hidden; }
   .tc-msg .tc-av img { width: 100%; height: 100%; object-fit: cover; }
@@ -822,13 +823,28 @@
       <div id="stageCard"></div>
     </div>
 
-    <!-- Действия: реакции + чат стола, ниже — Корона и Буст -->
+    <!-- Действия: реакции, ниже — Корона и Буст, затем открытый чат стола -->
     <div class="glass" style="margin-top:10px;">
       <div class="stage-react-row" id="stageReactRow"></div>
-      <button class="stage-btn" style="width:100%;" onclick="openTableChat()">💬 Чат стола<small id="tableChatCount">0 сообщений</small></button>
       <div class="stage-actions" id="goldActionsRow" style="margin-top:8px;">
         <button class="stage-btn gold" onclick="giveCrown()">👑<small>Корона · 50 ⭐</small></button>
         <button class="stage-btn gold" id="stageBoostBtn" onclick="activateSceneBoost()">🚀<small id="stageBoostLabel">Буст · 50 ⭐</small></button>
+      </div>
+    </div>
+
+    <!-- Открытый чат стола (без кнопки — всегда на экране) -->
+    <div class="glass" id="tableChatBlock" style="margin-top:10px;">
+      <div class="row" style="margin-bottom:6px;">
+        <div class="title" style="font-size:14px;">💬 Чат стола</div>
+        <span class="sub" id="tcRoomLabel"></span>
+      </div>
+      <div class="tc-box">
+        <div class="tc-list" id="tcList"></div>
+        <div id="tcMutedNote"></div>
+        <div class="tc-input-row" id="tcInputRow">
+          <input type="text" id="tcInput" placeholder="Написать в чат стола..." maxlength="300" onkeydown="if(event.key==='Enter')sendTableChat()">
+          <button class="btn btn-primary btn-sm" style="width:auto;padding:10px 16px;" onclick="sendTableChat()">➤</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1044,24 +1060,6 @@
 </div>
 
 <!-- Общий чат стола (table_messages) -->
-<div id="tableChatModal" class="modal">
-  <div class="modal-sheet">
-    <div class="row" style="margin-bottom:8px;">
-      <div class="title">💬 Общий чат стола</div>
-      <button class="btn btn-ghost btn-sm" onclick="closeTableChat()">✕</button>
-    </div>
-    <div class="sub" id="tcRoomLabel" style="margin-bottom:8px;"></div>
-    <div class="tc-box">
-      <div class="tc-list" id="tcList"></div>
-      <div id="tcMutedNote"></div>
-      <div class="tc-input-row" id="tcInputRow">
-        <input type="text" id="tcInput" placeholder="Сообщение за столом..." maxlength="300" onkeydown="if(event.key==='Enter')sendTableChat()">
-        <button class="btn btn-primary btn-sm" style="width:auto;padding:10px 16px;" onclick="sendTableChat()">➤</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div id="reportModal" class="modal">
   <div class="modal-sheet">
     <div class="row" style="margin-bottom:8px;">
@@ -2256,7 +2254,7 @@ async function setPlayerMute(pid, hours, reason){
   if (String(pid)===String(ME.id)){ ME.muted_until=until; ME.mute_reason=reason; }
   if (hours>0){ toast(`🔇 Мут на ${hours} ч. выдан (${reason})`); playSound('success'); }
   else { toast('🔊 Мут снят'); playSound('success'); }
-  if (tableChatOpen) renderTableChat();
+  renderTableChat();
   render();
 }
 /* Мут прямо из чата стола: клик по нику открывает профиль, там кнопки для админа */
@@ -4310,10 +4308,8 @@ function renderFriendsTableView(){
     </div>`;
 }
 
-/* ================= ОБЩИЙ ЧАТ СТОЛА (Supabase: table_messages) ================= */
-let tableChatOpen=false;
+/* ================= ОБЩИЙ ЧАТ СТОЛА (Supabase: table_messages, всегда открыт на Сцене) ================= */
 let tableChatMessages=[];
-let tableChatTimer=null;
 /* ================= АВТОРАССАДКА ПО СТОЛАМ ЛИГИ (максимум 10 человек) ================= */
 const TABLE_SEATS=10;
 const ACTIVE_WINDOW_MS=3*60*1000;   /* активен: last_seen свежее 3 минут */
@@ -4435,17 +4431,21 @@ function isMuted(){
 }
 async function loadTableChat(){
   if (!sb) return;
+  /* Чат виден всегда; в режиме «Стол друзей» без выбранного стола блок скрывается */
+  const block=document.getElementById('tableChatBlock');
+  if (block) block.style.display=(sceneMode==='friends' && !myFriendTable)?'none':'';
+  if (sceneMode==='friends' && !myFriendTable) return;
   const r=await dbq(sb.from('table_messages').select('*').eq('room_key',currentRoomKey()).order('created_at',{ascending:false}).limit(60));
   tableChatMessages=(r.data||[]).reverse();
-  const cnt=document.getElementById('tableChatCount');
-  if (cnt) cnt.textContent=tableChatMessages.length+(tableChatMessages.length===1?' сообщение':' сообщений');
-  if (tableChatOpen) renderTableChat();
+  const lbl=document.getElementById('tcRoomLabel');
+  if (lbl) lbl.textContent=roomDisplayName();
+  renderTableChat();
 }
 function renderTableChat(){
   const list=document.getElementById('tcList');
   if (!list) return;
   if (!tableChatMessages.length){
-    list.innerHTML='<div class="sub" style="text-align:center;padding:14px;">Чат пока пуст — напиши первым!</div>';
+    list.innerHTML='<div class="sub" style="text-align:center;padding:10px;">Чат пока пуст — напиши первым!</div>';
   } else {
     list.innerHTML=tableChatMessages.map(m=>{
       const mine=String(m.user_id)===String(ME.id);
@@ -4459,6 +4459,7 @@ function renderTableChat(){
         </div>${del}
       </div>`;
     }).join('');
+    /* Автопрокрутка к самому свежему сообщению */
     list.scrollTop=list.scrollHeight;
   }
   /* Мут: блокируем ввод и показываем причину/срок */
@@ -4492,24 +4493,6 @@ async function delTableChatMsg(id){
   await dbq(sb.from('table_messages').delete().eq('id',id));
   playSound('delete');
   await loadTableChat();
-}
-async function openTableChat(){
-  if (sceneMode==='friends' && !myFriendTable){ toast('Сначала создай или выбери стол друзей'); playSound('error'); return; }
-  playSound('click');
-  tableChatOpen=true;
-  const lbl=document.getElementById('tcRoomLabel');
-  if (lbl) lbl.textContent=roomDisplayName();
-  document.getElementById('tableChatModal').classList.add('open');
-  await loadTableChat();
-  renderTableChat();
-  if (tableChatTimer) clearInterval(tableChatTimer);
-  tableChatTimer=setInterval(()=>{ if (tableChatOpen) loadTableChat(); }, 4000);
-}
-function closeTableChat(){
-  playSound('click');
-  tableChatOpen=false;
-  document.getElementById('tableChatModal').classList.remove('open');
-  if (tableChatTimer){ clearInterval(tableChatTimer); tableChatTimer=null; }
 }
 
 /* ================= МЕНЮ ПОСТА «⋮» (компактное управление) ================= */
@@ -5600,13 +5583,12 @@ function startPolling(){
     if (ME.is_banned){ return; }
     if (IS_MOD) await loadReports();
     await loadMyReports();
-    /* Бейдж чата стола (если сам чат закрыт) */
-    if (!tableChatOpen) await loadTableChat();
+    /* Чат стола всегда открыт — обновляем ленту */
+    await loadTableChat();
     render();
   }, 20000);
-  /* Чат стола: автообновление каждые 5 секунд (в т.ч. когда открыт) */
+  /* Чат стола: автообновление каждые 5 секунд */
   setInterval(async ()=>{
-    if (!tableChatOpen) return;
     await loadTableChat();
   }, 5000);
   /* Heartbeat стола: last_seen каждые 30 секунд + перепроверка рассадки */
@@ -5875,39 +5857,6 @@ async function payReferralBonus(refId){
       lastLeague = foundLeague;
     }
   }, 1500);
-})();
-</script>
-<!-- ======================================================================= -->
-  <script>
-(function() {
-  const origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const res = await origFetch.apply(this, args);
-    if (!res.ok && String(args[0]).includes('supabase.co') && !String(args[0]).includes('tg-notify')) {
-      try {
-        const clone = res.clone();
-        const errData = await clone.json();
-        alert('Детали ошибки Supabase:\n' + JSON.stringify(errData, null, 2));
-      } catch (_) {}
-    }
-    return res;
-  };
-})();
-</script>
-  <script>
-(function() {
-  const origErr = console.error;
-  console.error = function(...args) {
-    origErr.apply(console, args);
-    const msg = args.map(a => (a && a.message) ? a.message : (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ');
-    alert('JS Ошибка:\n' + msg);
-  };
-  window.addEventListener('error', function(e) {
-    alert('Сбой скрипта:\n' + (e.message || e.error));
-  });
-  window.addEventListener('unhandledrejection', function(e) {
-    alert('Promise Ошибка:\n' + (e.reason?.message || JSON.stringify(e.reason) || e.reason));
-  });
 })();
 </script>
 </body>
