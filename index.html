@@ -799,6 +799,9 @@
       <div class="people-tab" id="modeFriendsTab" onclick="setStageMode('friends')">🍻 Стол друзей</div>
     </div>
 
+    <!-- Плашка режима контроля администратора (зритель / участник) -->
+    <div id="adminModeBanner" class="glass" style="display:none; margin-bottom:10px; border-color:var(--danger);"></div>
+
     <!-- Общая Сцена: компактная плашка Лиги -->
     <div id="stageGlobalView">
       <div class="glass">
@@ -812,6 +815,7 @@
           <div class="sub" style="margin-top:4px;" id="stageLeagueProgress">0 / 100 XP до 2 уровня</div>
         </div>
         <div class="table-now" id="tableNow" style="margin-top:10px;"></div>
+        <div id="globalLocNote" style="margin-top:10px;"></div>
       </div>
     </div>
 
@@ -920,6 +924,13 @@
     </div>
     <div class="sub" id="textTaskTitle" style="margin-bottom:8px;"></div>
     <textarea id="textTaskInput" placeholder="Напиши свой ответ для ленты..."></textarea>
+    <div class="sub" style="margin-top:10px;">🔒 Приватность поста в Архиве подвигов:</div>
+    <select id="textTaskPrivacy">
+      <option value="public">🌍 Для всех</option>
+      <option value="followers">👥 Только подписчики</option>
+      <option value="table">🍻 Только друзья со стола</option>
+      <option value="private">🔒 Закрытый</option>
+    </select>
     <button class="btn btn-primary" style="margin-top:8px;" onclick="submitTextTask()">Опубликовать на Сцену</button>
   </div>
 </div>
@@ -933,6 +944,13 @@
     <div class="chips" id="deedCats"></div>
     <div id="deedList" style="max-height:270px; overflow-y:auto;"></div>
     <input type="text" id="custDeed" placeholder="Свой подвиг (публикация на Сцену)..." style="margin-top:10px;">
+    <div class="sub" style="margin-top:10px;">🔒 Приватность поста в Архиве подвигов:</div>
+    <select id="deedPrivacy">
+      <option value="public">🌍 Для всех</option>
+      <option value="followers">👥 Только подписчики</option>
+      <option value="table">🍻 Только друзья со стола</option>
+      <option value="private">🔒 Закрытый</option>
+    </select>
     <button class="btn btn-indigo" style="margin-top:8px;" onclick="pickDeedPhoto(document.getElementById('custDeed').value||'Добрый поступок',50)">📷 Снять и отправить</button>
   </div>
 </div>
@@ -1491,6 +1509,12 @@
    -- alter table profiles add column if not exists scene_boost_date text;
    -- Модерация: показ на Сцене, бан и причина бана:
    -- alter table submissions add column if not exists show_on_stage boolean not null default true;
+   -- Строгая изоляция постов по столам (Общая Сцена / Стол друзей):
+   -- alter table submissions add column if not exists room_key text;
+   -- Приватность постов Архива: 'public' | 'followers' | 'table' | 'private':
+   -- alter table submissions add column if not exists privacy text not null default 'public';
+   -- Строгая локация игрока: null = Общая Сцена Лиги, uuid = активный Стол друзей:
+   -- alter table profiles add column if not exists active_friend_table_id uuid;
    -- alter table profiles add column if not exists is_banned boolean not null default false;
    -- alter table profiles add column if not exists ban_reason text;
    -- Огонёк: бэкап погасшей серии (для восстановления) и флаг «огонёк погас»:
@@ -3065,6 +3089,9 @@ async function loadProfiles(){
     ME.scene_boosts_count = mine.scene_boosts_count || 0;
     ME.scene_boosts_used_today = mine.scene_boosts_used_today || 0;
     ME.scene_boost_date = mine.scene_boost_date || null;
+    /* Строгая локация игрока: profiles.active_friend_table_id (null = Общая Сцена) */
+    ME.active_friend_table_id = mine.active_friend_table_id || null;
+    st.friendTableId = ME.active_friend_table_id;
     save();
   }
 }
@@ -4113,13 +4140,17 @@ function buildStageList(){
   const tableIds=leaguePlayers(leagueName)
     .filter(p=>(p.current_table_num||1)===tnum)
     .map(p=>p.id);
+  if (adminTableView && adminTableView.mode==='participant' && !tableIds.includes(String(ME.id))) tableIds.push(String(ME.id));
   const now=Date.now();
-  /* Анти-флуд: только посты, разрешённые к показу на Сцене, по одному на игрока */
+  /* Строгая изоляция: на Общей Сцене — только посты с room_key 'global_...',
+     а игроки за «Столом друзей» (active_friend_table_id) здесь не активны */
   const pool=subsCache.filter(v=>
     tableIds.includes(v.user_id) &&
     v.status==='approved' &&
     v.show_on_stage!==false &&
-    !isProfileBanned(v.user_id)
+    !isProfileBanned(v.user_id) &&
+    String(v.room_key||'').indexOf('global_')===0 &&
+    !userAtFriendTable(v.user_id)
   );
   const byUser={};
   pool.forEach(v=>{
@@ -4146,10 +4177,32 @@ let friendTablesCache=[];               /* все столы (для админ-
 let friendMembersCache=[];              /* все участники столов */
 let myFriendTables=[];                  /* столы, где я состою */
 let myFriendTable=null;                 /* активный стол друзей */
-function activeFriendTableId(){ return (st && st.friendTableId) || null; }
+function activeFriendTableId(){ return ME.active_friend_table_id || (st && st.friendTableId) || null; }
 function setActiveFriendTable(id){
-  st.friendTableId=id || null; save();
+  st.friendTableId=id || null;
+  ME.active_friend_table_id=id || null;
+  save();
   myFriendTable=friendTablesCache.find(t=>String(t.id)===String(id)) || null;
+}
+/* Запись строгой локации игрока в profiles.active_friend_table_id (null = Общая Сцена) */
+async function persistActiveTable(id){
+  ME.active_friend_table_id=id || null;
+  st.friendTableId=id || null; save();
+  if (sb) await dbq(sb.from('profiles').update({active_friend_table_id:id||null}).eq('id',String(ME.id)));
+  myFriendTable=id?friendTablesCache.find(t=>String(t.id)===String(id))||myFriendTable:myFriendTable;
+}
+/* Строгая локация: игрок либо за Столом друзей, либо на Общей Сцене — одновременно только одно место */
+function myLocationTableId(){ return activeFriendTableId(); }
+function userAtFriendTable(uid){
+  if (String(uid)===String(ME.id)) return !!myLocationTableId();
+  const p=profileById(uid);
+  return !!(p && p.active_friend_table_id);
+}
+/* room_key нового поста: 'table_<id>' за Столом друзей, 'global_<Лига>' на Общей Сцене */
+function myPostRoomKey(){
+  const tid=myLocationTableId();
+  if (tid) return 'table_'+tid;
+  return 'global_'+(stageLeagueBounds().cur.t || 'Новичок');
 }
 async function loadFriendTables(){
   if (!sb) return;
@@ -4161,8 +4214,9 @@ async function loadFriendTables(){
   const mineIds=friendMembersCache.filter(m=>String(m.user_id)===myId).map(m=>String(m.table_id));
   myFriendTables=friendTablesCache.filter(t=>mineIds.includes(String(t.id)));
   const act=activeFriendTableId();
-  myFriendTable=myFriendTables.find(t=>String(t.id)===String(act)) || myFriendTables[0] || null;
-  if ((myFriendTable?String(myFriendTable.id):null)!==act) setActiveFriendTable(myFriendTable?myFriendTable.id:null);
+  /* Строгая локация: активен ТОЛЬКО стол из profiles.active_friend_table_id; авто-выбор запрещён */
+  myFriendTable = act ? (myFriendTables.find(t=>String(t.id)===String(act)) || null) : null;
+  if (myFriendTable && String(myFriendTable.id)!==String(act)) setActiveFriendTable(null);
 }
 function friendTableMembers(tableId){
   return friendMembersCache.filter(m=>String(m.table_id)===String(tableId));
@@ -4183,14 +4237,14 @@ async function createFriendTable(){
   if (!r.data){ toast('Не удалось создать стол'); playSound('error'); return; }
   await dbq(sb.from('friend_table_members').insert({table_id:r.data.id, user_id:String(ME.id), user_name:myDisplayName()}));
   await loadFriendTables();
-  setActiveFriendTable(r.data.id);
+  await persistActiveTable(r.data.id);
   playSound('success');
   toast('🍻 Стол создан! Приглашай друзей по ссылке');
   renderScene();
 }
 async function selectFriendTable(id){
-  setActiveFriendTable(id);
   playSound('click');
+  await persistActiveTable(id);
   renderScene();
 }
 async function joinTableByCode(code){
@@ -4207,8 +4261,18 @@ async function joinTableByCode(code){
     toast('🍻 Ты уже за столом «'+(t.name||t.code)+'»');
   }
   setActiveFriendTable(t.id);
+  await persistActiveTable(t.id);
   sceneMode='friends';
   renderScene();
+}
+/* 🚪 Выйти со стола друзей на Общую Сцену: сбрасывает active_friend_table_id = null */
+async function leaveFriendTableToGlobal(){
+  playSound('click');
+  await persistActiveTable(null);
+  myFriendTable=null;
+  sceneMode='global';
+  renderScene();
+  toast('🚪 Ты на 🔥 Общей Сцене своей Лиги');
 }
 function copyTableInvite(){
   if (!myFriendTable){ toast('Сначала создай или выбери стол'); return; }
@@ -4245,14 +4309,17 @@ function setStageMode(mode){
   renderScene();
 }
 function buildFriendsStageList(){
-  const members=friendTableMembers(myFriendTable ? myFriendTable.id : null).map(m=>String(m.user_id));
+  const viewT=viewedFriendTable();
+  const fid=viewT?viewT.id:null;
+  const members=friendTableMembers(fid).map(m=>String(m.user_id));
   const now=Date.now();
-  /* Только одобренные посты участников стола, по одному на игрока (анти-флуд), без XP */
+  /* Строгая изоляция: за «Столом друзей» — только посты с room_key === 'table_<id>' этого стола */
   const pool=subsCache.filter(v=>
     members.includes(String(v.user_id)) &&
     v.status==='approved' &&
     v.show_on_stage!==false &&
-    !isProfileBanned(v.user_id)
+    !isProfileBanned(v.user_id) &&
+    fid && v.room_key===('table_'+fid)
   );
   const byUser={};
   pool.forEach(v=>{
@@ -4280,7 +4347,13 @@ function renderFriendsTableView(){
     box.innerHTML='<div class="glass"><div class="sub" style="text-align:center;">База не подключена</div></div>';
     return;
   }
-  if (!myFriendTable){
+  /* 👁 Режим зрителя: показываем просматриваемый стол, не меняя свою локацию */
+  const viewT=viewedFriendTable();
+  if (adminViewTableId && !viewT){
+    box.innerHTML='<div class="glass"><div class="sub" style="text-align:center;">Стол не найден</div></div>';
+    return;
+  }
+  if (!viewT){
     /* Игрок ещё не создал и не выбрал стол */
     let others='';
     if (myFriendTables.length){
@@ -4298,8 +4371,9 @@ function renderFriendsTableView(){
       </div>`;
     return;
   }
-  const members=friendTableMembers(myFriendTable.id);
-  const isOwner=String(myFriendTable.owner_id)===String(ME.id);
+  const isViewer=adminViewTableId && String(viewT.id)===String(adminViewTableId);
+  const members=friendTableMembers(viewT.id);
+  const isOwner=String(viewT.owner_id)===String(ME.id);
   const avatars=members.slice(0,8).map(m=>{
     const p=profileById(m.user_id);
     const av=p&&p.avatar_url?`<img src="${p.avatar_url}" alt="">`:escapeHtml((m.user_name||(p?profileName(p):'И')||'И')[0]);
@@ -4308,16 +4382,39 @@ function renderFriendsTableView(){
   box.innerHTML=`
     <div class="glass">
       <div class="stage-league">
-        <div class="stage-league-title">🍻 ${escapeHtml(myFriendTable.name||('Стол '+myFriendTable.code))}</div>
-        <div class="sub">Код: <b style="color:var(--text);">${escapeHtml(myFriendTable.code)}</b> · ${members.length} чел.</div>
+        <div class="stage-league-title">🍻 ${escapeHtml(viewT.name||('Стол '+viewT.code))}</div>
+        <div class="sub">Код: <b style="color:var(--text);">${escapeHtml(viewT.code)}</b> · ${members.length} чел.</div>
       </div>
       <div class="stage-boosted" style="display:inline-block;margin-top:8px;">🍻 Дружеский стол · Без начисления XP</div>
       <div class="table-now" style="margin-top:10px;">${avatars}</div>
-      <button class="btn btn-primary" style="margin-top:10px;" onclick="copyTableInvite()">📩 Пригласить за стол</button>
-      <div class="sub" style="margin-top:6px;">Ссылка: ${escapeHtml(tableInviteLink(myFriendTable.code))}</div>
-      ${myFriendTables.length>1?`<div class="sub" style="margin:10px 0 6px;">Мои другие столы:</div>${myFriendTables.filter(t=>String(t.id)!==String(myFriendTable.id)).map(t=>`<button class="btn btn-ghost" style="margin-bottom:6px;" onclick="selectFriendTable('${t.id}')">${escapeHtml(t.name||('Стол '+t.code))} · ${friendTableMembers(t.id).length} чел.</button>`).join('')}`:''}
-      ${isOwner?'<div class="sub" style="margin-top:4px;">👑 Ты создатель этого стола</div>':''}
+      ${isViewer
+        ? `<button class="btn btn-ghost" style="margin-top:10px;" onclick="adminExitControl()">✕ Выйти из режима контроля</button><div class="sub" style="margin-top:6px;">👁 Ты зритель (Админ): модерация чата доступна, место за столом не занято</div>`
+        : `<button class="btn btn-primary" style="margin-top:10px;" onclick="copyTableInvite()">📩 Пригласить за стол</button>
+      <div class="sub" style="margin-top:6px;">Ссылка: ${escapeHtml(tableInviteLink(viewT.code))}</div>
+      ${myFriendTables.length>1?`<div class="sub" style="margin:10px 0 6px;">Мои другие столы:</div>${myFriendTables.filter(t=>String(t.id)!==String(viewT.id)).map(t=>`<button class="btn btn-ghost" style="margin-bottom:6px;" onclick="selectFriendTable('${t.id}')">${escapeHtml(t.name||('Стол '+t.code))} · ${friendTableMembers(t.id).length} чел.</button>`).join('')}`:''}
+      <button class="btn btn-ghost" style="margin-top:10px;" onclick="leaveFriendTableToGlobal()">🚪 Выйти со стола друзей на Общую Сцену</button>
+      ${isOwner?'<div class="sub" style="margin-top:4px;">👑 Ты создатель этого стола</div>':''}`}
     </div>`;
+}
+/* Плашка режима контроля администратора сверху Сцены */
+function renderAdminModeBanner(){
+  const el=document.getElementById('adminModeBanner');
+  if (!el) return;
+  let html='';
+  if (sceneMode==='global' && adminTableView){
+    const viewer=adminTableView.mode==='viewer';
+    html=`<div class="row"><div class="title" style="font-size:14px;">${viewer?'👁 Режим зрителя (Админ)':'🎮 Режим участника (Админ)'}</div><button class="btn btn-ghost btn-sm" onclick="adminExitControl()">✕ Выйти</button></div>
+      <div class="sub">Контроль: ${escapeHtml(adminTableView.league)} · Стол #${adminTableView.num}${viewer?' — только просмотр и модерация':' — вы за столом как полноценный игрок'}</div>`;
+  } else if (sceneMode==='friends' && adminViewTableId){
+    const t=viewedFriendTable();
+    html=`<div class="row"><div class="title" style="font-size:14px;">👁 Режим зрителя (Админ)</div><button class="btn btn-ghost btn-sm" onclick="adminExitControl()">✕ Выйти</button></div>
+      <div class="sub">Контроль стола: ${escapeHtml(t?(t.name||t.code):'')} — удаление постов/сообщений и мут доступны, в участники вы не добавлены</div>`;
+  } else if (sceneMode==='friends' && myFriendTable && adminJoinedAsParticipant){
+    html=`<div class="row"><div class="title" style="font-size:14px;">🎮 Режим участника (Админ)</div><button class="btn btn-ghost btn-sm" onclick="adminExitControl()">✕ Выйти</button></div>
+      <div class="sub">Вы сидите за столом «${escapeHtml(myFriendTable.name||myFriendTable.code)}» как полноценный игрок</div>`;
+  }
+  if (html){ el.innerHTML=html; el.style.display='block'; }
+  else { el.style.display='none'; el.innerHTML=''; }
 }
 
 /* ================= ОБЩИЙ ЧАТ СТОЛА (Supabase: table_messages, всегда открыт на Сцене) ================= */
@@ -4325,7 +4422,17 @@ let tableChatMessages=[];
 /* ================= АВТОРАССАДКА ПО СТОЛАМ ЛИГИ (максимум 10 человек) ================= */
 const TABLE_SEATS=10;
 const ACTIVE_WINDOW_MS=3*60*1000;   /* активен: last_seen свежее 3 минут */
-let adminTableView=null;            /* {league:'Новичок', num:2} — режим контроля админа */
+let adminTableView=null;            /* {league:'Новичок', num:2, mode:'viewer'|'participant'} — контроль общего стола Лиги */
+let adminViewTableId=null;          /* 👁 Админ смотрит «Стол друзей» зрителем (без вступления в участники) */
+let adminJoinedAsParticipant=false; /* 🎮 админ сел участником в рамках текущей сессии контроля */
+function viewedFriendTable(){
+  if (adminViewTableId) return friendTablesCache.find(t=>String(t.id)===String(adminViewTableId)) || null;
+  return myFriendTable;
+}
+function adminViewerActive(){
+  if (adminViewTableId) return true;
+  return !!(adminTableView && adminTableView.mode==='viewer');
+}
 function myTableNum(){ return (ME.current_table_num||1); }
 function isActiveRecently(p){ return !!(p && p.last_seen && (Date.now()-new Date(p.last_seen).getTime())<ACTIVE_WINDOW_MS); }
 /* Текущая Лига/стол с учётом режима контроля админа */
@@ -4430,12 +4537,19 @@ function tableRealCount(leagueName, tnum){
 }
 
 function currentRoomKey(){
-  if (sceneMode==='friends' && myFriendTable) return 'table_'+myFriendTable.id;
+  if (sceneMode==='friends'){
+    const t=viewedFriendTable();
+    if (t) return 'table_'+t.id;
+  }
+  if (adminTableView) return 'global_'+adminTableView.league+'_'+adminTableView.num;
   /* Чат привязан к конкретному столу Лиги */
   return 'global_'+(sceneLeagueInfo().t || 'Новичок')+'_'+sceneTableNum();
 }
 function roomDisplayName(){
-  if (sceneMode==='friends' && myFriendTable) return '🍻 '+(myFriendTable.name||('Стол '+myFriendTable.code));
+  if (sceneMode==='friends'){
+    const t=viewedFriendTable();
+    if (t) return '🍻 '+(t.name||('Стол '+t.code))+(adminViewTableId?' · 👁 зритель':'');
+  }
   return '🔥 '+(sceneLeagueInfo().i+' '+sceneLeagueInfo().t)+' · Стол #'+sceneTableNum();
 }
 function isMuted(){
@@ -4443,10 +4557,10 @@ function isMuted(){
 }
 async function loadTableChat(){
   if (!sb) return;
-  /* Чат виден всегда; в режиме «Стол друзей» без выбранного стола блок скрывается */
+  /* Чат виден всегда; в режиме «Стол друзей» без выбранного/просматриваемого стола блок скрывается */
   const block=document.getElementById('tableChatBlock');
-  if (block) block.style.display=(sceneMode==='friends' && !myFriendTable)?'none':'';
-  if (sceneMode==='friends' && !myFriendTable) return;
+  if (block) block.style.display=(sceneMode==='friends' && !viewedFriendTable())?'none':'';
+  if (sceneMode==='friends' && !viewedFriendTable()) return;
   const r=await dbq(sb.from('table_messages').select('*').eq('room_key',currentRoomKey()).order('created_at',{ascending:false}).limit(60));
   tableChatMessages=(r.data||[]).reverse();
   const lbl=document.getElementById('tcRoomLabel');
@@ -4490,6 +4604,7 @@ async function sendTableChat(){
   if (!inp) return;
   const txt=(inp.value||'').trim();
   if (!txt) return;
+  if (adminViewerActive()){ toast('👁 Режим зрителя (Админ) — писать в чат нельзя'); return; }
   if (isMuted()){ toast('🔇 Мут ещё действует'); playSound('error'); renderTableChat(); return; }
   if (!sb){ toast('База не подключена'); playSound('error'); return; }
   inp.value='';
@@ -4544,6 +4659,7 @@ function closePostMenu(){
 }
 
 function renderScene(){
+  renderAdminModeBanner();
   const friends=(sceneMode==='friends');
   const gv=document.getElementById('stageGlobalView');
   const fv=document.getElementById('stageFriendsView');
@@ -4577,6 +4693,14 @@ function renderScene(){
     }
     renderTableNow();
     buildStageList();
+    /* Строгая локация: игрок за Столом друзей видит на Общей Сцене плашку и кнопку выхода */
+    const locNote=document.getElementById('globalLocNote');
+    if (locNote){
+      const atTable=myLocationTableId();
+      locNote.innerHTML = atTable
+        ? '<div class="stage-boosted" style="display:inline-block;">🍻 Ты за «Столом друзей» — посты и чат идут за стол</div><button class="btn btn-danger" style="margin-top:8px;" onclick="leaveFriendTableToGlobal()">🚪 Выйти со стола друзей на Общую Сцену</button>'
+        : '';
+    }
   }
   renderStageCard();
   startStageTimer();
@@ -4588,8 +4712,11 @@ function renderTableNow(){
   if (!box) return;
   const league=sceneLeagueInfo().t;
   const tnum=sceneTableNum();
-  /* Реальные активные игроки моего стола (я — первый) */
+  /* Реальные активные игроки моего стола (я — первый); игроки за «Столом друзей»
+     на Общей Сцене не активны (кроме админа в режиме участника) */
+  const amPart=!!(adminTableView && adminTableView.mode==='participant');
   const real=tableActivePlayers(league, tnum, true)
+    .filter(p=>!userAtFriendTable(p.id) || (amPart && String(p.id)===String(ME.id)))
     .sort((a,b)=>String(a.id)===String(ME.id)?-1:String(b.id)===String(ME.id)?1:0);
   let html='';
   real.forEach(p=>{
@@ -4724,6 +4851,7 @@ function stageNext(){
 async function stageReact(emoji){
   const v=stageList[stageIdx];
   if (!v) return;
+  if (adminViewerActive()){ toast('👁 Режим зрителя (Админ) — только просмотр и модерация'); return; }
   if (!sb){ toast('База не подключена'); playSound('error'); return; }
   if (v.user_id===ME.id){ toast('Это твой пост — реагируют зрители'); return; }
   const existing=myReactionIdFor(v, emoji);
